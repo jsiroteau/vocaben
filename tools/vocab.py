@@ -199,7 +199,7 @@ LINT_OK = {
     # 21 novembre 2026 (passe mots confus, revue lot 10) : cas particuliers renvoyant au mot général
     ('symétrie', 'a gulf', 'a gap'), ('symétrie', 'glossy', 'shiny'),
     # 21 novembre 2026 (passe mots confus, revue lot 9) : cas particuliers renvoyant au mot général
-    ('symétrie', 'a failing', 'a fault'), ('symétrie', 'a footing', 'a balance'), ('symétrie', 'frailty', 'a weakness'),
+    ('symétrie', 'a failing', 'a fault'), ('symétrie', 'a footing', 'a balance'), ('symétrie', 'frailty', 'weakness'),
     # 21 novembre 2026 (passe mots confus, revue lot 8) : cas particulier renvoyant au mot général
     ('symétrie', 're-engineering', 'an overhaul'),
     # 21 novembre 2026 (passe mots confus, revue lot 7) : cas particuliers renvoyant au mot général
