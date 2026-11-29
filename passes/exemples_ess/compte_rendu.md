@@ -103,3 +103,10 @@
 - 15 quasi-doublons remplacés (odd « impair » (deux « X is an odd number »), even (doublon de odd : maisons aux numéros pairs / impairs), an offshoot (deux « began as an offshoot of »), onerous (deux « onerous burden »), the onus (deux « The onus is on X to »), an outcome (deux issues incertaines), to put out (deux volumes d'usine), outrageous « scandaleux » (deux « It's outrageous that »), outrageous « extravagant » (deux tenues), outspoken (deux « outspoken opponent/critic of »), frank (deux « To be / Let's be frank »), overall (deux « Overall, … »), a part-time job et a full-time job (deux « took/found a … job »), to pace up and down (deux attentes en faisant les cent pas)).
 - Correction d'office : an outline « silhouette, contour », « contour » illustré (traduction de « Only the outline of the mountains »).
 - Aucun cas à trancher.
+
+## Lot 17 (pattern → lengthy, 101 lignes) — 29 novembre 2026
+- 101 lignes ordonnées, Essentiels fixés (140 au total, 1 à 3 par ligne : 3 pour a peak (figuré, propre, « pic ») et to profit (from) (avec et sans « from », « profiter de » qn)).
+- 1 exemple ajouté (a snare « piège » au sens figuré (taux d'appel), à côté du collet).
+- 12 quasi-doublons remplacés (a pattern « schéma » (deux « follows a/the same pattern »), the warhead (doublon de the payload : « The missile can carry/deliver a nuclear … »), a peak (deux « reached its/their peak in »), a pension « retraite » (deux bonnes pensions de retraite), alimony (deux pensions versées / reçues), portentous « mauvais augure » (deux « portentous signs » en économie), impoverished (doublon de pensioner : retraités qui peinent à se chauffer), poverty (deux « live(s) in (great) poverty »), destitute (doublon de penniless : « left thousands of … »), a predicament (deux « X's predicament is that »), pride (deux refus de demander de l'aide ; « amour-propre » désormais illustré), protracted (doublon de lengthy : « After … negotiations »)).
+- Correction d'office : a payslip, « feuille de paie » illustré (ex. 3, au lieu de « fiche de paie »).
+- Aucun cas à trancher.
