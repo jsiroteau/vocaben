@@ -71,3 +71,9 @@
 - 10 quasi-doublons remplacés (gruesome (doublon de grisly : détails des meurtres), a safe haven « refuge sûr » (deux sanctuaires de terroristes), to wreak (doublon de havoc : tempête), the head of (deux « head of the … department »), to make headway (deux pourparlers qui progressent enfin), a heart attack (deux « risk of a heart attack »), hefty « costaud » (deux portiers), a hoax (deux « turned out to be a hoax »), holy (lieux saints), mankind (doublon de humanity : découverte bénéfique)).
 - Correction d'office : a headline, « manchette » illustré (traduction de l'exemple des tabloïds).
 - Aucun cas à trancher.
+
+## Lot 12 (humane → a work, 104 lignes) — 29 novembre 2026
+- 104 lignes ordonnées, Essentiels fixés (143 au total, 1 à 2 par ligne).
+- 7 exemples ajoutés (to idle sth (appareils de forage), revenue « recettes » (club, à côté du chiffre d'affaires), an industrial « groupe industriel », to industrialise et to industrialise sth (graphie en -ise jusque-là absente), to insure sth sans « against », an item « objet »).
+- 16 quasi-doublons remplacés (humane et humanely (prisonniers traités avec humanité dans les deux lignes), idly (deux « stand/sit idly by »), inane (deux remarques), an income (deux « income tax »), ingenious (deux « ingenious way to »), cleverness (doublon de ingenuity : « lies in »), innocuous « anodin » (deux remarques), insanity (deux « sheer insanity »), sane « sain d'esprit », sanity « raison » (deux marchés), a lunatic (deux conducteurs), an insight « idée » (deux « offers insights into »), a sight (deux paysages), an intricacy (deux contrats), to itemise (graphie en -ise)).
+- Aucune correction d'office ni cas à trancher.
