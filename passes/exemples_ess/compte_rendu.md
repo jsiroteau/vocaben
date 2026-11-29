@@ -37,3 +37,10 @@
 - 5 exemples ajoutés (current « en cours », a custom « coutume » (pluriel), damaging sans « to », a standstill (autre tournure que bring to a standstill), to have designs on sb).
 - 10 quasi-doublons remplacés (crooked « véreux », a bumper crop, to crop « cultiver », the crunch, to munch (doublon de to crunch), presently « sous peu », bespoke (doublon de off-the-peg), a weekly, daunting, a decade).
 - Aucune correction d'office ni cas à trancher.
+
+## Lot 07 (deterrent → efficiency, 101 lignes) — 29 novembre 2026
+- 101 lignes ordonnées, Essentiels fixés (140 au total, 1 à 2 par ligne).
+- 2 exemples ajoutés (dubious about (contexte d'analystes, pour voir about et as to), duress (contrat signé sous la contrainte)).
+- 9 quasi-doublons remplacés (a diet « alimentation », disabled, displeased (doublon de disgruntled), dormant, dough « fric », drudgery, dull « émoussé » (doublon de dull « terne »), a tremor, effective « efficace »).
+- Corrections d'office : mot à trouver was dismayed by → dismayed by (admis appalled by) ; on the dole → dole (forme admise on welfare retirée) ; espace insécable dans la traduction d'un exemple de dough « fric ».
+- Aucun cas à trancher.
