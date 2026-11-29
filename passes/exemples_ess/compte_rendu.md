@@ -18,3 +18,9 @@
 - 6 exemples ajoutés (a condo, bluntly « sans détour », a board « commission », out of bounds sans complément, a brand name (nom), to brand sb as sth).
 - 10 quasi-doublons remplacés (a spending binge, a blackout « coupure de courant » et « black-out », bleak « peu réjouissant », glum, two blocks away, to blunder, across the board, on board, a bracket « parenthèse »).
 - Aucune correction d'office ni cas à trancher.
+
+## Lot 04 (break → class, 104 lignes) — 29 novembre 2026
+- 104 lignes ordonnées, Essentiels fixés (146 au total, 1 à 3 par ligne).
+- 8 exemples ajoutés (a break with, to broaden au figuré, to do business, an innocent bystander, by dint of doing, to campaign to do, critical to, You've got a cheek).
+- 2 quasi-doublons remplacés (broadly speaking, casual « décontracté » : deux exemples sur les vêtements).
+- Aucune correction d'office ni cas à trancher.
