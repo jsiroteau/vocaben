@@ -12,3 +12,9 @@
 - 8 quasi-doublons remplacés (a background « milieu », to baffle « atténuer », on bail, to bail sb out, the balance of power, to grin, a benchmark, a bill « projet de loi »).
 - Corrections d'office du mot à trouver : background material → background ; foot the bill → foot the bill for (préposition suivie de son complément).
 - Aucun cas à trancher.
+
+## Lot 03 (binge → breach, 100 lignes) — 29 novembre 2026
+- 100 lignes ordonnées, Essentiels fixés (134 au total, 1 à 3 par ligne).
+- 6 exemples ajoutés (a condo, bluntly « sans détour », a board « commission », out of bounds sans complément, a brand name (nom), to brand sb as sth).
+- 10 quasi-doublons remplacés (a spending binge, a blackout « coupure de courant » et « black-out », bleak « peu réjouissant », glum, two blocks away, to blunder, across the board, on board, a bracket « parenthèse »).
+- Aucune correction d'office ni cas à trancher.
