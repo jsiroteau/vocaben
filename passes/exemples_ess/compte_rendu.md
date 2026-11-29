@@ -57,3 +57,10 @@
 - 4 exemples ajoutés (to fashion sth sans « from », faulty « erroné », fervour (GB), forthcoming sans « about »).
 - 11 quasi-doublons remplacés (a fare (half fare), in fashion, fault « faute » (through no fault of their own), a fault line (barrage), to find fault with, fervent (deux « fervent advocate/supporter »), to decipher (écriture de l'Indus), foremost (in voters' minds), foul « crasseux » (toilettes ambiguës avec « infect »), frantic « dans tous ses états » (doublon de to get frantic), to get frantic (passeport, doublon de frantic)).
 - Aucune correction d'office ni cas à trancher.
+
+## Lot 10 (to fund → thoughtless, 109 lignes) — 29 novembre 2026
+- 109 lignes ordonnées, Essentiels fixés (136 au total, 1 à 2 par ligne).
+- 2 exemples ajoutés (to gag sb « museler » (clauses de confidentialité), a game « jeu » (jeux vidéo, pour voir le propre à côté du figuré)).
+- 19 quasi-doublons remplacés (to fund (deux « partly funded by »), a gag « bâillon », a gag order, a chasm (deux partis), gas (US) (deux « faire le plein »), the genesis (deux « traces/explores the genesis »), a gleam (doublon de a glimmer of hope), glossy, to put a (positive) gloss on (sans « positive »), a sheen (doublon de took the gloss off), a veneer (deux « Beneath the veneer of »), to skate over (doublon de to gloss over : rapport), graft, a chart « graphique » (« courbe » enfin illustré), greed « cupidité », gridlock « blocage », sorrow, gross « brut » (deux agrégats nationaux), crass (doublon de coarse : invités choqués)).
+- Correction d'office : goods, « marchandises » illustré (traduction de l'exemple 1 : « livrer les marchandises »).
+- Aucun cas à trancher.
