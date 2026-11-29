@@ -13,10 +13,11 @@ Plafond porté de 5 à 8 exemples (colonnes Exemple 6-8, Mot à trouver 6-8, Tra
 - Exemples en plus : ajoutés quand ils apportent un contexte nouveau (sujet, domaine, collocation, registre) ; au moins un par ligne. Expression à contexte unique (exhaust fumes, output gap) : 2 ou 3 exemples au total.
 - Aucune suppression, sauf les quasi-doublons (remplacés par un exemple d'un autre contexte).
 - Nouvel exemple : formes admises renseignées (synonymes de la ligne qui conviennent).
+- Vérification obligatoire avant d'appliquer (`review`) : relire toutes les lignes de la fiche, pour que l'exemple relève bien du sens de SA ligne et pas d'une ligne voisine (sens figuré, autre nuance), et écarter toute copie ou quasi-doublon d'un exemple de la base. Leçon du pilote : « a spending binge » mis dans a binge « beuverie, orgie » alors qu'il copiait un exemple de a (spending) binge « frénésie » ; « a low-key affair » (mariage) mis dans low-key « discret, sobre » alors qu'il relevait de low-key « tranquille, sans faste ».
 
 ## Appli (cache vocaben-v29)
 - Learning et correction d'une erreur : exemples essentiels seulement.
-- Fiche : « − » exemple 1 ; « + » tous les exemples, ceux en plus grisés.
+- Fiche : trois niveaux d'affichage, boutons « − » et « + » : exemple 1 / exemples essentiels (toutes les constructions) / tous les exemples, ceux en plus grisés ; un niveau identique au précédent est sauté (cache vocaben-v30).
 - Révision du jour (juste après Learning) : texte à trous sur les exemples essentiels qui viennent d'être lus (consolidation) ; tous les autres exercices (second tour, révisions espacées, exercices libres, Right word, dictée) tirent dans tous les exemples, pour s'exercer sur des contextes nouveaux.
 - Colonne Essentiels vide : tous les exemples sont essentiels (comportement antérieur).
 
@@ -24,4 +25,4 @@ Plafond porté de 5 à 8 exemples (colonnes Exemple 6-8, Mot à trouver 6-8, Tra
 `python3 tools/passe_essentiels.py <liste.json> <spec.py>` : spec = {n: ([ordre], N)}, ordre = n° d'exemple d'origine ou nouvel exemple (phrase, mot à trouver, traduction, formes admises).
 
 ## État
-- Pilote : 100 lignes tirées au hasard (pilote.json, pilote_spec.py). 287 → 325 exemples (41 ajoutés, 3 quasi-doublons retirés) ; 147 essentiels, 178 en plus ; un mot à trouver corrigé (economical with the truth). En attente de l'avis de Jennifer sur le dosage.
+- Pilote : 100 lignes tirées au hasard (pilote.json, pilote_spec.py). 287 → 325 exemples (41 ajoutés, 3 quasi-doublons retirés) ; 147 essentiels, 178 en plus ; un mot à trouver corrigé (economical with the truth). Dosage sobre validé par Jennifer. Corrections après sa relecture : binge (exemple copié de la ligne « frénésie » retiré), low-key « discret, sobre » (mariage remplacé par un ton de campagne), ailment (quasi-doublon d'un exemple de current remplacé). Passe complète : `review` puis application, lot par lot.

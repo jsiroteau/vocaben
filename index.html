@@ -77,7 +77,8 @@
   .meta-line.faux-ami b{color:var(--accent)}
   .xref{color:var(--gold);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
   .see-also-h{font-size:0.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
-  .exp-row{display:flex;justify-content:flex-end;margin:-6px 0 6px}
+  .exp-row{display:flex;justify-content:flex-end;gap:6px;margin:-6px 0 6px}
+  .exp-btn:disabled{opacity:0.3;cursor:default}
   .exp-btn{width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);font:inherit;font-size:0.95rem;line-height:1;cursor:pointer;padding:0}
   .pub-box{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:0.85rem}
   .pub-box summary{cursor:pointer;color:var(--muted)}
@@ -976,7 +977,7 @@ function renderList(){
 // ══════════════════════════════════
 function showDetailEntry(id){
   currentEntry=byId(id); if(!currentEntry) return false;
-  editMode=false; detailExpanded=false;
+  editMode=false; detailExpanded=0;
   document.getElementById('detail-title').textContent=currentEntry.entree;
   document.getElementById('detail-view').style.display='block';
   document.getElementById('detail-edit').style.display='none';
@@ -1063,9 +1064,11 @@ function buildMotViewBlock(e,m,mi,context,expanded){
   if(m.fauxAmi)   html+=`<div class="meta-line faux-ami"><b>⚠ False friend:</b> ${fauxAmiHTML(m.fauxAmi,e)}</div>`;
   if(context!=='fb') html+=`<div class="note-slot">${noteLineHTML(lineKey(e,m))}</div>`;
 
-  // Global : exemple 1 ; apprentissage et correction : exemples essentiels ; fiche développée : tous, ceux en plus grisés
+  // Niveau d'affichage : 0 = exemple 1 ; 1 = exemples essentiels (toutes les constructions) ; 2 = tous, ceux en plus grisés.
+  // Apprentissage et correction : niveau 1 (expanded = true).
+  const lvl=expanded===true?1:(Number(expanded)||0);
   const allEx=(m.exemples||[]).filter(ex=>ex.ex), nEss=essN(m);
-  const exemples=!expanded?allEx.slice(0,1):context==='detail'?allEx:allEx.slice(0,nEss);
+  const exemples=lvl===0?allEx.slice(0,1):lvl===1?allEx.slice(0,nEss):allEx;
   exemples.forEach((ex,i)=>{
     html+=`<div class="exemple-block${i>=nEss?' ex-extra':''}"><div class="ex-en${spk(ex.ex,ex)}>${ex.ex}</div>`;
     if(ex.tr) html+=`<div class="ex-fr">${ex.tr}</div>`;
@@ -1088,7 +1091,7 @@ function buildMotList(e,mots,context,expanded){
 }
 
 // Affichage de la fiche : global (1 exemple par mot, par défaut à chaque ouverture) ou développé
-let detailExpanded=false;
+let detailExpanded=0;   // 0 = un exemple, 1 = exemples essentiels, 2 = tous les exemples
 function setDetailExpanded(v){
   detailExpanded=v;
   const body=document.querySelector('#detail-overlay .overlay-body'), top=body?body.scrollTop:0;
@@ -1109,8 +1112,15 @@ function renderDetailView(){
       </span>
     </div>`;
   }
-  const hasMore=e.mots.some(m=>(m.exemples||[]).filter(ex=>ex.ex).length>1);
-  if(hasMore) html+=`<div class="exp-row"><button class="exp-btn" title="${detailExpanded?'Show one example per word':'Show all examples'}" onclick="setDetailExpanded(${!detailExpanded})">${detailExpanded?'−':'+'}</button></div>`;
+  // Niveaux disponibles : on saute un niveau identique au précédent (aucune ligne à plusieurs essentiels, ou aucun exemple en plus)
+  const nAll=m=>(m.exemples||[]).filter(ex=>ex.ex).length;
+  const lv=[0]; if(e.mots.some(m=>essN(m)>1)) lv.push(1); if(e.mots.some(m=>nAll(m)>essN(m))) lv.push(2);
+  if(!lv.includes(detailExpanded)) detailExpanded=lv.filter(x=>x<=detailExpanded).pop();
+  const pos=lv.indexOf(detailExpanded), TIP=['One example per word','Examples for every construction','All examples'];
+  if(lv.length>1) html+=`<div class="exp-row">
+    <button class="exp-btn" title="${pos>0?TIP[lv[pos-1]]:''}" ${pos>0?'':'disabled'} onclick="setDetailExpanded(${pos>0?lv[pos-1]:0})">−</button>
+    <button class="exp-btn" title="${pos<lv.length-1?TIP[lv[pos+1]]:''}" ${pos<lv.length-1?'':'disabled'} onclick="setDetailExpanded(${pos<lv.length-1?lv[pos+1]:detailExpanded})">+</button>
+  </div>`;
   html+=buildMotList(e,e.mots,'detail',detailExpanded);
   html+=`<div class="btn-row">
     ${isL
