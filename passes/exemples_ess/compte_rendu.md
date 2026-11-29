@@ -51,3 +51,9 @@
 - 15 quasi-doublons remplacés (the elderly (doublon de elderly : canicule), the elder sans « of the two », endemic (doublon de rife : corruption), impassioned (doublon de passionate : discours), entrenched « ancré », ephemeral, unequal, equally « tout aussi », an estate « succession », real estate, an industrial estate, a realtor (doublon de an estate agent), at sb's expense « aux dépens de » (sens financier), to faint (doublon de a faint), fancy « chic » (doublon de posh)).
 - Correction d'office du mot à trouver : fancy going / fancy walking → fancy (admis feel like), le gérondif ne fait pas partie du mot.
 - Aucun cas à trancher.
+
+## Lot 09 (to fare → fringe benefits, 102 lignes) — 29 novembre 2026
+- 102 lignes ordonnées, Essentiels fixés (146 au total, 1 à 2 par ligne).
+- 4 exemples ajoutés (to fashion sth sans « from », faulty « erroné », fervour (GB), forthcoming sans « about »).
+- 11 quasi-doublons remplacés (a fare (half fare), in fashion, fault « faute » (through no fault of their own), a fault line (barrage), to find fault with, fervent (deux « fervent advocate/supporter »), to decipher (écriture de l'Indus), foremost (in voters' minds), foul « crasseux » (toilettes ambiguës avec « infect »), frantic « dans tous ses états » (doublon de to get frantic), to get frantic (passeport, doublon de frantic)).
+- Aucune correction d'office ni cas à trancher.
