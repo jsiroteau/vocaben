@@ -215,3 +215,11 @@
 - 11 quasi-doublons remplacés (a driver's license (doublon de a driving licence : « valid … to rent a car ») ; to drive out (deux « can drive out fear/hate ») ; to drive sb mad (deux « … is driving me mad ») ; hard-driving (trois « boss » ; entrepreneuse énergique) ; to dwell (deux « dwell in the … villages/cities » ; légende de l'ermite) ; the ebb and flow (deux « … follow(s) the ebb and flow of ») ; jumpy (doublon de edgy : marchés nerveux) ; to embellish « orner » (deux « was embellished with statues/frescoes ») ; to emphasize (deux « that » provisoire / premier jet) ; to emulate (deux « emulate … success ») ; law enforcement (deux sur la cybercriminalité)).
 - Corrections d'office : équivalents illustrés en retraduisant un exemple : to ebb « refluer », (deeply) embedded « enraciné », to encompass « couvrir » et « englober ».
 - 1 cas soumis (a_trancher.md) : scission de to drop sth (sens propre « laisser tomber un objet » / « abandonner un projet »).
+
+## Lot 33 (to enlist → to feed, 101 lignes) — 29 novembre 2026
+- Lot repris après une réservation restée muette plus de deux heures (exécution précédente interrompue), à la demande de Jennifer.
+- 101 lignes ordonnées, Essentiels fixés (168 au total, 1 à 3 par ligne : 3 pour to enlist sb to do / in doing / for sth, to sign up (for), to entail, to escalate, to extend, to face « être confronté à », to fall back on « avoir recours à », to fall behind (with/on)).
+- 7 exemples ajoutés (to enlist sb for sth ; to enrol sans « in » ; to enroll sb in (US) ; to sign up sans « for » ; to escalate « s'intensifier » ; to exhaust des personnes (« forces ») ; to feed on au sens propre).
+- 6 quasi-doublons remplacés (to entrust (paire « Steve with / to Steve ») ; to evolve « élaborer » (deux « evolved a plan/method ») ; to exacerbate (deux « exacerbated the … crisis ») ; exhaust fumes (rue / tunnel « full of ») ; to extend sth to sb (deux « extend an invitation to ») ; to fade « passer » (couleurs / affiches au soleil)).
+- Corrections d'office (équivalents illustrés ou traduction rectifiée) : to expand « se développer » (« beaucoup » ajouté retiré), to face « regarder en face », to face up to « accepter », to fall back on « avoir recours à », to fake « falsifier » (au lieu d'« imiter »), fake « contrefait ».
+- Aucun cas à trancher.
