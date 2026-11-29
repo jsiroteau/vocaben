@@ -83,3 +83,10 @@
 - 5 exemples ajoutés (a junkie « accro » (political junkies), lackluster (graphie US jusque-là absente), a landmark « monument emblématique » (à côté du point de repère), to loosen « se relâcher » (liens familiaux), to lecture sb sans « about »).
 - 9 quasi-doublons remplacés (a juggernaut (deux « has become a … juggernaut »), the keystone (doublon de cornerstone : « Trust is the … of any »), a mastermind (doublon de kingpin : « Police arrested the … of »), knotty (deux « this knotty question »), a label (deux « The label says »), a landmark « étape marquante » (deux « a landmark in the history of »), a landslide « victoire écrasante » (deux « won … by a landslide »), lawful (doublon de unlawful : grève jugée illégale), law-abiding (deux « Most … are law-abiding »)).
 - Aucune correction d'office ni cas à trancher.
+
+## Lot 14 (lenient → a serious offence, 100 lignes) — 29 novembre 2026
+- 100 lignes ordonnées, Essentiels fixés (153 au total, 1 à 2 par ligne).
+- 5 exemples ajoutés (liable to sth « assujetti à » (TVA à l'importation), a lump « grosseur » (à côté de la bosse), meager (graphie US jusque-là absente), meantime sans « in the », to mess about (variante jusque-là absente)).
+- 9 quasi-doublons remplacés (a level « niveau » (deux « decisions are taken/made at … level »), a linchpin « pivot » (doublon de cornerstone : « Trust is the … of any »), literate « cultivé » (deux « highly literate »), a livelihood (doublon de to earn one's livelihood : villageois et tourisme), a loft (doublon de an attic : « converted the … into a bedroom »), towering « éminent » (deux « X was a towering … of »), malicious (deux « malicious intentions/intent »), mean « radin » (doublon de mean « méchant » : « Don't be (so) mean »), minute (deux « minute details »)).
+- Corrections d'office : the mainstream, mot à trouver sans article (« mainstream », comme dans l'exemple 1) ; malaise, « morosité » illustré (traduction de « gripped by economic malaise »).
+- Aucun cas à trancher.
