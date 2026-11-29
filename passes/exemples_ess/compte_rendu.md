@@ -59,8 +59,15 @@
 - Aucune correction d'office ni cas à trancher.
 
 ## Lot 10 (to fund → thoughtless, 109 lignes) — 29 novembre 2026
-- 109 lignes ordonnées, Essentiels fixés (136 au total, 1 à 2 par ligne).
+- 109 lignes ordonnées, Essentiels fixés (137 au total, 1 à 2 par ligne).
 - 2 exemples ajoutés (to gag sb « museler » (clauses de confidentialité), a game « jeu » (jeux vidéo, pour voir le propre à côté du figuré)).
 - 19 quasi-doublons remplacés (to fund (deux « partly funded by »), a gag « bâillon », a gag order, a chasm (deux partis), gas (US) (deux « faire le plein »), the genesis (deux « traces/explores the genesis »), a gleam (doublon de a glimmer of hope), glossy, to put a (positive) gloss on (sans « positive »), a sheen (doublon de took the gloss off), a veneer (deux « Beneath the veneer of »), to skate over (doublon de to gloss over : rapport), graft, a chart « graphique » (« courbe » enfin illustré), greed « cupidité », gridlock « blocage », sorrow, gross « brut » (deux agrégats nationaux), crass (doublon de coarse : invités choqués)).
 - Correction d'office : goods, « marchandises » illustré (traduction de l'exemple 1 : « livrer les marchandises »).
+- Aucun cas à trancher.
+
+## Lot 11 (grounds → mankind, 107 lignes) — 29 novembre 2026
+- 107 lignes ordonnées, Essentiels fixés (143 au total, 1 à 2 par ligne).
+- 4 exemples ajoutés (ground « terrain » (gain ground), a tailwind « vent porteur » (propre et figuré), the heartland « bastion » (bastions travaillistes), a household name « marque connue de tous »).
+- 10 quasi-doublons remplacés (gruesome (doublon de grisly : détails des meurtres), a safe haven « refuge sûr » (deux sanctuaires de terroristes), to wreak (doublon de havoc : tempête), the head of (deux « head of the … department »), to make headway (deux pourparlers qui progressent enfin), a heart attack (deux « risk of a heart attack »), hefty « costaud » (deux portiers), a hoax (deux « turned out to be a hoax »), holy (lieux saints), mankind (doublon de humanity : découverte bénéfique)).
+- Correction d'office : a headline, « manchette » illustré (traduction de l'exemple des tabloïds).
 - Aucun cas à trancher.
