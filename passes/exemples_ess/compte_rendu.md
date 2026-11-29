@@ -24,3 +24,10 @@
 - 8 exemples ajoutés (a break with, to broaden au figuré, to do business, an innocent bystander, by dint of doing, to campaign to do, critical to, You've got a cheek).
 - 2 quasi-doublons remplacés (broadly speaking, casual « décontracté » : deux exemples sur les vêtements).
 - Aucune correction d'office ni cas à trancher.
+
+## Lot 05 (clout → crisp, 100 lignes) — 29 novembre 2026
+- 100 lignes ordonnées, Essentiels fixés (123 au total, 1 à 2 par ligne).
+- 6 exemples ajoutés (not to have a clue « ne rien y connaître », to clue sb in sans « on sth », to compensate sb sans « for sth », a conceit « procédé », a concern « préoccupation », conspicuous « visible »).
+- 11 quasi-doublons remplacés (a clout, to clue sb in, complimentary « élogieux », compunction, a constituency « circonscription », convenient « pratique », conveniences et conveniently « idéalement situé », a copper « pièce jaune », brass « laiton » (doublon de copper), the brass « cuivres », a crackdown (doublon de to crack down on)).
+- Corrections d'office du mot à trouver : going concern → concern ; crackdown → crackdown on (admis clampdown on).
+- Aucun cas à trancher.
