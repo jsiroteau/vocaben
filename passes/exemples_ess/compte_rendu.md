@@ -33,7 +33,7 @@
 - Aucun cas à trancher.
 
 ## Lot 06 (criterion → by design, 101 lignes) — 29 novembre 2026
-- 101 lignes ordonnées, Essentiels fixés (136 au total, 1 à 2 par ligne).
+- 101 lignes ordonnées, Essentiels fixés (128 au total, 1 à 2 par ligne).
 - 5 exemples ajoutés (current « en cours », a custom « coutume » (pluriel), damaging sans « to », a standstill (autre tournure que bring to a standstill), to have designs on sb).
 - 10 quasi-doublons remplacés (crooked « véreux », a bumper crop, to crop « cultiver », the crunch, to munch (doublon de to crunch), presently « sous peu », bespoke (doublon de off-the-peg), a weekly, daunting, a decade).
 - Aucune correction d'office ni cas à trancher.
