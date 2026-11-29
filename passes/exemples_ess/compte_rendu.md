@@ -223,3 +223,10 @@
 - 6 quasi-doublons remplacés (to entrust (paire « Steve with / to Steve ») ; to evolve « élaborer » (deux « evolved a plan/method ») ; to exacerbate (deux « exacerbated the … crisis ») ; exhaust fumes (rue / tunnel « full of ») ; to extend sth to sb (deux « extend an invitation to ») ; to fade « passer » (couleurs / affiches au soleil)).
 - Corrections d'office (équivalents illustrés ou traduction rectifiée) : to expand « se développer » (« beaucoup » ajouté retiré), to face « regarder en face », to face up to « accepter », to fall back on « avoir recours à », to fake « falsifier » (au lieu d'« imiter »), fake « contrefait ».
 - Aucun cas à trancher.
+
+## Lot 34 (to fend off → to foster, 102 lignes) — 29 novembre 2026
+- 102 lignes ordonnées, Essentiels fixés (166 au total, 1 à 3 par ligne : 3 pour to fire « licencier » (actif, passif, get fired), to fit (in/into), to flare (up), to flout, to focus (on), foolproof, to forge « contrefaire », to forgo).
+- 5 exemples ajoutés (a file « fichier », équivalent jusque-là non illustré ; to come under fire from ; to fire sb à l'actif ; to flee sans complément ; an inflow au singulier).
+- 4 quasi-doublons remplacés (to fester « couver » (deux ressentiments ; querelle qui s'envenime) ; to fetch « atteindre un prix » (deux tableaux aux enchères ; terres agricoles) ; a forgery (doublon de a fake : « The painting turned out to be a … ») ; counterfeit (doublon de fake : sacs saisis ; pièces détachées)).
+- Corrections d'office : to focus (on), « principalement » ajouté retiré de la traduction ; to fit « convenir à », équivalent illustré en retraduisant un exemple.
+- Aucun cas à trancher.
