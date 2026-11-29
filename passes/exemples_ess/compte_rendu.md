@@ -31,3 +31,9 @@
 - 11 quasi-doublons remplacés (a clout, to clue sb in (remplacé par un emploi sans « on sth »), complimentary « élogieux », compunction, a constituency « circonscription », conveniences et conveniently « idéalement situé », a copper « pièce jaune », brass « laiton » (doublon de copper), the brass « cuivres », a crackdown (doublon de to crack down on)).
 - Corrections d'office du mot à trouver : going concern → concern ; crackdown → crackdown on (admis clampdown on).
 - Aucun cas à trancher.
+
+## Lot 06 (criterion → by design, 101 lignes) — 29 novembre 2026
+- 101 lignes ordonnées, Essentiels fixés (136 au total, 1 à 2 par ligne).
+- 5 exemples ajoutés (current « en cours », a custom « coutume » (pluriel), damaging sans « to », a standstill (autre tournure que bring to a standstill), to have designs on sb).
+- 10 quasi-doublons remplacés (crooked « véreux », a bumper crop, to crop « cultiver », the crunch, to munch (doublon de to crunch), presently « sous peu », bespoke (doublon de off-the-peg), a weekly, daunting, a decade).
+- Aucune correction d'office ni cas à trancher.
