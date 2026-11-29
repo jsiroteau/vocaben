@@ -44,3 +44,10 @@
 - 9 quasi-doublons remplacés (a diet « alimentation », disabled, displeased (doublon de disgruntled), dormant, dough « fric », drudgery, dull « émoussé » (doublon de dull « terne »), a tremor, effective « efficace »).
 - Corrections d'office : mot à trouver was dismayed by → dismayed by (admis appalled by) ; on the dole → dole (forme admise on welfare retirée) ; espace insécable dans la traduction d'un exemple de dough « fric ».
 - Aucun cas à trancher.
+
+## Lot 08 (egalitarian → a liking, 102 lignes) — 29 novembre 2026
+- 102 lignes ordonnées, Essentiels fixés (140 au total, 1 à 4 par ligne).
+- 3 exemples ajoutés (slippery « fuyant » (dirigeants d'entreprise), rife « généralisé », famed sans « for »).
+- 15 quasi-doublons remplacés (the elderly (doublon de elderly : canicule), the elder sans « of the two », endemic (doublon de rife : corruption), impassioned (doublon de passionate : discours), entrenched « ancré », ephemeral, unequal, equally « tout aussi », an estate « succession », real estate, an industrial estate, a realtor (doublon de an estate agent), at sb's expense « aux dépens de » (sens financier), to faint (doublon de a faint), fancy « chic » (doublon de posh)).
+- Correction d'office du mot à trouver : fancy going / fancy walking → fancy (admis feel like), le gérondif ne fait pas partie du mot.
+- Aucun cas à trancher.
