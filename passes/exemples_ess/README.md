@@ -21,8 +21,11 @@ Plafond porté de 5 à 8 exemples (colonnes Exemple 6-8, Mot à trouver 6-8, Tra
 - Révision du jour (juste après Learning) : texte à trous sur les exemples essentiels qui viennent d'être lus (consolidation) ; tous les autres exercices (second tour, révisions espacées, exercices libres, Right word, dictée) tirent dans tous les exemples, pour s'exercer sur des contextes nouveaux.
 - Colonne Essentiels vide : tous les exemples sont essentiels (comportement antérieur).
 
-## Outil
-`python3 tools/passe_essentiels.py <liste.json> <spec.py>` : spec = {n: ([ordre], N)}, ordre = n° d'exemple d'origine ou nouvel exemple (phrase, mot à trouver, traduction, formes admises).
+## Outil et procédure
+`tools/passe_essentiels.py` (init, next, lot, review, apply, done ; voir son en-tête). Consignes d'un lot : consignes.md.
+55 lots d'environ 100 lignes (fiches entières, pilote exclu) dans lots.json, état dans etat.json, comptes rendus dans
+compte_rendu.md, cas à trancher dans a_trancher.md. Tâche planifiée « VocabEN – passe exemples essentiels (lots) »,
+qui se relance elle-même après chaque exécution.
 
 ## État
 - Pilote : 100 lignes tirées au hasard (pilote.json, pilote_spec.py). 287 → 325 exemples (41 ajoutés, 3 quasi-doublons retirés) ; 147 essentiels, 178 en plus ; un mot à trouver corrigé (economical with the truth). Dosage sobre validé par Jennifer. Corrections après sa relecture : binge (exemple copié de la ligne « frénésie » retiré), low-key « discret, sobre » (mariage remplacé par un ton de campagne), ailment (quasi-doublon d'un exemple de current remplacé). Passe complète : `review` puis application, lot par lot.
