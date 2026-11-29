@@ -196,8 +196,15 @@
 - Aucun cas à trancher.
 
 ## Lot 30 (to creep → to deposit, 102 lignes) — 29 novembre 2026
-- 102 lignes ordonnées, Essentiels fixés (178 au total, 1 à 3 par ligne : 3 pour to cross sth (traverser, franchir, croiser), to cross sb/sth off (sth) (sb, sth, sans complément), to decay (matière, bâtiments, institutions), to demand (sth, that, « exiger » d'un poste) et to deny sth (nier, démentir, renier)).
+- 102 lignes ordonnées, Essentiels fixés (172 au total, 1 à 3 par ligne : 3 pour to cross sth (traverser, franchir, croiser), to cross sb/sth off (sth) (sb, sth, sans complément), to decay (matière, bâtiments, institutions), to demand (sth, that, « exiger » d'un poste) et to deny sth (nier, démentir, renier)).
 - 6 exemples ajoutés (to cross off sans « off sth » ; to be crushed by ; to dabble sth sans « in » ; decay « délabrement » urbain ; to fuse intransitif ; to deny that « démentir que »).
 - 7 quasi-doublons remplacés (a cross-section « échantillon » (sondage / enquête auprès des électeurs) ; to crumble sth (deux recettes « Crumble the… ») ; to dash sth against (deux bateaux fracassés) ; to dash sb's hopes (deux « dashed hopes of an early/quick… » ; passif) ; to defraud (deux « defrauded … of millions ») ; to denounce (deux « denounced … as unfair/illegal » ; « condamner » un coup d'État) ; to deplete (doublon de to decimate : surpêche en mer du Nord)).
 - Corrections d'office : to creep in, « complacency » traduit par « complaisance » (faux-ami) → « autosatisfaction » ; undaunted (by), mot à trouver « Undaunted » → « Undaunted by » ; to deny doing sth / that : deux exemples hors construction (« denied reports that… », « denied the accusations ») déplacés vers to deny sth ; équivalents illustrés en retraduisant un exemple : cross « en colère », to cut back « se restreindre », to make a dash for « se ruer sur », to decimate « ravager », to deem « estimer », in deference to « par déférence envers ».
+- Aucun cas à trancher.
+
+## Lot 31 (to deprecate → a drill, 103 lignes) — 29 novembre 2026
+- 103 lignes ordonnées, Essentiels fixés (175 au total, 1 à 3 par ligne : 3 pour a display (étalage, démonstration, exposition)).
+- 2 exemples ajoutés (to deprive sb of sth à l'actif ; to draw upon).
+- 5 quasi-doublons remplacés (one's just deserts (deux « criminals / corrupt officials got their just deserts ») ; devotion (deux « with great/total devotion ») ; disquieting (doublon de disturbing : « The report contains disturbing/disquieting… ») ; to drool (doublon de to dribble : bébé et bavoir) ; to go adrift (deux bateaux à la dérive ; pourparlers de paix)).
+- Corrections d'office : mots à trouver, deprivation (of sth) « deprivation » → « deprivation of », a display (Mot sans « of ») « display of » → « display », « displays of » → « displays » ; équivalents illustrés en retraduisant un exemple : to deprecate « réprouver », to dismiss sth « balayer d'un revers de main », to draft « élaborer », a draft « brouillon » (au lieu de « version »), to drag on « se prolonger », a drift « mouvement ».
 - Aucun cas à trancher.
