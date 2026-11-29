@@ -90,3 +90,9 @@
 - 9 quasi-doublons remplacés (a level « niveau » (deux « decisions are taken/made at … level »), a linchpin « pivot » (doublon de cornerstone : « Trust is the … of any »), literate « cultivé » (deux « highly literate »), a livelihood (doublon de to earn one's livelihood : villageois et tourisme), a loft (doublon de an attic : « converted the … into a bedroom »), towering « éminent » (deux « X was a towering … of »), malicious (deux « malicious intentions/intent »), mean « radin » (doublon de mean « méchant » : « Don't be (so) mean »), minute (deux « minute details »)).
 - Corrections d'office : the mainstream, mot à trouver sans article (« mainstream », comme dans l'exemple 1) ; malaise, « morosité » illustré (traduction de « gripped by economic malaise »).
 - Aucun cas à trancher.
+
+## Lot 15 (misgivings → self-employed, 100 lignes) — 29 novembre 2026
+- 100 lignes ordonnées, Essentiels fixés (153 au total, 1 à 3 par ligne : 3 pour narrow « étroit, restreint, court »).
+- 2 exemples ajoutés (to have a narrow escape sans et avec « from » au sens propre (convoi), innovative « innovant » (chose), à côté de « innovateur » (personne)).
+- 12 quasi-doublons remplacés (to mob (doublon de a mob : magasins pris d'assaut pendant les soldes), a moral (deux « The moral … is that »), native « inné » (deux « native intelligence/wit » opposées à l'instruction), hazy (doublon de nebulous : « The plan remains … »), negligible (deux « The X is negligible »), noncommittal (deux réponses évasives), notorious (deux « is notorious for its »), to innovate (deux « companies need to innovate »), an annoyance (doublon de a nuisance : « the new rules are a … for most »), nonsense (trois « X is nonsense »), a vow (doublon de to vow : « to root out corruption »), revolting (doublon de obnoxious « infect » : odeur qui vient des poubelles)).
+- Aucune correction d'office ni cas à trancher.
