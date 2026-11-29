@@ -26,8 +26,28 @@ E, M, NAT, T, SYN, ANT, FA = range(7)
 FREQ, ZIPF, TYPE = 22, 23, 24
 ADM = 25              # Admis 1-5 (colonnes 25 à 29) : formes admises dans le texte à trous, séparées par « / »
 CONF = 30             # Confus : mots proches mais faux dans tous les exemples (distracteurs du QCM de discrimination)
-NCOL = 31
+ESS = 31              # Essentiels : nombre d'exemples montrés à l'apprentissage (les premiers) ; vide = tous
+MAXEX = 8             # exemples 6 à 8 : colonnes ajoutées en fin de tableau (l'appli lit les colonnes par leur nom)
+NCOL = 44
 HEADER_ADM = [f'Admis {k}' for k in range(1, 6)]
+HEADER_EXT = ['Essentiels'] + [f'{n} {k}' for k in range(6, MAXEX + 1) for n in ('Exemple', 'Mot à trouver', 'Traduction')] \
+    + [f'Admis {k}' for k in range(6, MAXEX + 1)]
+
+
+def exc(k):
+    """Colonnes (exemple, mot à trouver, traduction) de l'exemple k (0 à MAXEX-1)."""
+    b = 7 + 3 * k if k < 5 else 32 + 3 * (k - 5)
+    return b, b + 1, b + 2
+
+
+def admc(k):
+    return ADM + k if k < 5 else 41 + (k - 5)
+
+
+def ness(r):
+    """Nombre d'exemples essentiels (tous si la colonne est vide)."""
+    n = len(getex(r))
+    return min(int(r[ESS]), n) if r[ESS] else n
 
 
 def zipf(word):
@@ -45,33 +65,35 @@ def freq_class(z):
 
 
 def getex(r):
-    return [(r[7 + 3 * k], r[8 + 3 * k], r[9 + 3 * k]) for k in range(5) if r[7 + 3 * k]]
+    return [tuple(r[c] for c in exc(k)) for k in range(MAXEX) if r[exc(k)[0]]]
 
 
 def getadm(r):
     """Formes admises de chaque exemple (liste parallèle à getex), chaînes vides si aucune."""
-    return [r[ADM + k] or '' for k in range(5) if r[7 + 3 * k]]
+    return [r[admc(k)] or '' for k in range(MAXEX) if r[exc(k)[0]]]
 
 
 def setadm(r, k, forms):
-    """forms : liste de formes (ou chaîne « a / b ») admises pour l'exemple k (0-4)."""
+    """forms : liste de formes (ou chaîne « a / b ») admises pour l'exemple k (0 à MAXEX-1)."""
     if isinstance(forms, (list, tuple)):
         forms = ' / '.join(f for f in forms if f)
-    r[ADM + k] = forms or None
+    r[admc(k)] = forms or None
 
 
 def setex(r, ex):
     """ex : triplets (exemple, mot à trouver, traduction), ou quadruplets avec les formes admises.
     Sans 4e élément, un exemple inchangé (même phrase, même mot à trouver) garde ses formes admises."""
-    assert len(ex) <= 5, 'cinq exemples au plus'
-    old = {(r[7 + 3 * k], r[8 + 3 * k]): r[ADM + k] for k in range(5) if r[7 + 3 * k]}
-    for k in range(5):
-        r[7 + 3 * k] = r[8 + 3 * k] = r[9 + 3 * k] = r[ADM + k] = None
+    assert len(ex) <= MAXEX, f'{MAXEX} exemples au plus'
+    old = {(r[exc(k)[0]], r[exc(k)[1]]): r[admc(k)] for k in range(MAXEX) if r[exc(k)[0]]}
+    for k in range(MAXEX):
+        i, j, l = exc(k)
+        r[i] = r[j] = r[l] = r[admc(k)] = None
     for k, x in enumerate(ex):
         a, b, c = x[:3]
-        r[7 + 3 * k], r[8 + 3 * k], r[9 + 3 * k] = a, b, c
-        r[ADM + k] = (' / '.join(x[3]) if isinstance(x[3], (list, tuple)) else x[3]) if len(x) > 3 else old.get((a, b))
-        r[ADM + k] = r[ADM + k] or None
+        i, j, l = exc(k)
+        r[i], r[j], r[l] = a, b, c
+        v = (' / '.join(x[3]) if isinstance(x[3], (list, tuple)) else x[3]) if len(x) > 3 else old.get((a, b))
+        r[admc(k)] = v or None
 
 
 class Base:
@@ -79,11 +101,15 @@ class Base:
         self.path = path
         ws = openpyxl.load_workbook(path)['Vocab']
         self.header = [c.value for c in ws[1]][:NCOL]
+        self.header += [None] * (CONF + 1 - len(self.header)) if len(self.header) <= CONF else []
         if len(self.header) < NCOL:
             assert self.header[:ADM] and self.header[TYPE] == 'Type', 'colonnes inattendues'
             self.header = self.header[:ADM] + HEADER_ADM + ['Confus']
         assert self.header[ADM:CONF] == HEADER_ADM, 'colonnes Admis 1-5 attendues après Type'
         assert self.header[CONF] == 'Confus', 'colonne Confus attendue après Admis 5'
+        if len(self.header) == CONF + 1 or self.header[ESS] is None:
+            self.header = self.header[:CONF + 1] + HEADER_EXT
+        assert self.header[ESS:] == HEADER_EXT, 'colonnes Essentiels, Exemple 6-8, Admis 6-8 attendues après Confus'
         self.rows = [list(r)[:NCOL] + [None] * (NCOL - len(r)) for r in ws.iter_rows(min_row=2, values_only=True)]
 
     setex = staticmethod(setex)
@@ -155,13 +181,18 @@ class Base:
             if k in seen:
                 issues.append(f'doublon : {k}')
             seen.add(k)
-            for k in range(5):
-                if r[ADM + k] and not r[7 + 3 * k]:
+            for k in range(MAXEX):
+                if r[admc(k)] and not r[exc(k)[0]]:
                     issues.append(f'formes admises sans exemple : {r[M]} | Admis {k + 1}')
-                elif r[ADM + k]:
-                    forms = [f.strip() for f in str(r[ADM + k]).split('/')]
-                    if any(not f for f in forms) or any(f.lower() == (r[8 + 3 * k] or '').lower() for f in forms):
-                        issues.append(f'formes admises vides ou identiques au mot à trouver : {r[M]} | {r[ADM + k]}')
+                elif r[admc(k)]:
+                    forms = [f.strip() for f in str(r[admc(k)]).split('/')]
+                    if any(not f for f in forms) or any(f.lower() == (r[exc(k)[1]] or '').lower() for f in forms):
+                        issues.append(f'formes admises vides ou identiques au mot à trouver : {r[M]} | {r[admc(k)]}')
+            present = [bool(r[exc(k)[0]]) for k in range(MAXEX)]
+            if any(present[k + 1] and not present[k] for k in range(MAXEX - 1)):
+                issues.append(f'exemple manquant avant un exemple suivant : {r[M]}')
+            if r[ESS] is not None and (not isinstance(r[ESS], int) or not 1 <= r[ESS] <= len(getex(r))):
+                issues.append(f'Essentiels hors limites : {r[M]} | {r[ESS]}')
             ex = [x[0] for x in getex(r)]
             if len(ex) != len(set(ex)):
                 issues.append(f'exemple répété : {r[M]}')
@@ -488,8 +519,10 @@ def show(rows):
         flags = ' [See also]' if r[TYPE] else ''
         print(f'{r[E]} | {r[M]} ({r[NAT]}) = {r[T]} | syn: {r[SYN] or "-"} | ant: {r[ANT] or "-"}'
               f' | FA: {r[FA] or "-"} | F{r[FREQ]} Z{r[ZIPF]}{flags}')
-        for (a, m, t), adm in zip(getex(r), getadm(r)):
-            print(f'    {a} [{m}{" | admis : " + adm if adm else ""}] → {t}')
+        n = ness(r) if r[ESS] else None
+        for k, ((a, m, t), adm) in enumerate(zip(getex(r), getadm(r))):
+            mark = '' if n is None else ('* ' if k < n else '+ ')
+            print(f'    {mark}{a} [{m}{" | admis : " + adm if adm else ""}] → {t}')
 
 
 if __name__ == '__main__':

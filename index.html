@@ -88,6 +88,7 @@
   .exemple-block{border-left:2px solid var(--accent);padding-left:10px;margin-top:10px;margin-bottom:6px}
   .exemple-block .ex-en{font-size:0.88rem}
   .exemple-block .ex-fr{font-size:0.8rem;color:var(--muted);margin-top:2px;font-style:italic}
+  .exemple-block.ex-extra{border-left-color:var(--border,#ccc);opacity:0.6}
   .edit-form label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:4px;margin-top:14px}
   .edit-form input,.edit-form textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none}
   .edit-form input:focus,.edit-form textarea:focus{border-color:var(--accent)}
@@ -1034,6 +1035,17 @@ function openLinked(id){
 }
 function openDetailFromSession(id){ openDetail(id); }
 
+// Exemples d'une ligne : les « Essentiels » premiers (colonne Essentiels, tous si vide) sont montrés à l'apprentissage ;
+// les suivants servent seulement à varier les exercices. EX_MAX exemples au plus par ligne.
+const EX_MAX=8;
+function essN(m){ const n=(m.exemples||[]).filter(ex=>ex.ex).length, k=Number(m.ess)||0; return k>0?Math.min(k,n):n; }
+// Exemples interrogeables : la révision du jour (juste après Learning) reprend les exemples essentiels qui viennent
+// d'être lus ; les autres exercices tirent dans tous les exemples, pour s'exercer sur des contextes nouveaux.
+function exPool(m){
+  const all=(m.exemples||[]).filter(ex=>ex.mat&&ex.ex);
+  if(sType==='dayrev'){ const ess=(m.exemples||[]).filter(ex=>ex.ex).slice(0,essN(m)).filter(ex=>ex.mat); if(ess.length) return ess; }
+  return all;
+}
 // Build a mot block for read-only view
 function buildMotViewBlock(e,m,mi,context,expanded){
   const uid=`${context}-${e.id}-${mi}`;
@@ -1051,10 +1063,11 @@ function buildMotViewBlock(e,m,mi,context,expanded){
   if(m.fauxAmi)   html+=`<div class="meta-line faux-ami"><b>⚠ False friend:</b> ${fauxAmiHTML(m.fauxAmi,e)}</div>`;
   if(context!=='fb') html+=`<div class="note-slot">${noteLineHTML(lineKey(e,m))}</div>`;
 
-  const allEx=(m.exemples||[]).filter(ex=>ex.ex);
-  const exemples=expanded?allEx:allEx.slice(0,1);
-  exemples.forEach(ex=>{
-    html+=`<div class="exemple-block"><div class="ex-en${spk(ex.ex,ex)}>${ex.ex}</div>`;
+  // Global : exemple 1 ; apprentissage et correction : exemples essentiels ; fiche développée : tous, ceux en plus grisés
+  const allEx=(m.exemples||[]).filter(ex=>ex.ex), nEss=essN(m);
+  const exemples=!expanded?allEx.slice(0,1):context==='detail'?allEx:allEx.slice(0,nEss);
+  exemples.forEach((ex,i)=>{
+    html+=`<div class="exemple-block${i>=nEss?' ex-extra':''}"><div class="ex-en${spk(ex.ex,ex)}>${ex.ex}</div>`;
     if(ex.tr) html+=`<div class="ex-fr">${ex.tr}</div>`;
     html+=`</div>`;
   });
@@ -1197,8 +1210,10 @@ function motBlockHTML(m,idx,pfx){
     <label>Target word (fill in the blank)</label><input type="text" value="${esc(m.motATrouver||'')}" class="${pfx}-mat-global">
     <label>Frequency class (1-4)</label><input type="number" min="1" max="4" value="${esc(m.freq||'')}" class="${pfx}-freq">
     <label>Zipf score</label><input type="number" step="0.01" value="${esc(m.zipf||'')}" class="${pfx}-zipf">
-    <label>Examples</label>
+    <label>Examples <span style="color:var(--muted);font-weight:400">(most representative first, ${EX_MAX} max)</span></label>
     <div id="${pfx}-exlist-${idx}">${exHtml}</div>
+    <label>Essential examples <span style="color:var(--muted);font-weight:400">(shown when learning; the others only vary the exercises; empty = all)</span></label>
+    <input type="number" min="1" max="${EX_MAX}" value="${esc(m.ess||'')}" class="${pfx}-ess">
     <button class="btn btn-ghost btn-full btn-sm" style="margin-top:6px" onclick="addExRow(this)">+ Exemple</button>
   </div>`;
 }
@@ -1206,6 +1221,7 @@ function motBlockHTML(m,idx,pfx){
 function addExRow(btn){
   const block=btn.closest('.mot-edit-block');
   const list=block.querySelector('[id*="-exlist-"]');
+  if(list.querySelectorAll('.exemple-edit-row').length>=EX_MAX){ toast(EX_MAX+' examples max'); return; }
   const pfx=block.id.startsWith('eed')?'eed':'ned';
   const div=document.createElement('div');
   div.className='exemple-edit-row';
@@ -1242,7 +1258,8 @@ function readMotBlocks(pfx){
       motATrouver:block.querySelector(`.${pfx}-mat-global`)?.value.trim()||'',
       freq:block.querySelector(`.${pfx}-freq`)?.value.trim()||'',
       zipf:block.querySelector(`.${pfx}-zipf`)?.value.trim()||'',
-      exemples
+      ess:Number(block.querySelector(`.${pfx}-ess`)?.value)>0?Number(block.querySelector(`.${pfx}-ess`).value):'',
+      exemples:exemples.slice(0,EX_MAX)
     };
   }).filter(m=>m.mot);
 }
@@ -1903,7 +1920,7 @@ function discOptions(e,m){
   return shuffle([m.mot,...out]);
 }
 function renderDisc(e,forcedMot){
-  const m=forcedMot, exs=(m.exemples||[]).filter(ex=>ex.mat&&ex.ex);
+  const m=forcedMot, exs=exPool(m);
   if(!exs.length){ nextTest(); return; }
   const ex=exs[Math.floor(Math.random()*exs.length)];
   const re=new RegExp(ex.mat.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
@@ -2201,7 +2218,7 @@ function renderFill(e,forcedMot){
   const motsWithEx=forcedMot?[forcedMot]:learnableMots(e).filter(m=>(m.exemples||[]).some(ex=>ex.mat&&ex.ex));
   if(!motsWithEx.length){nextTest();return;}
   const mot=motsWithEx[Math.floor(Math.random()*motsWithEx.length)];
-  const exsWithMat=mot.exemples.filter(ex=>ex.mat&&ex.ex);
+  const exsWithMat=exPool(mot);
   const ex=exsWithMat[Math.floor(Math.random()*exsWithMat.length)];
   const target=ex.mat;
   const re=new RegExp(target.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
@@ -2266,7 +2283,7 @@ function fillIsVariant(a,b){
 let dictCur=null;
 function dictPattern(t){ return esc(String(t).replace(/[A-Za-z\u00C0-\u024F]+/g,w=>w[0]+'_'.repeat(w.length-1))); }
 function renderDict(e,forcedMot){
-  const m=forcedMot, exs=(m&&m.exemples||[]).filter(ex=>ex.mat&&ex.ex);
+  const m=forcedMot, exs=m?exPool(m):[];
   if(!exs.length){ nextTest(); return; }
   const ex=exs[Math.floor(Math.random()*exs.length)];
   const re=new RegExp(ex.mat.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
@@ -2637,15 +2654,16 @@ function exportXlsx(){
         'Zipf':      m.zipf||'',
         'Type':      m.type||'',
       };
-      // examples (up to 5)
-      for(let i=0;i<5;i++){
+      // examples (up to EX_MAX)
+      for(let i=0;i<EX_MAX;i++){
         const ex=(m.exemples||[])[i]||{};
         row[`Exemple ${i+1}`]       = ex.ex||'';
         row[`Mot à trouver ${i+1}`] = ex.mat||'';
         row[`Traduction ${i+1}`]    = ex.tr||'';
       }
-      for(let i=0;i<5;i++) row[`Admis ${i+1}`] = ((m.exemples||[])[i]||{}).adm||'';
+      for(let i=0;i<EX_MAX;i++) row[`Admis ${i+1}`] = ((m.exemples||[])[i]||{}).adm||'';
       row['Confus'] = m.confus||'';
+      row['Essentiels'] = m.ess||'';
       // ── learning metadata ──
       row['__id']      = e.id;
       row['__source']  = e.source||'';
@@ -2730,9 +2748,10 @@ function parseVocabRows(rows){
       zipf:(r['Zipf']!==undefined&&r['Zipf']!==''?String(r['Zipf']).trim():''),
       type:String(r['Type']||'').trim().toLowerCase()==='association'?'association':'',
       confus:String(r['Confus']||'').trim(),
+      ess:Number(r['Essentiels'])>0?Number(r['Essentiels']):'',
       motATrouver:'', exemples:[]
     };
-    for(let i=1;i<=5;i++){
+    for(let i=1;i<=EX_MAX;i++){
       const ex=(r[`Exemple ${i}`]||'').trim();
       if(ex){
         const o={ex, mat:(r[`Mot à trouver ${i}`]||'').trim(), tr:(r[`Traduction ${i}`]||'').trim()};
