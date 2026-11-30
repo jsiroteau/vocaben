@@ -286,7 +286,13 @@
 - Aucune correction d'office ; aucun cas à trancher.
 
 ## Lot 43 (the plague → to put forward/forth, 100 lignes) — 30 novembre 2026
-- 100 lignes ordonnées, Essentiels fixés (154 au total, 1 à 3 par ligne : 3 pour to plead (for, with) (for, with, sans complément)).
+- 100 lignes ordonnées, Essentiels fixés (152 au total, 1 à 3 par ligne : 3 pour to plead (for, with) (for, with, sans complément)).
 - 4 exemples ajoutés (to plead sans complément, jusque-là non illustré ; to prod sb sans « into » ; to initiate legal proceedings, variante jusque-là non illustrée ; to put forth, variante jusque-là non illustrée).
 - 8 quasi-doublons remplacés (a plague (deux « X is/remains a plague on/in … ») ; to play up (deux entretiens d'embauche, qualités contre défauts) ; to plug « combler » (deux hausses d'impôts pour combler le déficit) ; to plunge into (deux « plunged … into recession/poverty », remplacé par un emploi au sens propre) ; to point out « faire remarquer » (deux « pointed out that … », remplacé par un complément nominal) ; prompt « ponctuel » (deux « (Try to / Please) be prompt ») ; to prop up « étayer » (mur / pont étayés par des poutres) ; to pursue « pourchasser » (deux poursuites policières)).
 - Aucune correction d'office ; 1 cas soumis (a pursuit : exemple de course-poursuite hors glose).
+
+## Lot 44 (to put into effect → relish, 101 lignes) — 30 novembre 2026
+- 101 lignes ordonnées, Essentiels fixés (153 au total, 1 à 3 par ligne : 3 pour to rant (about/against) (about, against, sans complément)).
+- 1 exemple ajouté (to rant sans complément, jusque-là non illustré).
+- 7 quasi-doublons remplacés (to go into effect (deux lois ou hausses « entrent en vigueur le … ») ; to quell sth (deux « were sent (in) to quell the … ») ; a quote from (deux livres ou discours « ouverts/conclus par une citation de … ») ; to redeem sth (deux remboursements d'obligations) ; to reinstate (deux salariés réintégrés) ; a press release (deux « issued/published a press release + but ») ; to relinquish sth (deux « relinquished her/its claim to … », la phrase de Jennifer conservée)).
+- Aucune correction d'office ; aucun cas à trancher.
