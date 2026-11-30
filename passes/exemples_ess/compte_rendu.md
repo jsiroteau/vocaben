@@ -296,3 +296,10 @@
 - 1 exemple ajouté (to rant sans complément, jusque-là non illustré).
 - 7 quasi-doublons remplacés (to go into effect (deux lois ou hausses « entrent en vigueur le … ») ; to quell sth (deux « were sent (in) to quell the … ») ; a quote from (deux livres ou discours « ouverts/conclus par une citation de … ») ; to redeem sth (deux remboursements d'obligations) ; to reinstate (deux salariés réintégrés) ; a press release (deux « issued/published a press release + but ») ; to relinquish sth (deux « relinquished her/its claim to … », la phrase de Jennifer conservée)).
 - Aucune correction d'office ; aucun cas à trancher.
+
+## Lot 45 (to rely on → boisterous, 101 lignes) — 30 novembre 2026
+- 101 lignes ordonnées, Essentiels fixés (160 au total, 1 à 3 par ligne : 3 pour to resent (en vouloir à qn de qch, mal accepter de faire, voir d'un mauvais œil qch)).
+- 5 exemples ajoutés (to remain « demeurer », jusque-là non illustré ; to resent, troisième construction ; to resonate sans « with », jusque-là non illustré ; a round-up sans « of » ; to round sth up avec complément intercalé, à côté de up/down).
+- 13 quasi-doublons remplacés (the remainder (deux versements) ; a requirement (deux « meet … safety requirements ») ; to resonate (with) (deux discours « resonated with » + groupe) ; a winter resort / a ski resort (une semaine dans les Alpes, le manque de neige, en double avec la ligne voisine) ; to retire from (deux « retired from public life ») ; to reward (trois « are rewarded with ») ; a rise (to) (deux « rise to power ») ; to rise up (deux « rose up in revolt ») ; to rivet « captiver » (deux « X riveted the audience/children ») ; rot (deux charpentes pourries) ; to row (voisins qui se disputent la nuit, en double avec a row) ; a row « rangée » (deux places de théâtre ou de cinéma)).
+- Corrections d'office : équivalents illustrés (reliable « digne de confiance », to rescind « révoquer », a rescue « des secours ») ; a riot (deux traductions au pluriel pour un singulier) ; rowdy (espace finale) ; a résumé : marque (US) ajoutée à la Traduction et aux exemples (a CV est marqué (GB)).
+- Aucun cas à trancher.
