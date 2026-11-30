@@ -352,3 +352,9 @@
 - 4 exemples remplacés : quasi-doublons de to waver (deux « never wavered in his support/campaign »), to wear sb out (deux campagnes électorales), to wind « serpenter » (deux « X winds through Y »), to bear witness against sb (« Several former employees agreed to… », copie de l'exemple de to give evidence).
 - Correction d'office : to bear witness to sth, « As last week's riots bear witness » sans « to » alors que la préposition est obligatoire dans le Mot, remplacé par la même idée avec « bear witness to ».
 - Aucun cas à trancher.
+
+## Lot 53 (to yearn → to have a vested interest in, 101 lignes) — 30 novembre 2026
+- 101 lignes ordonnées, Essentiels fixés (154 au total, 1 à 3 par ligne : 3 pour to yield (to) (avec et sans « to », propre), to take a/its toll (on), tough, to toughen (durcir, endurcir, renforcer) et a (rubbish) bin / a dustbin (les trois formes)).
+- 6 exemples ajoutés (a yearning sans « for », jusque-là non illustré ; to track sb/sth down avec le complément intercalé, jusque-là non illustré ; a footprint « empreinte écologique », à côté de l'empreinte carbone ; to stand trial sans « for » ; the vanguard sans « of », jusque-là non illustré ; to venture, troisième contexte (pêcheurs en mer)).
+- 8 quasi-doublons remplacés (to zero in on (deux enquêtes), a token (of) (deux cadeaux « as a token of »), a toll « péage » (deux hausses des péages autoroutiers), insider trading (deux « jailed for insider trading »), trash « bêtises » (deux « talk a lot of trash »), a dustbin (« The dustbins are emptied every Tuesday », en double avec les garbage cans vidées et les bins de recyclage), an upheaval (deux « caused … upheaval »), an uproar (deux « caused an uproar in/among »)).
+- Aucune correction d'office, aucun cas à trancher.
