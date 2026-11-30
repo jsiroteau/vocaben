@@ -364,3 +364,10 @@
 - 2 exemples ajoutés (to walk out (of) sans « of », jusque-là non illustré ; wary sans complément, jusque-là non illustré).
 - 11 quasi-doublons remplacés (to wage (« waging a war on drugs », en double avec « waged war on drug cartels » de to wage war) ; promiscuous « aux mœurs légères » (héroïne de roman, en double avec wanton « licencieux ») ; a watchdog « organisme de surveillance » (deux « acts as a watchdog of/over ») ; welfare « aides sociales » (deux « on welfare ») ; widespread (deux « There is a widespread … ») ; wilfully « délibérément » (deux « done/started wilfully ») ; wilfully « obstinément » (deux « wilfully refused to ») ; a bonanza (prix du pétrole, en double avec a windfall) ; a witticism (« speech full of … », en double avec wit) ; workmanship (deux meubles en bois) ; worthwhile « rentable » (deux « proved worthwhile »)).
 - Aucune correction d'office, aucun cas à trancher.
+
+## Lot 55 (would-be → a peculiarity, 37 lignes) — 30 novembre 2026
+- 37 lignes ordonnées, Essentiels fixés (56 au total, 1 à 3 par ligne : 3 pour to numb (engourdir, anesthésier, figuré)).
+- 2 exemples ajoutés (a yard « cour » avec la cour de prison, à côté de la cour d'école ; to numb au figuré émotionnel (« numb the pain »), à côté de la violence télévisée).
+- 7 exemples remplacés : quasi-doublons de would-be « en herbe » (poète et romanciers qui n'écrivent rien), a yard « jardin (US) » (enfants qui jouent, en double avec la cour d'école), a yardstick « règle » (deux mesures de tissu), a yardstick « critère » (deux « yardstick of/to measure success »), youthful (« youthful good looks / appearance »), zealous (deux « zealous defender/supporter of »), gusto (« attacked the problem with gusto », en double avec « attacked the job with zeal »).
+- Correction d'office : numb « engourdi », traduction alourdie (« il a eu la mâchoire insensibilisée » → « sa mâchoire est devenue insensible »).
+- Aucun cas à trancher.
