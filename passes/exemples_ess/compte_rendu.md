@@ -305,7 +305,7 @@
 - Aucun cas à trancher.
 
 ## Lot 46 (to rue → a set-up, 102 lignes) — 30 novembre 2026
-- 102 lignes ordonnées, Essentiels fixés (169 au total, 1 à 3 par ligne : 3 pour to be afraid (of sth / of doing sth / that) et on / ahead of / behind schedule).
+- 102 lignes ordonnées, Essentiels fixés (152 au total, 1 à 3 par ligne : 3 pour to be afraid (of sth / of doing sth / that) et on / ahead of / behind schedule).
 - 5 exemples ajoutés (a run on sth « ruée sur » (biens), jusque-là non illustré ; a rush to do, jusque-là non illustré ; behind schedule, pour montrer les trois variantes ; to screen sb sans « for » ; to seek office, jusque-là non illustré).
 - 15 quasi-doublons remplacés (to rule (deux règnes de « N years ») ; to run into « rencontrer » (deux « ran into X at Y ») ; to rush sb (to) (deux blessés transportés) ; the rush (deux « rush of city life ») ; to save having to (phrase du vélo en double avec to save sb the trouble) ; to scare sb away/off (deux investisseurs) ; to scatter (deux groupes qui fuient) ; to scramble « escalader » (deux murs) ; to scrap « mettre au rebut » (deux vieilles voitures) ; to scrap sth (deux « scrap plans ») ; to screen « présélectionner » (deux candidats présélectionnés) ; to scrimp on (en double avec « Don't skimp on safety ») ; to search (deux perquisitions de police) ; to set « fixer » (deux « set a date for ») ; to set up « créer » (deux « She set up a business/firm »)).
 - Correction d'office : to seek to do sth, « viser à » illustré (traduction de l'exemple 3).
