@@ -331,3 +331,10 @@
 - 8 quasi-doublons remplacés (a statement (deux déclarations « issued/released on Monday ») ; to stifle sth (deux « … regulation can stifle … ») ; to stoke (deux « The remarks/report stoked fears/anger ») ; stuff « choses » (deux substances sur une surface, « choses » jusque-là non illustré) ; to stumble « trébucher » (deux « …, stumbled and (almost) fell ») ; to bring suit against (actionnaires contre le conseil, en double avec a suit) ; to support sb (trois « support (a/his/her) family ») ; a backer (« The bill's backers say it will … », en double avec a supporter (of))).
 - Corrections d'office : équivalents illustrés par la traduction d'un exemple (to state « affirmer », to stem from « provenir de », to stem the bleeding « juguler », a stir « effervescence », to suit « arranger »).
 - Aucun cas à trancher.
+
+## Lot 50 (to swear → a bum, 107 lignes) — 30 novembre 2026
+- 107 lignes ordonnées, Essentiels fixés (149 au total, 1 ou 2 par ligne).
+- 4 exemples ajoutés (to swing « se balancer », jusque-là non illustré ; to tackle sb « plaquer » hors sport, à côté de plaquer / tacler ; to take on sb/sth avec un problème (fraude fiscale), jusque-là seulement des adversaires ; to thrust sth on sb, variante sans « up »).
+- 8 quasi-doublons remplacés (to be sworn in (deux « The new president/ministers was/will be sworn in ») ; a swing voter (campagne en banlieue, en double avec swing votes et a floating voter) ; to take sb on (deux « is taking on extra staff / an apprentice ») ; to tinker (deux bricoleurs du week-end) ; to tinker with (deux « the government … tinkering with ») ; to topple sth (deux coups de vent) ; to trade in sth (deux « company/firm trades in ») ; to tramp (marche dans la neige, en double avec to trudge)).
+- Correction d'office : to tease sth, « teaser » illustré (traduction de l'exemple du studio).
+- Aucun cas à trancher.
