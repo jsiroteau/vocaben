@@ -324,3 +324,10 @@
 - 11 quasi-doublons remplacés (to spearhead (deux « She spearheaded the campaign/project ») ; to spill (deux boissons renversées) ; to overflow (« The river overflowed its banks », en double avec to spill over) ; to splinter « se fragmenter » (parti en factions, en double avec to split) ; to square with (deux chiffres qui ne cadrent pas, en double avec to tally with) ; to tally with (récit contre témoignages, en double avec to square with) ; to forestall (deux « acted/moved … to forestall ») ; to stand by « se tenir prêt » (deux équipes de secours) ; to stand for « supporter » (deux « I won't stand for this/that ») ; to stand for « représenter » (deux sigles, « symbole » non illustré) ; to stand up to sth (deux arguments qui ne résistent pas à la critique)).
 - Correction d'office : a spillover, « propagation » illustré (traduction de l'exemple sur la guerre).
 - Aucun cas à trancher.
+
+## Lot 49 (to state → to sway sb/sth, 101 lignes) — 30 novembre 2026
+- 101 lignes ordonnées, Essentiels fixés (160 au total, 1 à 3 par ligne : 3 pour a struggle (for, against, « épreuve ») et to stumble across/on/upon (les trois prépositions)).
+- 2 exemples ajoutés (to strike a deal sans « with », jusque-là non illustré ; to succumb sans « to », jusque-là non illustré).
+- 8 quasi-doublons remplacés (a statement (deux déclarations « issued/released on Monday ») ; to stifle sth (deux « … regulation can stifle … ») ; to stoke (deux « The remarks/report stoked fears/anger ») ; stuff « choses » (deux substances sur une surface, « choses » jusque-là non illustré) ; to stumble « trébucher » (deux « …, stumbled and (almost) fell ») ; to bring suit against (actionnaires contre le conseil, en double avec a suit) ; to support sb (trois « support (a/his/her) family ») ; a backer (« The bill's backers say it will … », en double avec a supporter (of))).
+- Corrections d'office : équivalents illustrés par la traduction d'un exemple (to state « affirmer », to stem from « provenir de », to stem the bleeding « juguler », a stir « effervescence », to suit « arranger »).
+- Aucun cas à trancher.
