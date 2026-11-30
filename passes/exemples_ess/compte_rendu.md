@@ -345,3 +345,10 @@
 - 6 exemples remplacés : quasi-doublons de trimmings « garniture » (deux « with all the trimmings » au repas), trimmings « attributs » (deux « enjoyed the trimmings of »), to turn out « produire » (deux cadences « N par mois / minute »), to turn sb out (deux propriétaires), to vouch for (deux « vouch for his/her honesty ») ; et, d'office, to unravel sth « défaire, démêler » : « unravel the fraud » relevait de la ligne « démêler, élucider (affaire complexe) » (et doublait son exemple de l'écheveau de comptes), remplacé par une ligne de pêche démêlée.
 - Correction d'office : confidence, « confiance en soi » illustré (traduction de l'exemple sur la prise de parole en public).
 - Aucun cas à trancher.
+
+## Lot 52 (to wane → to wrestle with, 101 lignes) — 30 novembre 2026
+- 101 lignes ordonnées, Essentiels fixés (157 au total, 1 à 3 par ligne : 3 pour to warn (not to do, of, that) et to weigh (on) (poids, peser les risques, weigh on)).
+- 6 exemples ajoutés (to warrant « justifier » avec une baisse de taux ; to recycle au sens propre, jusque-là absent ; a weakness for, « for » jusque-là illustré par une seule phrase ; to wear thin « ne plus convaincre », à côté de la patience ; to weigh in sans et avec « on » ; to wrangle sans complément, jusque-là non illustré).
+- 4 exemples remplacés : quasi-doublons de to waver (deux « never wavered in his support/campaign »), to wear sb out (deux campagnes électorales), to wind « serpenter » (deux « X winds through Y »), to bear witness against sb (« Several former employees agreed to… », copie de l'exemple de to give evidence).
+- Correction d'office : to bear witness to sth, « As last week's riots bear witness » sans « to » alors que la préposition est obligatoire dans le Mot, remplacé par la même idée avec « bear witness to ».
+- Aucun cas à trancher.
