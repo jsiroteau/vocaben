@@ -278,3 +278,9 @@
 - 8 quasi-doublons remplacés (a lowering (doublon de to lower : taux de la banque centrale) ; to make good on a promise (deux « made good on his/its promise to … ») ; to make up for (deux « X makes up for Y » abstraits) ; to manufacture (deux « The plant/company manufactures … ») ; to mass(-)produce (deux « mass produce cars ») ; to mitigate (deux « mitigate the effects of ») ; to mobilize (parti / campagne mobilisant des électeurs, remplacé par des fonds) ; to mug (deux touristes agressés, remplacé par la voix active)).
 - Corrections d'office (équivalents illustrés) : to malign « dire du mal de » ; mugging « cabotinage ».
 - Aucun cas à trancher.
+
+## Lot 42 (to notice → to placate, 100 lignes) — 30 novembre 2026
+- 100 lignes ordonnées, Essentiels fixés (149 au total, 1 à 3 par ligne : 3 pour to pin sb down (to/on sth) (to, on, sans complément) et to pit sb/sth against sb/sth (opposer, each other, faire combattre)).
+- 2 exemples ajoutés (to pay sb back (for sth), la ligne n'avait que 2 exemples ; to pin sb down on sth, « on » jusque-là non illustré).
+- 10 quasi-doublons remplacés (recurrent (deux « … is a recurrent phenomenon/problem in … ») ; to outstrip (deux « X has outstripped Y » offre/recettes) ; to haul (deux transports de marchandises par camion) ; to override (deux « safety … override(s) all other considerations ») ; to overshadow « assombrir » (deux « concerns/fears … overshadowed the debate/summit ») ; to pay off sth (deux remboursements de « the debt / all his debts ») ; to pay sb back (deux « I'll pay you back + date ») ; to pay sb off « congédier » (deux fermetures d'usine) ; to peddle « vendre » (souvenirs / montres vendus par des marchands ambulants) ; to pick up « apprendre » (trois langues apprises, l'une remplacée par des règles de jeu)).
+- Aucune correction d'office ; aucun cas à trancher.
