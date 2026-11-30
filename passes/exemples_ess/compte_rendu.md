@@ -371,3 +371,10 @@
 - 7 exemples remplacés : quasi-doublons de would-be « en herbe » (poète et romanciers qui n'écrivent rien), a yard « jardin (US) » (enfants qui jouent, en double avec la cour d'école), a yardstick « règle » (deux mesures de tissu), a yardstick « critère » (deux « yardstick of/to measure success »), youthful (« youthful good looks / appearance »), zealous (deux « zealous defender/supporter of »), gusto (« attacked the problem with gusto », en double avec « attacked the job with zeal »).
 - Correction d'office : numb « engourdi », traduction alourdie (« il a eu la mâchoire insensibilisée » → « sa mâchoire est devenue insensible »).
 - Aucun cas à trancher.
+
+## Bilan — 30 novembre 2026
+- 55 lots, 5 538 lignes ordonnées et dotées de la colonne Essentiels (5 638 avec le pilote : toute la base).
+- 264 exemples ajoutés (contexte nouveau, construction ou équivalent jusque-là non illustré) ; 579 remplacés (quasi-doublons dans une ligne ou entre lignes voisines, exemples relevant d'une autre ligne). Pilote en plus : 41 ajoutés, 3 remplacés.
+- Base : 16 739 exemples, dont 8 352 essentiels (1 à 3 par ligne, en général 1 ou 2), toutes les lignes gardant au moins un exemple en plus.
+- Corrections d'office dans 41 lots (mots à trouver, traductions reprenant un équivalent non illustré, exemples hors sens ou contresens), détaillées lot par lot ci-dessus.
+- 2 cas à trancher par Jennifer (a_trancher.md) : scission de to drop sth (propre / abandonner) et création de a pursuit « course-poursuite ».

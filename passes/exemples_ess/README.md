@@ -25,7 +25,8 @@ Plafond porté de 5 à 8 exemples (colonnes Exemple 6-8, Mot à trouver 6-8, Tra
 `tools/passe_essentiels.py` (init, next, lot, review, apply, done ; voir son en-tête). Consignes d'un lot : consignes.md.
 55 lots d'environ 100 lignes (fiches entières, pilote exclu) dans lots.json, état dans etat.json, comptes rendus dans
 compte_rendu.md, cas à trancher dans a_trancher.md. Tâche planifiée « VocabEN – passe exemples essentiels (lots) »,
-qui se relance elle-même après chaque exécution.
+qui se relançait elle-même après chaque exécution (désactivée à la fin de la passe).
 
 ## État
 - Pilote : 100 lignes tirées au hasard (pilote.json, pilote_spec.py). 287 → 325 exemples (41 ajoutés, 3 quasi-doublons retirés) ; 147 essentiels, 178 en plus ; un mot à trouver corrigé (economical with the truth). Dosage sobre validé par Jennifer. Corrections après sa relecture : binge (exemple copié de la ligne « frénésie » retiré), low-key « discret, sobre » (mariage remplacé par un ton de campagne), ailment (quasi-doublon d'un exemple de current remplacé). Passe complète : `review` puis application, lot par lot.
+- Passe complète terminée le 30 novembre 2026 : 55 lots, 5 538 lignes (toute la base : 5 638 lignes avec le pilote, toutes avec Essentiels). Base : 16 739 exemples, dont 8 352 essentiels. Bilan dans compte_rendu.md ; 2 cas à trancher par Jennifer dans a_trancher.md (to drop sth, (a) pursuit). Tâche planifiée désactivée.
