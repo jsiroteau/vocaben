@@ -340,7 +340,7 @@
 - Aucun cas à trancher.
 
 ## Lot 51 (a trigger → a waiver of/from, 102 lignes) — 30 novembre 2026
-- 102 lignes ordonnées, Essentiels fixés (164 au total, 1 ou 2 par ligne).
+- 102 lignes ordonnées, Essentiels fixés (155 au total, 1 ou 2 par ligne).
 - 9 exemples ajoutés (to trim « tailler », à côté de « couper » ; to turn up « monter (le chauffage) », à côté du figuré ; to twist « tordre », à côté de « se tordre » ; to underpin « étayer (un bâtiment) », à côté de la thèse ; the underpinning of, « of » jusque-là illustré par une seule phrase ; to unravel « se déliter » (coalition), à côté du propre ; an usher « placeur », à côté de l'huissier ; to vie for « se disputer » (gangs), à côté de « briguer » ; a waiver from « exemption », à côté de « dérogation »).
 - 6 exemples remplacés : quasi-doublons de trimmings « garniture » (deux « with all the trimmings » au repas), trimmings « attributs » (deux « enjoyed the trimmings of »), to turn out « produire » (deux cadences « N par mois / minute »), to turn sb out (deux propriétaires), to vouch for (deux « vouch for his/her honesty ») ; et, d'office, to unravel sth « défaire, démêler » : « unravel the fraud » relevait de la ligne « démêler, élucider (affaire complexe) » (et doublait son exemple de l'écheveau de comptes), remplacé par une ligne de pêche démêlée.
 - Correction d'office : confidence, « confiance en soi » illustré (traduction de l'exemple sur la prise de parole en public).
