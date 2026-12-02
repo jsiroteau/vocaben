@@ -981,7 +981,7 @@ function showDetailEntry(id){
   document.getElementById('detail-title').textContent=currentEntry.entree;
   document.getElementById('detail-view').style.display='block';
   document.getElementById('detail-edit').style.display='none';
-  document.getElementById('edit-toggle-btn').textContent='Éditer';
+  document.getElementById('edit-toggle-btn').textContent='Edit';
   renderDetailView();
   const body=document.querySelector('#detail-overlay .overlay-body'); if(body) body.scrollTop=0;
   return true;
@@ -3050,7 +3050,7 @@ function lev(a,b){
     dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
   return dp[m][n];
 }
-function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/'/g,'&#39;');}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/'/g,'&#39;');}
 let toastT;
 function toast(msg){
   const el=document.getElementById('toast');
