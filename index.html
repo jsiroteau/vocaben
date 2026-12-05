@@ -234,7 +234,9 @@
   .speakable::after{content:'🔊';font-size:0.7em;margin-left:5px;opacity:0.7}
   .speakable:active{opacity:0.6}
   .fb-line{margin-top:12px}
-  .note-line{color:var(--gold);cursor:pointer}
+  .note-line{color:var(--gold);cursor:pointer;white-space:pre-line}
+  .exp-row .note-btn{margin-left:0;margin-right:auto}
+  mark.hl{background:rgba(245,166,35,0.38);color:inherit;border-radius:3px;padding:0 1px}
   .note-line::after{content:' ✎';opacity:0.6}
   .note-btn{margin-left:auto;background:none;border:none;font-size:0.85rem;opacity:0.45;cursor:pointer;padding:0 2px}
   .note-slot .note-box{margin:8px 0 10px}
@@ -651,6 +653,7 @@ function loadState(){
   cfg = {...cfg, ...savedCfg};
   // Première ouverture avec la répétition espacée : calendrier initial des fiches déjà apprises
   if(!us.srs){ us.srs={}; srsMigrate(); saveState(); }
+  if(notesMigrate()) saveState();
 
   const t = today();
   // Passage à la série fondée sur l'activité (ancienne série : jours d'ouverture) : on la reprend telle quelle
@@ -960,7 +963,7 @@ function renderList(){
     const isL=us.learned.has(e.id), isH=us.hard.has(e.id), isF=us.toFix.has(e.id);
     const res=us.results[e.id];
     const resStr=res?` · ${res.ok}✓/${res.total}`:'';
-    return `<div class="entry-item" onclick="openDetail('${e.id}')">
+    return `<div class="entry-item" onclick="openDetailFromSearch('${e.id}')">
       <h3>${e.entree}</h3>
       <div class="trads">${trads}</div>
       <div class="badges">
@@ -978,7 +981,8 @@ function renderList(){
 function showDetailEntry(id){
   currentEntry=byId(id); if(!currentEntry) return false;
   editMode=false; detailExpanded=0;
-  document.getElementById('detail-title').textContent=currentEntry.entree;
+  const dt=document.getElementById('detail-title'); dt.textContent=currentEntry.entree;
+  if(searchHL.id===id&&searchHL.q) highlightIn(dt,searchHL.q);
   document.getElementById('detail-view').style.display='block';
   document.getElementById('detail-edit').style.display='none';
   document.getElementById('edit-toggle-btn').textContent='Edit';
@@ -987,8 +991,40 @@ function showDetailEntry(id){
   return true;
 }
 function openDetail(id){
-  detailTrail.length=0;
+  detailTrail.length=0; searchHL={id:null,q:''};
   if(showDetailEntry(id)) openOverlay('detail-overlay');
+}
+// Fiche ouverte depuis la recherche : toutes les occurrences du mot cherché surlignées, assez d'exemples affichés pour les voir
+let searchHL={id:null,q:''};
+function openDetailFromSearch(id){
+  const q=document.getElementById('search-input').value.toLowerCase().trim(), e=byId(id);
+  detailTrail.length=0; searchHL={id:q?id:null,q};
+  if(!e||!showDetailEntry(id)) return;
+  if(q){
+    let need=0;
+    e.mots.forEach(m=>(m.exemples||[]).filter(ex=>ex.ex).forEach((ex,i)=>{
+      if((ex.ex+' '+(ex.tr||'')).toLowerCase().includes(q)) need=Math.max(need,i>=essN(m)?2:i>=1?1:0);
+    }));
+    if(need){ detailExpanded=need; renderDetailView(); }
+  }
+  openOverlay('detail-overlay');
+  const mk=document.querySelector('#detail-view mark.hl');
+  if(mk) setTimeout(()=>mk.scrollIntoView({block:'center'}),50);
+}
+function highlightIn(root,q){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&!n.parentElement.closest('textarea,button,mark')&&n.nodeValue.toLowerCase().includes(q)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+  const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n=>{
+    const t=n.nodeValue, low=t.toLowerCase(), frag=document.createDocumentFragment();
+    let i=0, j;
+    while((j=low.indexOf(q,i))>=0){
+      if(j>i) frag.appendChild(document.createTextNode(t.slice(i,j)));
+      const mk=document.createElement('mark'); mk.className='hl'; mk.textContent=t.slice(j,j+q.length); frag.appendChild(mk);
+      i=j+q.length;
+    }
+    if(i<t.length) frag.appendChild(document.createTextNode(t.slice(i)));
+    n.parentNode.replaceChild(frag,n);
+  });
 }
 // ── Renvois synonymes / antonymes ──
 // Index Mot normalisé → id d'entrée ; priorité à l'entrée qui porte le mot comme intitulé
@@ -1057,12 +1093,10 @@ function buildMotViewBlock(e,m,mi,context,expanded){
       <span class="mot-en${spk(m.mot)}>${m.mot}</span>
       <span class="mot-fr">${m.traduction}</span>
       ${m.freq?`<span class="freq-badge freq-${m.freq}" title="${m.zipf?'Zipf '+m.zipf:''}">Freq ${m.freq}</span>`:''}
-      ${context!=='fb'&&!us.notes[lineKey(e,m)]?`<button class="note-btn" title="Add a personal note" onclick="openNoteBox(this,${noteRef(lineKey(e,m))})">📝</button>`:''}
     </div>`;
   if(m.synonymes) html+=`<div class="meta-line"><b>Synonyms:</b> ${linkedList(m.synonymes,e)}</div>`;
   if(m.antonymes) html+=`<div class="meta-line"><b>Antonyms:</b> ${linkedList(m.antonymes,e)}</div>`;
   if(m.fauxAmi)   html+=`<div class="meta-line faux-ami"><b>⚠ False friend:</b> ${fauxAmiHTML(m.fauxAmi,e)}</div>`;
-  if(context!=='fb') html+=`<div class="note-slot">${noteLineHTML(lineKey(e,m))}</div>`;
 
   // Niveau d'affichage : 0 = exemple 1 ; 1 = exemples essentiels (toutes les constructions) ; 2 = tous, ceux en plus grisés.
   // Apprentissage et correction : niveau 1 (expanded = true).
@@ -1117,10 +1151,14 @@ function renderDetailView(){
   const lv=[0]; if(e.mots.some(m=>essN(m)>1)) lv.push(1); if(e.mots.some(m=>nAll(m)>essN(m))) lv.push(2);
   if(!lv.includes(detailExpanded)) detailExpanded=lv.filter(x=>x<=detailExpanded).pop();
   const pos=lv.indexOf(detailExpanded), TIP=['One example per word','Examples for every construction','All examples'];
-  if(lv.length>1) html+=`<div class="exp-row">
-    <button class="exp-btn" title="${pos>0?TIP[lv[pos-1]]:''}" ${pos>0?'':'disabled'} onclick="setDetailExpanded(${pos>0?lv[pos-1]:0})">−</button>
-    <button class="exp-btn" title="${pos<lv.length-1?TIP[lv[pos+1]]:''}" ${pos<lv.length-1?'':'disabled'} onclick="setDetailExpanded(${pos<lv.length-1?lv[pos+1]:detailExpanded})">+</button>
+  // Note personnelle : une seule par fiche, sous la rangée − / +
+  const hasNote=!!us.notes[e.id];
+  if(lv.length>1||!hasNote) html+=`<div class="exp-row">
+    ${hasNote?'':`<button class="note-btn" title="Add a personal note" onclick="openNoteBox(this,${noteRef(e.id)})">📝</button>`}
+    ${lv.length>1?`<button class="exp-btn" title="${pos>0?TIP[lv[pos-1]]:''}" ${pos>0?'':'disabled'} onclick="setDetailExpanded(${pos>0?lv[pos-1]:0})">−</button>
+    <button class="exp-btn" title="${pos<lv.length-1?TIP[lv[pos+1]]:''}" ${pos<lv.length-1?'':'disabled'} onclick="setDetailExpanded(${pos<lv.length-1?lv[pos+1]:detailExpanded})">+</button>`:''}
   </div>`;
+  html+=`<div class="note-slot">${noteLineHTML(e.id)}</div>`;
   html+=buildMotList(e,e.mots,'detail',detailExpanded);
   html+=`<div class="btn-row">
     ${isL
@@ -1132,7 +1170,9 @@ function renderDetailView(){
       ${us.toFix.has(e.id)?'🔧 Flagged for correction (remove)':'🔧 Flag an error to fix'}
     </button>
   </div>`;
-  document.getElementById('detail-view').innerHTML=html;
+  const view=document.getElementById('detail-view');
+  view.innerHTML=html;
+  if(searchHL.id===e.id&&searchHL.q) highlightIn(view,searchHL.q);
 }
 
 function markLearned(id,val){
@@ -1720,16 +1760,16 @@ function srsRetention(){
 // ── Après la réponse : ligne complète en cas d'erreur, note personnelle ──
 function afterAnswerHTML(ok){
   const keys=((qCtx&&qCtx.keys)||[]).filter(k=>keyLine(k));
-  return keys.map(k=>{
-    const x=keyLine(k), s=us.srs[k], leech=!!(s&&s.lapses>=SRS_LEECH), r=noteRef(k);
-    let h=ok?'':`<div class="fb-line">${buildMotViewBlock(x.e,x.m,x.e.mots.indexOf(x.m),'fb',true)}</div>`;
-    h+=(us.notes[k]||leech)?noteBoxHTML(r,leech,false):`<button class="note-link" onclick="openNoteBox(this,${r})">📝 Add a personal note${keys.length>1?' — '+esc(x.m.traduction):''}</button>`;
-    return h;
-  }).join('');
+  let h=keys.map(k=>{ const x=keyLine(k); return `<div class="fb-line">${buildMotViewBlock(x.e,x.m,x.e.mots.indexOf(x.m),'fb',true)}</div>`; }).join('');
+  [...new Set(keys.map(keyId))].forEach(id=>{
+    const leech=keys.some(k=>keyId(k)===id&&us.srs[k]&&us.srs[k].lapses>=SRS_LEECH), r=noteRef(id);
+    h+=(us.notes[id]||leech)?noteBoxHTML(r,leech,false):`<button class="note-link" onclick="openNoteBox(this,${r})">📝 Add a personal note</button>`;
+  });
+  return h;
 }
 
-// ── Note personnelle d'une ligne : modifiable depuis la fiche (📝 ou clic sur la note) et après chaque réponse ──
-// Les clés de ligne passent par un indice : jamais de clé (apostrophes, guillemets) dans un attribut onclick
+// ── Note personnelle d'une fiche (clé : id de la fiche) : modifiable depuis la fiche (📝 ou clic sur la note) et après chaque réponse ──
+// Les clés passent par un indice : jamais de clé (apostrophes, guillemets) dans un attribut onclick
 const noteRefs=[];
 function noteRef(k){ let i=noteRefs.indexOf(k); if(i<0){ noteRefs.push(k); i=noteRefs.length-1; } return i; }
 function noteLineHTML(k){
@@ -1747,26 +1787,31 @@ function noteBoxHTML(r,leech,inSlot){
   </div>`;
 }
 function openNoteBox(el,r){
-  const block=el.closest('.mot-block'), slot=block&&block.querySelector('.note-slot');
+  const view=el.closest('#detail-view'), slot=view&&view.querySelector('.note-slot');
   let box;
-  if(slot){ slot.innerHTML=noteBoxHTML(r,false,true); box=slot; }
+  if(slot){ slot.innerHTML=noteBoxHTML(r,false,true); box=slot; const b=view.querySelector('.note-btn'); if(b) b.style.display='none'; }
   else { el.insertAdjacentHTML('afterend',noteBoxHTML(r,false,false)); box=el.nextElementSibling; el.remove(); }
   const ta=box.querySelector('textarea'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); }
 }
-// Fermeture dans une fiche : note affichée, bouton 📝 de l'en-tête selon qu'une note existe
-function closeNoteBox(el,r){
-  const k=noteRefs[r], block=el.closest('.mot-block'), slot=el.closest('.note-slot');
-  if(slot) slot.innerHTML=noteLineHTML(k);
-  const btn=block&&block.querySelector('.note-btn');
-  if(us.notes[k]){ if(btn) btn.remove(); }
-  else if(block&&!btn){ const hd=block.querySelector('.mot-header'); if(hd) hd.insertAdjacentHTML('beforeend',`<button class="note-btn" title="Add a personal note" onclick="openNoteBox(this,${r})">📝</button>`); }
-}
+// Fermeture dans une fiche : la fiche est réaffichée (note, bouton 📝 selon qu'une note existe)
+function closeNoteBox(el,r){ if(el.closest('#detail-view')) renderDetailView(); }
 function saveNote(el,r){
   const k=noteRefs[r], ta=el.closest('.note-box').querySelector('textarea'); if(!k||!ta) return;
   const v=ta.value.trim();
   if(v) us.notes[k]=v; else delete us.notes[k];
   saveState(); toast(v?'✓ Note saved':'Note removed');
   if(el.closest('.note-slot')) closeNoteBox(el,r);
+}
+// Anciennes notes par ligne (« id|mot ») : fusionnées en une note par fiche
+function notesMigrate(){
+  const ks=Object.keys(us.notes).filter(k=>k.includes('|')); if(!ks.length) return false;
+  ks.forEach(k=>{ const v=us.notes[k]; delete us.notes[k]; addNote(keyId(k),v); });
+  return true;
+}
+function addNote(id,v){
+  if(!v) return;
+  const cur=us.notes[id];
+  if(!cur) us.notes[id]=v; else if(!cur.split('\n').includes(v)) us.notes[id]=cur+'\n'+v;
 }
 
 // ══════════════════════════════════
@@ -2579,7 +2624,7 @@ function renderSrsDashboard(){
     leeches.sort((a,b)=>b.s.lapses-a.s.lapses);
     h+=`<div class="section-title" style="margin-top:10px">⚠ Words that keep slipping (${leeches.length})</div>`;
     h+=leeches.map(x=>{ const m=keyLine(x.k).m; return `<div class="plan-card" onclick="openDetail('${x.e.id}')">
-      <h3>${m.mot}</h3><div class="plan-trad">${m.traduction} · forgotten ${x.s.lapses}×${us.notes[x.k]?' · 📝':''}</div></div>`; }).join('');
+      <h3>${m.mot}</h3><div class="plan-trad">${m.traduction} · forgotten ${x.s.lapses}×${us.notes[x.e.id]?' · 📝':''}</div></div>`; }).join('');
   }
   document.getElementById('plan-srs').innerHTML=h;
 }
@@ -2687,7 +2732,7 @@ function exportXlsx(){
       row['__tag']       = us.toFix.has(e.id)?'to fix':(e.source==='manual'?'manually added':(e.source==='edited'?'edited':''));
       const k=lineKey(e,m);
       row['__srs']       = us.srs[k]?JSON.stringify(us.srs[k]):'';
-      row['__note']      = us.notes[k]||'';
+      row['__note']      = e.mots.indexOf(m)===0?(us.notes[e.id]||''):'';   // note de la fiche, sur sa première ligne
       rows.push(row);
     });
   });
@@ -2829,7 +2874,7 @@ function importXlsx(input){
           imp._lines.forEach((l,j)=>{
             const k=lineKey({id,mots:imp.mots},imp.mots[j]);
             if(l.srs){ try{ us.srs[k]=JSON.parse(l.srs); }catch(e){} }
-            if(l.note) us.notes[k]=l.note;
+            addNote(id,l.note);   // anciens exports : notes par ligne, fusionnées
           });
           if(imp._learned) us.learned.add(id);
           if(imp._hard)    us.hard.add(id);
@@ -2907,7 +2952,7 @@ function pruneOrphanProgress(){
   us.todayNew=(us.todayNew||[]).filter(id=>valid.has(id));
   const keyOk=k=>valid.has(keyId(k));
   Object.keys(us.srs).forEach(k=>{ if(!keyOk(k)) delete us.srs[k]; });
-  Object.keys(us.notes).forEach(k=>{ if(!keyOk(k)) delete us.notes[k]; });
+  Object.keys(us.notes).forEach(k=>{ if(!valid.has(k.includes('|')?keyId(k):k)) delete us.notes[k]; });
 }
 
 // Retourne le nombre de fiches ajoutées, remplacées ou retirées
@@ -2924,6 +2969,7 @@ function applyPublished(map,order,sig){
     if(userVersion&&(!(key in prev)||prev[key]===h)) return old;
     if(!userVersion&&entryHash(old.entree,old.mots)===h) return old;
     changed++;
+    remapLineKeys(old.id,old.mots,imp.mots);
     return {id:old.id, entree:imp.entree, mots:imp.mots, source:''};
   });
   const pubKeys=new Set(order);
@@ -2937,6 +2983,24 @@ function applyPublished(map,order,sig){
   savePubState({...st, sig, entries:next, count:order.length});
   saveExtra(); saveState();
   return changed;
+}
+
+// Lignes précisées (Mot en sb/sth), scindées ou déplacées dans la fiche : le calendrier suit la ligne de même traduction,
+// à défaut celle de même Mot (sans sb/sth ni parenthèses), à défaut celle de même rang
+function remapLineKeys(id,oldMots,newMots){
+  const e1={id,mots:oldMots}, e2={id,mots:newMots}, moved={}, taken=new Set();
+  const bare=x=>(x||'').replace(/\b(sb|sth)\b|\([^)]*\)|\//g,' ').replace(/\s+/g,' ').trim();
+  const pick=list=>list.map(n=>lineKey(e2,n)).find(nk=>!taken.has(nk));
+  oldMots.forEach((m,i)=>{
+    const s=us.srs[lineKey(e1,m)]; if(!s) return;
+    const nk=pick(newMots.filter(n=>n.mot===m.mot&&n.traduction===m.traduction))
+      ||pick(newMots.filter(n=>n.traduction===m.traduction))
+      ||pick(newMots.filter(n=>bare(n.mot)===bare(m.mot)))
+      ||(newMots.length===oldMots.length?pick([newMots[i]]):null);
+    if(nk){ moved[nk]=s; taken.add(nk); }
+  });
+  Object.keys(us.srs).forEach(k=>{ if(keyId(k)===id) delete us.srs[k]; });
+  Object.assign(us.srs,moved);
 }
 
 function readVocabBuffer(buf){
