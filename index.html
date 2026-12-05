@@ -526,6 +526,10 @@
       <input type="checkbox" id="set-assoc" style="width:20px;height:20px">
     </div>
     <div class="settings-row">
+      <label>📉 Fewer new entries when reviews pile up</label>
+      <input type="checkbox" id="set-adapt" style="width:20px;height:20px">
+    </div>
+    <div class="settings-row">
       <label>🔄 Automatic vocabulary updates</label>
       <input type="checkbox" id="set-autoupd" style="width:20px;height:20px">
     </div>
@@ -578,7 +582,7 @@ const VOCAB_DATA = [];
 // ══════════════════════════════════
 let vocab = [];
 let us = {};
-let cfg = { newPerDay: 5, revPerDay: 40, qPerTest: 10, pvPerDay: 4, freqFilter: [1,2,3,4], ttsEnabled: true, ttsAccent: 'US', ttsRate: 0.9, learnAssoc: true, autoUpdate: true, srsVer: 1 };
+let cfg = { newPerDay: 5, revPerDay: 40, qPerTest: 10, pvPerDay: 4, freqFilter: [1,2,3,4], ttsEnabled: true, ttsAccent: 'US', ttsRate: 0.9, learnAssoc: true, adaptNew: true, autoUpdate: true, srsVer: 1 };
 let currentSessionId = null;
 let lastRecord = null;
 let qCtx = null;
@@ -632,11 +636,11 @@ function loadState(){
       sessions: s.sessions||[],
       todayResults: s.todayResults||[],
       dayRev: s.dayRev||null,
-      srs: s.srs||null, notes: s.notes||{}, revDay: s.revDay||null, srsLog: s.srsLog||{}, newPaused: !!s.newPaused
+      srs: s.srs||null, notes: s.notes||{}, revDay: s.revDay||null, srsLog: s.srsLog||{}, newPaused: !!s.newPaused, newQuota: s.newQuota||null
     };
   } else {
     us = { learned:new Set(), hard:new Set(), toFix:new Set(), scores:{}, results:{}, streak:0, lastDate:'', lastActive:'', todayNew:[], sessions:[], todayResults:[], dayRev:null,
-           srs:{}, notes:{}, revDay:null, srsLog:{}, newPaused:false };
+           srs:{}, notes:{}, revDay:null, srsLog:{}, newPaused:false, newQuota:null };
   }
   // Keep only today's detailed result logs
   us.todayResults = (us.todayResults||[]).filter(r=>r.date===today());
@@ -678,7 +682,7 @@ function saveState(){
     todayNew:us.todayNew, sessions:us.sessions,
     todayResults:us.todayResults,
     dayRev:us.dayRev,
-    srs:us.srs, notes:us.notes, revDay:us.revDay, srsLog:us.srsLog, newPaused:us.newPaused
+    srs:us.srs, notes:us.notes, revDay:us.revDay, srsLog:us.srsLog, newPaused:us.newPaused, newQuota:us.newQuota
   }));
 }
 
@@ -716,10 +720,20 @@ function learnableMots(e){
 }
 
 // Nouvelles fiches du jour, suspendues quand les révisions échues dépassent le plafond quotidien,
-// jusqu'à ce que les révisions du jour soient terminées (resumeNew)
+// jusqu'à ce que les révisions du jour soient terminées (resumeNew).
+// Nombre de fiches fixé une fois par jour (newQuota) : réduit d'une fiche par tranche de retard
+// équivalente au plafond quotidien (1 fiche au moins), si le réglage adaptNew est actif.
+function newQuotaFor(due){
+  const back=due-cfg.revPerDay;
+  if(cfg.adaptNew===false||back<=0) return cfg.newPerDay;
+  return Math.max(1,cfg.newPerDay-Math.ceil(back/cfg.revPerDay));
+}
+function newQuota(){ return us.newQuota&&us.newQuota.date===today()?us.newQuota.n:cfg.newPerDay; }
 function buildPlan(){
   us.todayNew = [];
-  us.newPaused = srsDueList().length > cfg.revPerDay;
+  const due=srsDueList().length;
+  if(!us.newQuota||us.newQuota.date!==today()) us.newQuota={date:today(), n:newQuotaFor(due)};
+  us.newPaused = due > cfg.revPerDay;
   if(!us.newPaused) pickNew();
 }
 // Verbes à particule : on limite l'interférence entre formes proches (break up / break down / break off).
@@ -771,7 +785,7 @@ function pickNew(){
   const cap=cfg.pvPerDay||4, used=freshPvBases(), picked=[];
   let pv=0;
   for(const e of notLearned){
-    if(picked.length>=cfg.newPerDay) break;
+    if(picked.length>=newQuota()) break;
     const bases=learnableMots(e).map(pvBase).filter(Boolean);
     if(bases.length){
       if(bases.some(b=>used.has(b))) continue;
@@ -811,6 +825,7 @@ function openSettings(){
   document.getElementById('set-tts').checked = cfg.ttsEnabled!==false;
   document.getElementById('set-accent').value = cfg.ttsAccent==='GB'?'GB':'US';
   document.getElementById('set-assoc').checked = cfg.learnAssoc!==false;
+  document.getElementById('set-adapt').checked = cfg.adaptNew!==false;
   document.getElementById('set-autoupd').checked = cfg.autoUpdate!==false;
   renderPubBox();
   const ff=cfg.freqFilter||[1,2,3,4];
@@ -820,7 +835,7 @@ function openSettings(){
   openOverlay('settings-modal');
 }
 function saveSettings(){
-  const prevPv=cfg.pvPerDay, prevNew=cfg.newPerDay, prevRev=cfg.revPerDay, prevAssoc=cfg.learnAssoc!==false;
+  const prevPv=cfg.pvPerDay, prevNew=cfg.newPerDay, prevRev=cfg.revPerDay, prevAssoc=cfg.learnAssoc!==false, prevAdapt=cfg.adaptNew!==false;
   const prevFreq=JSON.stringify((cfg.freqFilter||[1,2,3,4]).slice().sort());
   cfg.newPerDay = Math.max(1, parseInt(document.getElementById('set-new').value)||5);
   cfg.revPerDay = Math.max(5, parseInt(document.getElementById('set-rev').value)||40);
@@ -829,14 +844,15 @@ function saveSettings(){
   cfg.ttsEnabled = document.getElementById('set-tts').checked;
   cfg.ttsAccent = document.getElementById('set-accent').value;
   cfg.learnAssoc = document.getElementById('set-assoc').checked;
+  cfg.adaptNew = document.getElementById('set-adapt').checked;
   const wasAuto=cfg.autoUpdate!==false;
   cfg.autoUpdate = document.getElementById('set-autoupd').checked;
   let ff=[...document.querySelectorAll('#freq-chips .freq-chip.selected')].map(c=>Number(c.dataset.f));
   if(!ff.length) ff=[1,2,3,4];
   cfg.freqFilter=ff.sort();
   localStorage.setItem('ve_cfg', JSON.stringify(cfg));
-  const schedulingChanged = prevNew!==cfg.newPerDay || prevPv!==cfg.pvPerDay || prevRev!==cfg.revPerDay || JSON.stringify(cfg.freqFilter)!==prevFreq || prevAssoc!==cfg.learnAssoc;
-  if(schedulingChanged){ buildPlan(); srsBuildDay(true); }
+  const schedulingChanged = prevNew!==cfg.newPerDay || prevPv!==cfg.pvPerDay || prevRev!==cfg.revPerDay || JSON.stringify(cfg.freqFilter)!==prevFreq || prevAssoc!==cfg.learnAssoc || prevAdapt!==cfg.adaptNew;
+  if(schedulingChanged){ us.newQuota=null; buildPlan(); srsBuildDay(true); }
   saveState();
   closeOverlay('settings-modal'); renderHome();
   toast('✓ Settings saved');
@@ -913,7 +929,10 @@ function renderHome(){
   else ls.textContent='✓ No new entries left today';
   const left=srsPending(), rd=us.revDay, ss=document.getElementById('srs-subtitle');
   if(left) ss.textContent=`${left} word${left>1?'s':''} due${rd.done.length?` · ${rd.done.length} done`:''}`;
-  else { const mi=missList('srs').length; ss.textContent=rd.done.length?`✓ Done for today (${rd.done.length})${mi?` · ${mi} to retry`:''}`:'Nothing due today'; }
+  else {
+    const mi=missList('srs').length, more=rd.done.length&&!mi?srsBacklog().length:0;
+    ss.textContent=rd.done.length?`✓ Done for today (${rd.done.length})${mi?` · ${mi} to retry`:''}${more?` · tap for ${Math.min(SRS_MORE,more)} more`:''}`:'Nothing due today';
+  }
   document.querySelectorAll('.exo-card').forEach(c=>c.classList.toggle('locked',pend));
   const r2=r2State(), r2c=document.getElementById('r2-card');
   r2c.style.display=r2?'flex':'none';
@@ -1663,7 +1682,10 @@ function markActive(){
 // Réussite : 1 j, puis 3 j, puis intervalle × facilité (±10 %, retard compté pour moitié, 365 j au plus).
 // Échec : retour à 1 j ; facilité −0,2 (1,3 au moins) et un oubli de plus, une fois par jour.
 // Une ligne n'avance qu'une fois par jour. Tests libres : seuls les échecs modifient le calendrier.
-// Révisions du jour : lignes échues (sans état = échues), les plus anciennes d'abord, plafond cfg.revPerDay.
+// Révisions du jour : lignes échues (sans état = échues), plafond cfg.revPerDay, par retard relatif décroissant :
+// (jours de retard + 1) / intervalle. Les lignes jeunes ou ratées, qui s'oublient vite, passent avant les lignes
+// bien ancrées, qui supportent d'attendre ; le retard relatif de celles-ci grandit chaque jour, elles finissent par passer.
+// Révisions en plus (startSrsMore) : SRS_MORE lignes de plus, comptées comme des révisions normales.
 const SRS_LEECH=4;
 let srsItems=[], srsPrev=null;
 function addDays(d,n){ const x=new Date(d+'T12:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10); }
@@ -1686,14 +1708,32 @@ function srsUpdate(key,ok){
   s.due=addDays(t,s.iv); s.last=t;
   us.srs[key]=s;
 }
-// Lignes échues des fiches apprises (hors nouvelles fiches du jour), les plus anciennes d'abord
+// Lignes échues des fiches apprises (hors nouvelles fiches du jour), par retard relatif décroissant
 function srsDueList(){
   const t=today(), fresh=new Set(us.todayNew), out=[];
   vocab.forEach(e=>{
     if(!us.learned.has(e.id)||fresh.has(e.id)) return;
-    srsKeysOf(e).forEach(k=>{ const s=us.srs[k], due=s?s.due:t; if(due<=t) out.push({k,due}); });
+    srsKeysOf(e).forEach(k=>{
+      const s=us.srs[k];
+      if(s&&s.due>t) return;
+      out.push({k, r:s?(daysBetween(s.due,t)+1)/Math.max(1,s.iv||1):1});
+    });
   });
-  return shuffle(out).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0).map(x=>x.k);
+  return shuffle(out).sort((a,b)=>b.r-a.r).map(x=>x.k);
+}
+// Lignes échues hors de la file du jour (ni dans la file, ni déjà révisées)
+function srsBacklog(){
+  const d=us.revDay, skip=new Set(d?[...d.done,...d.queue]:[]);
+  return srsDueList().filter(k=>!skip.has(k));
+}
+const SRS_MORE=10;
+function startSrsMore(){
+  if(srsPending()) { startSrsReview(); return; }
+  resumeNew();
+  const more=srsBacklog().slice(0,SRS_MORE);
+  if(!more.length){ toast('Nothing more due'); renderHome(); return; }
+  us.revDay.queue.push(...spreadPv(more)); saveState();
+  startSrsReview();
 }
 function srsBuildDay(force){
   const d=us.revDay;
@@ -1712,6 +1752,7 @@ function srsPending(){
 function startSrsReview(){
   if(!srsPending()){
     if(missList('srs').length){ startQueueExtra('srs'); return; }
+    if(us.revDay.done.length&&srsBacklog().length){ startSrsMore(); return; }
     toast(us.revDay.done.length?'✓ Reviews done for today':'Nothing due today'); return;
   }
   srsItems=[...us.revDay.queue];
@@ -2541,6 +2582,8 @@ function showTestSummary(){
   if(sType==='dayrev'&&!qExtra&&!dayRevPending()) setTimeout(()=>toast('✓ All exercises unlocked'),300);
   const kind=sType==='dayrev'||sType==='srs'?sType:null;
   const miss=kind&&!(kind==='dayrev'&&dayRevPending())?missList(kind).length:0;
+  const more=kind==='srs'&&!srsPending()?srsBacklog().length:0;
+  const moreBtn=cls=>more?`<button class="btn ${cls}" style="margin-top:8px" onclick="startSrsMore()">${Math.min(SRS_MORE,more)} more reviews (${more} waiting) →</button>`:'';
   if(sType==='round2'&&us.dayRev&&us.dayRev.r2complete){
     const n=r2Keys().length;
     document.getElementById('test-content').innerHTML=`
@@ -2558,6 +2601,9 @@ function showTestSummary(){
       <div class="summary-score">${sc}/${sq.length}</div>
       <div class="summary-lbl">${pct}% success rate</div>
       ${miss?`<button class="btn btn-primary" onclick="startQueueExtra('${kind}')">Keep going until all correct (${miss}) →</button>
+      ${moreBtn('btn-secondary')}
+      <button class="btn btn-secondary" style="margin-top:8px" onclick="closeOverlay('test-overlay');renderHome()">Back to home</button>`
+      :more?`${moreBtn('btn-primary')}
       <button class="btn btn-secondary" style="margin-top:8px" onclick="closeOverlay('test-overlay');renderHome()">Back to home</button>`
       :`<button class="btn btn-primary" onclick="closeOverlay('test-overlay');renderHome()">Back to home</button>`}
     </div>`;
@@ -2618,7 +2664,12 @@ function renderSrsDashboard(){
     ${stat(tomorrow,'Tomorrow')}${stat(week,'Next 7 days')}
   </div>`;
   const backlog=due-left;
-  if(backlog>0) h+=`<div class="srs-note">${backlog} more word${backlog>1?'s are':' is'} due beyond today's limit of ${cfg.revPerDay}.</div>`;
+  if(backlog>0){
+    h+=`<div class="srs-note">${backlog} more word${backlog>1?'s are':' is'} due beyond today's limit of ${cfg.revPerDay}. Young and missed words come first; well-known words can wait.</div>`;
+    if(!left) h+=`<button class="btn btn-secondary btn-sm" style="margin:4px 0 8px" onclick="startSrsMore()">＋ ${Math.min(SRS_MORE,backlog)} more reviews</button>`;
+  }
+  const nq=newQuota();
+  if(nq<cfg.newPerDay) h+=`<div class="srs-note">New entries today: ${nq} of ${cfg.newPerDay}, while reviews catch up.</div>`;
   h+=`<div class="srs-note">Success rate (30 days): <b>${ret?ret.pct+'%':'—'}</b>${ret?` over ${ret.tot} reviews`:''} · target 85–90%</div>`;
   if(leeches.length){
     leeches.sort((a,b)=>b.s.lapses-a.s.lapses);
@@ -2914,7 +2965,7 @@ function importXlsx(input){
       const autoOff=cfg.autoUpdate!==false;
       if(autoOff){ cfg.autoUpdate=false; localStorage.setItem('ve_cfg', JSON.stringify(cfg)); }
 
-      saveExtra(); buildPlan(); us.revDay=null; saveState(); renderList(); renderHome();
+      saveExtra(); us.newQuota=null; buildPlan(); us.revDay=null; saveState(); renderList(); renderHome();
 
       if(isFullExport){
         toast(`✓ Full restore: ${vocab.length} entries, ${us.learned.size} learned`);
