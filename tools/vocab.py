@@ -302,7 +302,7 @@ LINT_OK = {
     # 21 novembre 2026 (passe mots confus, lot 16) : a spouse (conjoint marié ou pacsé) cas particulier de a partner
     ('symétrie', 'a spouse', 'a partner'),
     # 21 novembre 2026 (passe mots confus, lot 15) : cas particuliers renvoyant au mot général
-    ('symétrie', 'naked', 'blatant'), ('symétrie', 'to narrow sth down', 'to whittle sth down'),
+    ('symétrie', 'naked', 'blatant'), ('symétrie', 'to narrow sth down', 'to whittle sth down (to)'),
     ('symétrie', 'guarded', 'cautious'), ('symétrie', 'to notch up sth', 'to record'),
     # 21 novembre 2026 (passe mots confus, lot 13) : a price tag (étiquette de prix) cas particulier de a label
     ('symétrie', 'a price tag', 'a label'),
