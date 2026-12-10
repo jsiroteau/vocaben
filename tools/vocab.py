@@ -217,6 +217,9 @@ class Base:
 # ── Avertissements (lint) : défauts probables, à revoir à la main ──────────
 # Chaque cas revu et jugé correct va dans LINT_OK (catégorie, Mot, cible) pour ne plus être signalé.
 LINT_OK = {
+    # 10 décembre 2026 : consigner par écrit et rejeter une accusation, cas particuliers renvoyant au mot général
+    ('symétrie', 'to put sth down (in writing)', 'to record sth'), ('symétrie', 'to repudiate sth', 'to deny sth'),
+    ('expressions', 'the tide turns / to turn the tide', ''),
     # 5 décembre 2026 : to run into sb (personnes seulement), cas particulier de to come across sb/sth
     ('symétrie', 'to run into sb', 'to come across sb'),
     # 27 novembre 2026 : to prevent, mot général ; les cas particuliers y renvoient à sens unique
@@ -490,6 +493,13 @@ def lint(B):
             w('qn/qch', r, '', 'Mot en sb, Traduction sans qn ni complément entre parenthèses')
         if re.search(r'\bsth\b', mot) and 'qch' not in tr and '(' not in tr:
             w('qn/qch', r, '', 'Mot en sth, Traduction sans qch ni complément entre parenthèses')
+        # 4 duodecies (10 décembre 2026). deux expressions verbales distinctes sur une ligne (bid sb goodbye / bid farewell)
+        if r[NAT] == 'verb' and '(GB)' not in (r[M] or ''):
+            vide = set("to a an the sb sth sb/sth do doing that of for with in on at about over from into against as by "
+                       "be and oneself one's sb's".split())
+            lex = [set(v.split()) - vide for v in re.sub(r'\([^()]*\)', '', r[M] or '').split(' / ')]
+            if any(x - y and y - x for x in lex for y in lex):
+                w('expressions', r, '', 'expressions distinctes sur une même ligne : une ligne chacune, reliées en synonymes')
         # 4 octies (5 décembre 2026). qn/qch hors parenthèses dans la Traduction, Mot sans complément
         OBJ = r"\b(sb|sth|oneself|one's|doing|to do)\b"
         if re.search(r'\b(qn|qch)\b', re.sub(r'\([^()]*\)', '', r[T] or '')) and not re.search(OBJ, r[M] or ''):
