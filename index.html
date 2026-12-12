@@ -1056,11 +1056,19 @@ function linkKeys(str){
   keys.delete('');
   return [...keys];
 }
+// Forme de l'expression : verbe (« to … »), nom (« a/an/the … ») ou autre ; à clé égale, le renvoi préfère un Mot de même forme (to hawk ≠ a hawk)
+function linkForm(s){ s=normQuotes(s||'').trim().toLowerCase(); return /^to\s/.test(s)?'v':/^(a|an|the)\s/.test(s)?'n':''; }
+let linkIndexF={};
 function buildLinkIndex(){
-  const idx={};
-  vocab.forEach(e=>e.mots.forEach(m=>linkKeys(m.mot||'').forEach(k=>{ if(!idx[k]) idx[k]=e.id; })));
-  vocab.forEach(e=>linkKeys(e.entree||'').forEach(k=>{ if(idx[k]) idx[k]=e.id; }));
+  const idx={}, idxF={};
+  vocab.forEach(e=>e.mots.forEach(m=>{ const f=linkForm(m.mot); linkKeys(m.mot||'').forEach(k=>{ if(!idx[k]) idx[k]=e.id; if(!idxF[f+'|'+k]) idxF[f+'|'+k]=e.id; }); }));
+  vocab.forEach(e=>{ const f=linkForm(e.entree); linkKeys(e.entree||'').forEach(k=>{ if(idx[k]) idx[k]=e.id; if(idxF[f+'|'+k]) idxF[f+'|'+k]=e.id; }); });
+  linkIndexF=idxF;
   return idx;
+}
+function linkTarget(item){
+  const idx=getLinkIndex(), keys=linkKeys(item), f=linkForm(item);
+  return keys.map(k=>linkIndexF[f+'|'+k]).find(Boolean)||keys.map(k=>idx[k]).find(Boolean)||null;
 }
 // Reconstruit quand le tableau vocab change (saveExtra et l'import le réassignent à chaque modification)
 let linkIndex=null, linkIndexFor=null;
@@ -1069,9 +1077,8 @@ function getLinkIndex(){
   return linkIndex;
 }
 function linkedList(str,e){
-  const idx=getLinkIndex();
   return splitList(str).map(item=>{
-    const target=linkKeys(item).map(k=>idx[k]).find(Boolean);
+    const target=linkTarget(item);
     return target&&target!==e.id?`<span class="xref" onclick="openLinked('${target}')">${item}</span>`:item;
   }).join(', ');
 }
@@ -2055,7 +2062,7 @@ function checkDisc(el){
   qcmLinkOptions();
 }
 // Fiche d'un mot proposé (mot confus ou complément tiré au hasard) ; absent de la base → pas de renvoi
-function discEntryOf(w){ const idx=getLinkIndex(); return linkKeys(w).map(k=>idx[k]).find(Boolean)||null; }
+function discEntryOf(w){ return linkTarget(w); }
 // Après la réponse : les options qui ont une fiche deviennent des renvois (📖), la fiche s'ouvre par-dessus l'exercice
 function qcmLinkOptions(){
   let n=0;
