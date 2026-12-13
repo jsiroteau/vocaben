@@ -217,6 +217,9 @@ class Base:
 # ── Avertissements (lint) : défauts probables, à revoir à la main ──────────
 # Chaque cas revu et jugé correct va dans LINT_OK (catégorie, Mot, cible) pour ne plus être signalé.
 LINT_OK = {
+    # 13 décembre 2026 : a facility, mot général (site, installation) ; to boom, cas particulier de to thrive / to flourish
+    ('symétrie', 'a plant', 'a facility'), ('symétrie', 'a factory', 'a facility'),
+    ('symétrie', 'to boom', 'to thrive'), ('symétrie', 'to boom', 'to flourish'),
     # 10 décembre 2026 : consigner par écrit et rejeter une accusation, cas particuliers renvoyant au mot général
     ('symétrie', 'to put sth down (in writing)', 'to record sth'), ('symétrie', 'to repudiate sth', 'to deny sth'),
     ('expressions', 'the tide turns / to turn the tide', ''),
