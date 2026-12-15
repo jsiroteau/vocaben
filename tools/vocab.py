@@ -217,6 +217,8 @@ class Base:
 # ── Avertissements (lint) : défauts probables, à revoir à la main ──────────
 # Chaque cas revu et jugé correct va dans LINT_OK (catégorie, Mot, cible) pour ne plus être signalé.
 LINT_OK = {
+    # 15 décembre 2026 (soir) : an outage, mot général (tout service) ; a gumshoe, cas particulier de a sleuth
+    ('symétrie', 'a blackout', 'an outage'), ('symétrie', 'a gumshoe', 'a sleuth'),
     # 15 décembre 2026 : meagre, mot général (salaires, épargne, résultats), slender « maigre (preuves, ressources) » y renvoie
     ('symétrie', 'slender', 'meagre'),
     # 13 décembre 2026 : a facility, mot général (site, installation) ; to boom, cas particulier de to thrive / to flourish
