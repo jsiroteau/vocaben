@@ -217,6 +217,8 @@ class Base:
 # ── Avertissements (lint) : défauts probables, à revoir à la main ──────────
 # Chaque cas revu et jugé correct va dans LINT_OK (catégorie, Mot, cible) pour ne plus être signalé.
 LINT_OK = {
+    # 16 décembre 2026 : to consume, to sap et a burden, mots plus généraux, ne renvoient pas vers to use up, to drain, a drain (on)
+    ('symétrie', 'to consume', 'to use up'), ('symétrie', 'to sap', 'to drain'), ('symétrie', 'a drain (on)', 'a burden'),
     # 15 décembre 2026 (soir) : an outage, mot général (tout service) ; a gumshoe, cas particulier de a sleuth
     ('symétrie', 'a blackout', 'an outage'), ('symétrie', 'a gumshoe', 'a sleuth'),
     # 15 décembre 2026 : meagre, mot général (salaires, épargne, résultats), slender « maigre (preuves, ressources) » y renvoie
