@@ -1125,7 +1125,7 @@ function buildMotViewBlock(e,m,mi,context,expanded){
   if(m.fauxAmi)   html+=`<div class="meta-line faux-ami"><b>⚠ False friend:</b> ${fauxAmiHTML(m.fauxAmi,e)}</div>`;
 
   // Niveau d'affichage : 0 = exemple 1 ; 1 = exemples essentiels (toutes les constructions) ; 2 = tous, ceux en plus grisés.
-  // Apprentissage et correction : niveau 1 (expanded = true).
+  // Apprentissage : niveau 1 (expanded = true) ; correction après une réponse : niveau 2.
   const lvl=expanded===true?1:(Number(expanded)||0);
   const allEx=(m.exemples||[]).filter(ex=>ex.ex), nEss=essN(m);
   const exemples=lvl===0?allEx.slice(0,1):lvl===1?allEx.slice(0,nEss):allEx;
@@ -1805,10 +1805,10 @@ function srsRetention(){
   return tot?{pct:Math.round(ok/tot*100),tot}:null;
 }
 
-// ── Après la réponse : ligne complète en cas d'erreur, note personnelle ──
+// ── Après la réponse : ligne complète, tous les exemples (y compris celui qui vient d'être interrogé), note personnelle ──
 function afterAnswerHTML(ok){
   const keys=((qCtx&&qCtx.keys)||[]).filter(k=>keyLine(k));
-  let h=keys.map(k=>{ const x=keyLine(k); return `<div class="fb-line">${buildMotViewBlock(x.e,x.m,x.e.mots.indexOf(x.m),'fb',true)}</div>`; }).join('');
+  let h=keys.map(k=>{ const x=keyLine(k); return `<div class="fb-line">${buildMotViewBlock(x.e,x.m,x.e.mots.indexOf(x.m),'fb',2)}</div>`; }).join('');
   [...new Set(keys.map(keyId))].forEach(id=>{
     const leech=keys.some(k=>keyId(k)===id&&us.srs[k]&&us.srs[k].lapses>=SRS_LEECH), r=noteRef(id);
     h+=(us.notes[id]||leech)?noteBoxHTML(r,leech,false):`<button class="note-link" onclick="openNoteBox(this,${r})">📝 Add a personal note</button>`;
