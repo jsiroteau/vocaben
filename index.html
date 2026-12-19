@@ -2004,33 +2004,93 @@ function renderQCM(e,dir,forcedMot){
 // ── RIGHT WORD (QCM de discrimination) ──
 // Phrase à trous sans la traduction ; choix entre le Mot de la ligne et ses mots confus (proches mais faux
 // dans tous ses exemples), complétés au hasard par des Mots de même nature hors synonymes.
-function discOptions(e,m){
+// Un mot proposé doit être faux par le sens, jamais par la forme : déterminant, a/an et complément sont contrôlés
+// pour la phrase tirée, et l'exemple tiré est l'un de ceux qui gardent le plus de mots confus.
+const DISC_DEF=new Set("the this that these those my your his her its our their no any some every each another whose which what".split(' '));
+const DISC_STOP=new Set("of in on at by for from with to into onto over under about between against through during without within after before as and or but than is are was were be been being has have had".split(' '));
+const discBare=mot=>(mot||'').replace(/^\((a|an|the)\)\s*/i,'$1 ').replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
+// Classe du nom d'après son article : 'a' (dénombrable), 'the' ou '' (sans article)
+const discArt=mot=>{ const w=discBare(mot).split(' ')[0].toLowerCase(); return w==='a'||w==='an'?'a':w==='the'?'the':''; };
+const discVowel=w=>/^(?:[aio]|e(?!u|we)|u(?!ni(?!n|m)|nanim|s[aeiu]|ti|biq|topi)|hour|honest|hono|heir)/i.test(w)&&!/^one(?![a-z])|^once/i.test(w);
+const discObj=mot=>/\b(sb|sth)\b/.test(discBare(mot));
+// Contexte du trou : déterminant qui gouverne le nom (indef, def ou none), a/an collé au trou, verbe sans complément
+function discContext(m,ex){
+  const i=ex.ex.toLowerCase().indexOf(ex.mat.toLowerCase());
+  const before=ex.ex.slice(0,i), after=ex.ex.slice(i+ex.mat.length);
+  const near=(before.match(/(?:^|[\s(“"])(an?)\s+$/i)||[])[1]||'';
+  let det='none';
+  const ws=before.split(/[.,;:!?—–()“”"]/).pop().trim().split(/\s+/).filter(Boolean).reverse().slice(0,5);
+  for(const w0 of ws){
+    const w=w0.toLowerCase();
+    if(w==='a'||w==='an'){ det='indef'; break; }
+    if(DISC_DEF.has(w)||/[’']s$|s[’']$/.test(w)){ det='def'; break; }
+    if(DISC_STOP.has(w)) break;
+  }
+  const head=discBare(m.mot).split(' / ')[0].split(' ');
+  const plural=discArt(m.mot)==='a'&&/s$/i.test(ex.mat.split(' ')[0])&&!/s$/i.test(head[1]||'');
+  const passive=/\b(?:is|are|was|were|be|been|being|get|got|has|have|had)(?:\s+\S+){0,2}\s+$/i.test(before);
+  const noObj=!discObj(m.mot)&&!passive&&/^(?:[.,;!?]|\s+(?:as|when|because|after|before|while|during|since|until)\b|$)/.test(after);
+  return {near,det,plural,noObj};
+}
+// Le mot proposé convient-il au trou par sa forme ?
+function discFits(m,mot,c){
+  const nat=(m.natures||[])[0], bare=discBare(mot);
+  if(nat==='noun'){
+    const own=discArt(m.mot), art=discArt(mot);
+    if(art!=='a'&&(c.det==='indef'||c.plural)) return false;
+    if(art==='a'&&own!=='a'&&c.det==='none') return false;
+    if(c.near&&own!=='a'&&discVowel(bare.replace(/^an?\s+/i,''))!==(c.near.toLowerCase()==='an')) return false;
+    return true;
+  }
+  if(nat==='verb') return !(c.noObj&&discObj(mot));
+  return !c.near||discVowel(bare)===(c.near.toLowerCase()==='an');
+}
+// Construction d'un Mot, à respecter par les compléments tirés au hasard : article, pluriel, be, complément, to do / doing, préposition finale
+function discShape(m,c){
+  const b=discBare(m.mot).split(' / ')[0], nat=(m.natures||[])[0];
+  if(nat==='noun'){ const art=c&&c.det==='indef'?'a':discArt(m.mot); return art+(!art&&/[^s]s$/.test(b)?'|pl':''); }
+  if(nat==='verb') return [/^to be /.test(b),(b.match(/\b(?:sb|sth)(?:\/(?:sb|sth))?\b/)||[''])[0],(b.match(/\b(?:to do|doing)\b/)||[''])[0],/ (?:at|into|to|with|from|of|for)$/.test(b)].join('|');
+  return '';
+}
+const discConfus=m=>splitList(m.confus||'').filter(x=>x!==m.mot);
+function discPickExample(m,exs){
+  const scored=exs.map(ex=>{ const c=discContext(m,ex); return {ex,n:discConfus(m).filter(x=>discFits(m,x,c)).length}; });
+  const best=Math.max(...scored.map(x=>x.n)), top=scored.filter(x=>x.n===best);
+  return top[Math.floor(Math.random()*top.length)].ex;
+}
+function discOptions(e,m,ex){
+  const c=discContext(m,ex), sh=discShape(m,c);
   const syn=new Set([...linkKeys(m.synonymes||''),...linkKeys(m.mot)]);
-  const out=splitList(m.confus||'').filter(c=>c!==m.mot).slice(0,3);
+  const out=discConfus(m).filter(x=>discFits(m,x,c)).slice(0,3);
   const nat=(m.natures||[])[0];
-  // Compléments tirés au hasard, mais de même allure : même nature, même classe de fréquence, même nombre de mots,
-  // verbe à particule pour un verbe à particule (les critères se relâchent faute de candidats)
+  // Compléments tirés au hasard, mais de même allure : même nature, même construction, même classe de fréquence, même nombre
+  // de mots, verbe à particule pour un verbe à particule (les critères se relâchent faute de candidats, sauf la forme)
   const shape=x=>[(x.mot||'').replace(/\([^)]*\)/g,'').trim().split(/\s+/).length,!!pvParse(x)];
-  const [nw,pv]=shape(m);
-  const tests=[y=>String(y.freq)===String(m.freq)&&shape(y)[0]===nw&&shape(y)[1]===pv, y=>shape(y)[1]===pv&&Math.abs(shape(y)[0]-nw)<=1, ()=>true];
-  // un Mot au plus par fiche, pour ne pas proposer trois lignes d'une même famille
-  const pool=shuffle(vocab.filter(x=>x.id!==e.id)).map(x=>shuffle(x.mots.filter(y=>!nat||(y.natures||[]).includes(nat)))[0]).filter(Boolean);
-  for(const t of tests) for(const y of pool){
+  const [nw,pv]=shape(m), same=y=>discShape(y)===sh;
+  const tests=[y=>same(y)&&String(y.freq)===String(m.freq)&&shape(y)[0]===nw&&shape(y)[1]===pv, y=>same(y)&&shape(y)[1]===pv&&Math.abs(shape(y)[0]-nw)<=1, same, y=>shape(y)[1]===pv&&Math.abs(shape(y)[0]-nw)<=1, ()=>true];
+  const pool=shuffle(vocab.filter(x=>x.id!==e.id).flatMap(x=>x.mots.filter(y=>!nat||(y.natures||[]).includes(nat)).map(y=>({y,id:x.id}))));
+  const used=new Set();   // un Mot au plus par fiche, pour ne pas proposer trois lignes d'une même famille
+  for(const t of tests) for(const {y,id} of pool){
     if(out.length>=3) break;
-    if(!y.mot||out.includes(y.mot)||y.mot===m.mot||!t(y)||[...linkKeys(y.mot)].some(k=>syn.has(k))) continue;
-    out.push(y.mot);
+    if(!y.mot||used.has(id)||out.includes(y.mot)||y.mot===m.mot||!t(y)||!discFits(m,y.mot,c)||[...linkKeys(y.mot)].some(k=>syn.has(k))) continue;
+    out.push(y.mot); used.add(id);
   }
   return shuffle([m.mot,...out]);
+}
+// Trou affiché : l'article a/an collé à un nom dénombrable entre dans le trou, puisque les mots proposés portent le leur
+function discBlank(m,ex){
+  const i=ex.ex.toLowerCase().indexOf(ex.mat.toLowerCase());
+  const art=(m.natures||[])[0]==='noun'&&discArt(m.mot)==='a'?(ex.ex.slice(0,i).match(/(?:^|[\s(“"])(an?\s+)$/i)||[])[1]||'':'';
+  return {before:ex.ex.slice(0,i-art.length),fill:art+ex.ex.slice(i,i+ex.mat.length),after:ex.ex.slice(i+ex.mat.length)};
 }
 function renderDisc(e,forcedMot){
   const m=forcedMot, exs=exPool(m);
   if(!exs.length){ nextTest(); return; }
-  const ex=exs[Math.floor(Math.random()*exs.length)];
-  const re=new RegExp(ex.mat.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
-  const sentence=ex.ex.replace(re,'<span class="blank-spot" id="blank">___</span>');
+  const ex=discPickExample(m,exs), gap=discBlank(m,ex);
+  const sentence=gap.before+'<span class="blank-spot" id="blank">___</span>'+gap.after;
   qCtx={type:'disc',dir:'en2fr',entryId:e.id,entree:e.entree,question:ex.ex,correct:m.mot,label:'Right word',keys:[lineKey(e,m)]};
-  discCur={m,ex};
-  const opts=discOptions(e,m);
+  discCur={m,ex,fill:gap.fill};
+  const opts=discOptions(e,m,ex);
   document.getElementById('test-content').innerHTML=`
     <div class="quiz-card">
       <div class="quiz-type">🎯 Which word fits?</div>
@@ -2049,11 +2109,11 @@ function renderDisc(e,forcedMot){
 let discCur=null, discOpts=[];
 function checkDisc(el){
   if(testAnswered) return; testAnswered=true;
-  const chosen=discOpts[Number(el.dataset.i)], {m,ex}=discCur, ok=chosen===m.mot;
+  const chosen=discOpts[Number(el.dataset.i)], {m,ex,fill}=discCur, ok=chosen===m.mot;
   document.querySelectorAll('.qcm-opt').forEach(o=>{ o.disabled=true; if(discOpts[Number(o.dataset.i)]===m.mot) o.classList.add('correct-opt'); });
   if(!ok) el.classList.add('wrong-opt');
   const blank=document.getElementById('blank');
-  if(blank){ blank.textContent=ex.mat; blank.className='blank-spot '+(ok?'blank-ok':'blank-ko'); }
+  if(blank){ blank.textContent=fill; blank.className='blank-spot '+(ok?'blank-ok':'blank-ko'); }
   recordResult(ok, chosen);
   // Retour centré sur la bonne réponse : le mot attendu, sa traduction, la traduction de la phrase
   const note=`<div class="fb-admitted"><strong>${esc(m.mot)}</strong> — ${esc(m.traduction)}${ex.tr?`<br><span style="opacity:0.8">${esc(ex.tr)}</span>`:''}</div>`;

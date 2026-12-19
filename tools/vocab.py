@@ -416,6 +416,33 @@ def _alts_both(m):
     return '(GB)' in m and '(US)' in m
 
 
+_DEF = set("the this that these those my your his her its our their no any some every each another whose which what".split())
+_STOP = set("of in on at by for from with to into onto over under about between against through during without within after "
+            "before as and or but than is are was were be been being has have had".split())
+
+
+def _confus_ok(mot, x, ex, mat):
+    """Nom confus x présentable dans l'exemple ? (même règle que discContext / discFits dans index.html)"""
+    def den(m):
+        return bool(re.match(r'\(?an?\)?\s', m, re.I))
+    avant = re.split(r'[.,;:!?—–()“”"]', ex[:ex.lower().index(mat.lower())])[-1].split()
+    det = 'none'
+    for k in reversed(avant[-5:]):
+        k = k.lower()
+        if k in ('a', 'an'):
+            det = 'indef'
+        elif k in _DEF or re.search(r"[’']s$|s[’']$", k):
+            det = 'def'
+        elif k not in _STOP:
+            continue
+        break
+    tete = re.sub(r'\([^)]*\)', ' ', re.sub(r'^\((an?)\)', r'\1', mot)).split()
+    pluriel = den(mot) and mat.split()[0].endswith('s') and not (tete[1:2] or ['s'])[0].endswith('s')
+    if not den(x):
+        return det != 'indef' and not pluriel
+    return den(mot) or det != 'none'
+
+
 def lint(B):
     idx = {}
     for r in B.rows:
@@ -443,6 +470,16 @@ def lint(B):
             w('nature', r, r[NAT], 'verbe sans « to »')
         elif r[NAT] == 'phrase' and not (m[:1].isupper() or m.startswith(('it ', 'no '))):
             w('nature', r, r[NAT], 'phrase réservée aux phrases entières : verb, noun, adjective, adverb ou preposition')
+
+    # Mots confus : écrits comme un Mot de la base ; pour un nom, article compatible avec la phrase dans au moins un exemple
+    mots = {r[M] for r in B.rows}
+    for r in B.rows:
+        for x in _split0(r[CONF] or '', ','):
+            x = x.strip()
+            if x and x not in mots:
+                w('confus', r, x, 'mot confus qui ne correspond à aucun Mot')
+            elif x and r[NAT] == 'noun' and not any(_confus_ok(r[M], x, e[0], e[1]) for e in getex(r)):
+                w('confus', r, x, "l'article du mot confus ne convient dans aucun exemple")
 
     irr = None
     for r in B.rows:
