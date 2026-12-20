@@ -89,6 +89,7 @@
   .exemple-block{border-left:2px solid var(--accent);padding-left:10px;margin-top:10px;margin-bottom:6px}
   .exemple-block .ex-en{font-size:0.88rem}
   .exemple-block .ex-fr{font-size:0.8rem;color:var(--muted);margin-top:2px;font-style:italic}
+  .exemple-block .ex-adm b{color:inherit}
   .exemple-block .ex-adm{font-size:0.8rem;color:var(--gold);margin-top:2px}
   .exemple-block.ex-extra{border-left-color:var(--border,#ccc);opacity:0.6}
   .edit-form label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:4px;margin-top:14px}
@@ -1115,6 +1116,17 @@ function markTarget(ex){
   const i=ex.mat?ex.ex.toLowerCase().indexOf(ex.mat.toLowerCase()):-1;
   return i<0?ex.ex:ex.ex.slice(0,i)+'<b>'+ex.ex.slice(i,i+ex.mat.length)+'</b>'+ex.ex.slice(i+ex.mat.length);
 }
+// Autres tournures (colonnes Tournure) : synonyme de même sens qui demande une autre construction, entre astérisques
+const trnList=s=>String(s||'').split('/').map(t=>t.trim()).filter(Boolean);
+const trnHTML=t=>esc(t).replace(/\*([^*]+)\*/g,'<b>$1</b>');
+// Tournure dont le synonyme est la réponse tapée (entière, ou sa première partie si un complément s'intercale)
+function trnMatch(ans,s){
+  const a=ans.trim().replace(/^(?:an?|the)\s+(?=\S)/i,'');
+  return trnList(s).find(t=>{
+    const p=[...t.matchAll(/\*([^*]+)\*/g)].map(x=>x[1]);
+    return [ans,a].some(x=>checkFillAnswer(x,p.join(' '))||checkFillAnswer(x,p[0].replace(/^(?:an?|the)\s+/i,'')));
+  });
+}
 // Build a mot block for read-only view
 function buildMotViewBlock(e,m,mi,context,expanded){
   const uid=`${context}-${e.id}-${mi}`;
@@ -1139,6 +1151,7 @@ function buildMotViewBlock(e,m,mi,context,expanded){
     html+=`<div class="exemple-block${i>=nEss?' ex-extra':''}"><div class="ex-en${spk(ex.ex,ex)}>${context==='fb'?markTarget(ex):ex.ex}</div>`;
     if(ex.tr) html+=`<div class="ex-fr">${ex.tr}</div>`;
     if(context==='fb'&&ex.adm) html+=`<div class="ex-adm">Also works: ${esc(ex.adm.split('/').map(f=>f.trim()).filter(Boolean).join(', '))}</div>`;
+    if(context==='fb'&&ex.trn) html+=trnList(ex.trn).map(t=>`<div class="ex-adm">With another construction: ${trnHTML(t)}</div>`).join('');
     html+=`</div>`;
   });
 
@@ -1275,6 +1288,7 @@ function motBlockHTML(m,idx,pfx){
         <input type="text" placeholder="Target word" value="${esc(ex.mat)}" class="${pfx}-mat" style="margin-top:4px">
         <input type="text" placeholder="Translation" value="${esc(ex.tr)}" class="${pfx}-extr" style="margin-top:4px">
         <input type="text" placeholder="Also accepted (a / b)" value="${esc(ex.adm||'')}" class="${pfx}-exadm" style="margin-top:4px">
+        <input type="text" placeholder="Other construction (an *exciting* match)" value="${esc(ex.trn||'')}" class="${pfx}-extrn" style="margin-top:4px">
       </div>
       <button class="btn-icon-del" onclick="this.closest('.exemple-edit-row').remove()">✕</button>
     </div>`).join('');
@@ -1313,6 +1327,7 @@ function addExRow(btn){
     <input type="text" placeholder="Target word" class="${pfx}-mat" style="margin-top:4px">
     <input type="text" placeholder="Translation" class="${pfx}-extr" style="margin-top:4px">
     <input type="text" placeholder="Also accepted (a / b)" class="${pfx}-exadm" style="margin-top:4px">
+    <input type="text" placeholder="Other construction (an *exciting* match)" class="${pfx}-extrn" style="margin-top:4px">
   </div>
   <button class="btn-icon-del" onclick="this.closest('.exemple-edit-row').remove()">✕</button>`;
   list.appendChild(div);
@@ -1327,6 +1342,7 @@ function readMotBlocks(pfx){
       const adm=block.querySelectorAll(`.${pfx}-exadm`)[i];
       const o={ex:inp.value.trim(),mat:mat?mat.value.trim():'',tr:tr?tr.value.trim():''};
       if(adm&&adm.value.trim()) o.adm=adm.value.trim();
+      const trn=block.querySelectorAll(`.${pfx}-extrn`)[i]; if(trn&&trn.value.trim()) o.trn=trn.value.trim();
       return o;
     }).filter(ex=>ex.ex);
     return {
@@ -2400,7 +2416,7 @@ function renderFill(e,forcedMot){
       <div class="fill-sentence">${sentence}</div>
     </div>
     <input class="open-inp" id="fill-inp" type="text" placeholder="Missing word…" autocomplete="off"
-      onkeydown="if(event.key==='Enter')checkFill()" data-correct="${esc(target)}" data-adm="${esc(ex.adm||'')}">
+      onkeydown="if(event.key==='Enter')checkFill()" data-correct="${esc(target)}" data-adm="${esc(ex.adm||'')}" data-trn="${esc(ex.trn||'')}">
     <button class="btn btn-primary btn-full" onclick="checkFill()">Check</button>
     <div id="tfb" style="margin-top:14px"></div>
     <div id="tnav" style="display:none">
@@ -2434,7 +2450,10 @@ function checkFill(){
   const variant=admitted&&fillIsVariant(ans,correct);
   const msg=variant?`“${esc(ans)}” is also correct here, but this example uses <strong>${esc(correct)}</strong>.`
                    :`“${esc(ans)}” also works here, but this card is about <strong>${esc(correct)}</strong>.`;
-  showFB(ok, correct, ans, admitted?`<div class="fb-admitted">${msg}</div>`:'');
+  // Synonyme de même sens, mais qui demande une autre construction
+  const trn=!ok&&!admitted&&ans?trnMatch(ans,inp.dataset.trn):null;
+  showFB(ok, correct, ans, admitted?`<div class="fb-admitted">${msg}</div>`
+    :trn?`<div class="fb-admitted">“${esc(ans)}” has the right meaning, but the sentence would need another construction: ${trnHTML(trn)}</div>`:'');
 }
 // Vrai si l'une des deux réponses s'obtient en retirant des mots de l'autre (même expression)
 function fillIsVariant(a,b){
@@ -2481,7 +2500,7 @@ function renderDict(e,forcedMot){
       </div>
     </div>
     <input class="open-inp" id="fill-inp" type="text" placeholder="Word you heard…" autocomplete="off" autocapitalize="off" spellcheck="false"
-      onkeydown="if(event.key==='Enter')checkFill()" data-correct="${esc(ex.mat)}" data-adm="${esc(ex.adm||'')}">
+      onkeydown="if(event.key==='Enter')checkFill()" data-correct="${esc(ex.mat)}" data-adm="${esc(ex.adm||'')}" data-trn="${esc(ex.trn||'')}">
     <button class="btn btn-primary btn-full" onclick="checkFill()">Check</button>
     <div id="tfb" style="margin-top:14px"></div>
     <div id="tnav" style="display:none">
@@ -2842,6 +2861,7 @@ function exportXlsx(){
         row[`Traduction ${i+1}`]    = ex.tr||'';
       }
       for(let i=0;i<EX_MAX;i++) row[`Admis ${i+1}`] = ((m.exemples||[])[i]||{}).adm||'';
+      for(let i=0;i<EX_MAX;i++) row[`Tournure ${i+1}`] = ((m.exemples||[])[i]||{}).trn||'';
       row['Confus'] = m.confus||'';
       row['Essentiels'] = m.ess||'';
       // ── learning metadata ──
@@ -2936,6 +2956,7 @@ function parseVocabRows(rows){
       if(ex){
         const o={ex, mat:(r[`Mot à trouver ${i}`]||'').trim(), tr:(r[`Traduction ${i}`]||'').trim()};
         const adm=String(r[`Admis ${i}`]||'').trim(); if(adm) o.adm=adm;   // formes admises (texte à trous)
+        const trn=String(r[`Tournure ${i}`]||'').trim(); if(trn) o.trn=trn;   // synonyme avec une autre construction
         mot.exemples.push(o);
       }
     }

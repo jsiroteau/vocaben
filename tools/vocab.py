@@ -28,10 +28,12 @@ ADM = 25              # Admis 1-5 (colonnes 25 à 29) : formes admises dans le t
 CONF = 30             # Confus : mots proches mais faux dans tous les exemples (distracteurs du QCM de discrimination)
 ESS = 31              # Essentiels : nombre d'exemples montrés à l'apprentissage (les premiers) ; vide = tous
 MAXEX = 8             # exemples 6 à 8 : colonnes ajoutées en fin de tableau (l'appli lit les colonnes par leur nom)
-NCOL = 44
+TOUR = 44             # Tournure 1-8 : phrase (ou fragment) où un synonyme de même sens passe, avec la construction qu'il
+                      # demande ; le synonyme est entre astérisques (« an *exciting* match »), plusieurs séparées par « / »
+NCOL = 52
 HEADER_ADM = [f'Admis {k}' for k in range(1, 6)]
 HEADER_EXT = ['Essentiels'] + [f'{n} {k}' for k in range(6, MAXEX + 1) for n in ('Exemple', 'Mot à trouver', 'Traduction')] \
-    + [f'Admis {k}' for k in range(6, MAXEX + 1)]
+    + [f'Admis {k}' for k in range(6, MAXEX + 1)] + [f'Tournure {k}' for k in range(1, MAXEX + 1)]
 
 
 def exc(k):
@@ -73,6 +75,16 @@ def getadm(r):
     return [r[admc(k)] or '' for k in range(MAXEX) if r[exc(k)[0]]]
 
 
+def gettour(r):
+    """Autres tournures de chaque exemple (liste parallèle à getex), chaînes vides si aucune."""
+    return [r[TOUR + k] or '' for k in range(MAXEX) if r[exc(k)[0]]]
+
+
+def settour(r, k, text):
+    """text : « an *exciting* match / … » pour l'exemple k (0 à MAXEX-1), None pour effacer."""
+    r[TOUR + k] = text or None
+
+
 def setadm(r, k, forms):
     """forms : liste de formes (ou chaîne « a / b ») admises pour l'exemple k (0 à MAXEX-1)."""
     if isinstance(forms, (list, tuple)):
@@ -85,15 +97,17 @@ def setex(r, ex):
     Sans 4e élément, un exemple inchangé (même phrase, même mot à trouver) garde ses formes admises."""
     assert len(ex) <= MAXEX, f'{MAXEX} exemples au plus'
     old = {(r[exc(k)[0]], r[exc(k)[1]]): r[admc(k)] for k in range(MAXEX) if r[exc(k)[0]]}
+    oldt = {r[exc(k)[0]]: r[TOUR + k] for k in range(MAXEX) if r[exc(k)[0]]}   # tournure gardée si la phrase est inchangée
     for k in range(MAXEX):
         i, j, l = exc(k)
-        r[i] = r[j] = r[l] = r[admc(k)] = None
+        r[i] = r[j] = r[l] = r[admc(k)] = r[TOUR + k] = None
     for k, x in enumerate(ex):
         a, b, c = x[:3]
         i, j, l = exc(k)
         r[i], r[j], r[l] = a, b, c
         v = (' / '.join(x[3]) if isinstance(x[3], (list, tuple)) else x[3]) if len(x) > 3 else old.get((a, b))
         r[admc(k)] = v or None
+        r[TOUR + k] = oldt.get(a)
 
 
 class Base:
@@ -102,13 +116,15 @@ class Base:
         ws = openpyxl.load_workbook(path)['Vocab']
         self.header = [c.value for c in ws[1]][:NCOL]
         self.header += [None] * (CONF + 1 - len(self.header)) if len(self.header) <= CONF else []
-        if len(self.header) < NCOL:
+        if len(self.header) <= CONF:
             assert self.header[:ADM] and self.header[TYPE] == 'Type', 'colonnes inattendues'
             self.header = self.header[:ADM] + HEADER_ADM + ['Confus']
         assert self.header[ADM:CONF] == HEADER_ADM, 'colonnes Admis 1-5 attendues après Type'
         assert self.header[CONF] == 'Confus', 'colonne Confus attendue après Admis 5'
         if len(self.header) == CONF + 1 or self.header[ESS] is None:
             self.header = self.header[:CONF + 1] + HEADER_EXT
+        if len(self.header) == TOUR:   # base d'avant les colonnes Tournure
+            self.header = self.header[:ESS] + HEADER_EXT
         assert self.header[ESS:] == HEADER_EXT, 'colonnes Essentiels, Exemple 6-8, Admis 6-8 attendues après Confus'
         self.rows = [list(r)[:NCOL] + [None] * (NCOL - len(r)) for r in ws.iter_rows(min_row=2, values_only=True)]
 
@@ -188,6 +204,10 @@ class Base:
                     forms = [f.strip() for f in str(r[admc(k)]).split('/')]
                     if any(not f for f in forms) or any(f.lower() == (r[exc(k)[1]] or '').lower() for f in forms):
                         issues.append(f'formes admises vides ou identiques au mot à trouver : {r[M]} | {r[admc(k)]}')
+            for k in range(MAXEX):
+                t = r[TOUR + k]
+                if t and (not r[exc(k)[0]] or any(x.count('*') % 2 or not re.search(r'\*[^*]+\*', x) for x in t.split('/'))):
+                    issues.append(f'tournure sans exemple ou sans synonyme entre astérisques : {r[M]} | Tournure {k + 1}')
             present = [bool(r[exc(k)[0]]) for k in range(MAXEX)]
             if any(present[k + 1] and not present[k] for k in range(MAXEX - 1)):
                 issues.append(f'exemple manquant avant un exemple suivant : {r[M]}')
@@ -615,9 +635,9 @@ def show(rows):
         print(f'{r[E]} | {r[M]} ({r[NAT]}) = {r[T]} | syn: {r[SYN] or "-"} | ant: {r[ANT] or "-"}'
               f' | FA: {r[FA] or "-"} | F{r[FREQ]} Z{r[ZIPF]}{flags}')
         n = ness(r) if r[ESS] else None
-        for k, ((a, m, t), adm) in enumerate(zip(getex(r), getadm(r))):
+        for k, ((a, m, t), adm, tour) in enumerate(zip(getex(r), getadm(r), gettour(r))):
             mark = '' if n is None else ('* ' if k < n else '+ ')
-            print(f'    {mark}{a} [{m}{" | admis : " + adm if adm else ""}] → {t}')
+            print(f'    {mark}{a} [{m}{" | admis : " + adm if adm else ""}{" | tournure : " + tour if tour else ""}] → {t}')
 
 
 if __name__ == '__main__':
