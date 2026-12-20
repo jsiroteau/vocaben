@@ -218,7 +218,7 @@ class Base:
 # Chaque cas revu et jugé correct va dans LINT_OK (catégorie, Mot, cible) pour ne plus être signalé.
 LINT_OK = {
     # 20 décembre 2026 (relecture des synonymes sans exemple admis) : renvois gardés à sens unique
-    ('symétrie', 'a concern', 'a business'), ('symétrie', 'a charge', 'a fee'), ('symétrie', 'obnoxious', 'revolting'),
+    ('symétrie', 'a charge', 'a fee'), ('symétrie', 'obnoxious', 'revolting'),
     ('symétrie', 'outspoken', 'frank'), ('symétrie', 'an area', 'a realm'), ('symétrie', 'to stake (on)', 'to bet (on)'),
     ('symétrie', 'to stake (on)', 'to gamble on'), ('symétrie', 'an indictment', 'a charge (against)'),
     ('symétrie', 'to lay sth out', 'to design sth'), ('symétrie', 'a dip', 'a drop'),

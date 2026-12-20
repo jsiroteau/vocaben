@@ -89,6 +89,7 @@
   .exemple-block{border-left:2px solid var(--accent);padding-left:10px;margin-top:10px;margin-bottom:6px}
   .exemple-block .ex-en{font-size:0.88rem}
   .exemple-block .ex-fr{font-size:0.8rem;color:var(--muted);margin-top:2px;font-style:italic}
+  .exemple-block .ex-adm{font-size:0.8rem;color:var(--gold);margin-top:2px}
   .exemple-block.ex-extra{border-left-color:var(--border,#ccc);opacity:0.6}
   .edit-form label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:4px;margin-top:14px}
   .edit-form input,.edit-form textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none}
@@ -1109,6 +1110,11 @@ function exPool(m){
   if(sType==='dayrev'){ const ess=(m.exemples||[]).filter(ex=>ex.ex).slice(0,essN(m)).filter(ex=>ex.mat); if(ess.length) return ess; }
   return all;
 }
+// Après une réponse (context 'fb') : mot à trouver en gras, puis sous chaque exemple les synonymes admis à sa place
+function markTarget(ex){
+  const i=ex.mat?ex.ex.toLowerCase().indexOf(ex.mat.toLowerCase()):-1;
+  return i<0?ex.ex:ex.ex.slice(0,i)+'<b>'+ex.ex.slice(i,i+ex.mat.length)+'</b>'+ex.ex.slice(i+ex.mat.length);
+}
 // Build a mot block for read-only view
 function buildMotViewBlock(e,m,mi,context,expanded){
   const uid=`${context}-${e.id}-${mi}`;
@@ -1130,8 +1136,9 @@ function buildMotViewBlock(e,m,mi,context,expanded){
   const allEx=(m.exemples||[]).filter(ex=>ex.ex), nEss=essN(m);
   const exemples=lvl===0?allEx.slice(0,1):lvl===1?allEx.slice(0,nEss):allEx;
   exemples.forEach((ex,i)=>{
-    html+=`<div class="exemple-block${i>=nEss?' ex-extra':''}"><div class="ex-en${spk(ex.ex,ex)}>${ex.ex}</div>`;
+    html+=`<div class="exemple-block${i>=nEss?' ex-extra':''}"><div class="ex-en${spk(ex.ex,ex)}>${context==='fb'?markTarget(ex):ex.ex}</div>`;
     if(ex.tr) html+=`<div class="ex-fr">${ex.tr}</div>`;
+    if(context==='fb'&&ex.adm) html+=`<div class="ex-adm">Also works: ${esc(ex.adm.split('/').map(f=>f.trim()).filter(Boolean).join(', '))}</div>`;
     html+=`</div>`;
   });
 
