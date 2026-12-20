@@ -222,6 +222,7 @@ LINT_OK = {
     # 15 décembre 2026 (soir) : an outage, mot général (tout service) ; a gumshoe, cas particulier de a sleuth
     ('symétrie', 'a blackout', 'an outage'), ('symétrie', 'a gumshoe', 'a sleuth'),
     # 15 décembre 2026 : meagre, mot général (salaires, épargne, résultats), slender « maigre (preuves, ressources) » y renvoie
+    ('réponse', 'a patron of the arts', 'arts'), ('réponse', 'to exert pressure/influence on sb', 'influence'),  # mots français
     ('symétrie', 'slender', 'meagre'),
     # 13 décembre 2026 : a facility, mot général (site, installation) ; to boom, cas particulier de to thrive / to flourish
     ('symétrie', 'a plant', 'a facility'), ('symétrie', 'a factory', 'a facility'),
@@ -470,6 +471,16 @@ def lint(B):
             w('nature', r, r[NAT], 'verbe sans « to »')
         elif r[NAT] == 'phrase' and not (m[:1].isupper() or m.startswith(('it ', 'no '))):
             w('nature', r, r[NAT], 'phrase réservée aux phrases entières : verb, noun, adjective, adverb ou preposition')
+
+    # Traduction qui donne la réponse (20 décembre 2026) : mot du Mot repris dans une glose, ou préposition anglaise du Mot citée
+    for r in B.rows:
+        m = re.sub(r'\((?:GB|US)\)', ' ', str(r[M] or '').lower())
+        mw = set(re.findall(r'[a-z]+', m))
+        tr = re.sub(r'\((?:GB|US)\b', '(', r[T] or '').lower()
+        glose = set(re.findall(r'[a-zà-ÿ]+', ' '.join(re.findall(r'\([^()]*\)', tr))))
+        prep = {'into', 'onto', 'upon', 'from', 'with', 'of', 'off', 'out', 'up', 'for', 'to', 'by', 'at', 'over', 'oneself', 'sb', 'sth'}
+        for x in sorted({x for x in mw & glose if len(x) >= 4} | (mw & prep & set(re.findall(r'[a-zà-ÿ]+', tr)))):
+            w('réponse', r, x, 'la Traduction cite un mot du Mot : elle donne la réponse dans les exercices')
 
     # Mots confus : écrits comme un Mot de la base ; pour un nom, article compatible avec la phrase dans au moins un exemple
     mots = {r[M] for r in B.rows}
