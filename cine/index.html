@@ -27,13 +27,13 @@ input{width:100%;background:#2c0712;font-weight:400}button.go{background:var(--h
 <script>
 {
 const S=[
-{id:'piv',t:'Friends',w:'Saison 5, épisode 16, Ross',ids:['L_PWbnHABsM','gGoAMPY9m8c'],line:'Pivot!',tr:'Pivotez !',mot:'to pivot (to)'},
+{id:'piv',t:'Friends',w:'Saison 5, épisode 16, Ross',ids:['L_PWbnHABsM','gGoAMPY9m8c'],line:'Pivot!',tr:'Pivotez !',mot:'to pivot (to)',cue:{a:80.3,b:94.5,id:'L_PWbnHABsM'}},
 {id:'bb',t:'Breaking Bad',w:'Saison 5, épisode 9, Walter White',ids:['nAKgRUcJvms','9j7nDN2B9ao'],line:'Maybe your best course would be to tread lightly.',tr:'Le mieux serait peut-être que vous avanciez avec prudence.',mot:'to tread on (trod, trodden)'},
 {id:'suc',t:'Succession',w:'Saison 4, épisode 1, Tom Wambsgans',ids:['aKOezDcNotw'],line:"She's brought a ludicrously capacious bag.",tr:"Elle est venue avec un sac d'une contenance grotesque.",mot:null}];
 const $=i=>document.getElementById(i),K='co_cue';let C={};try{C=JSON.parse(localStorage.getItem(K))||{}}catch{}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(C))}catch{$('msg').textContent="Ce navigateur n'a pas pu enregistrer tes réglages."}};
 let cur=0,p=null,ready=false,alt=0,stopAt=null,dead=new Set();
-const s=()=>S[cur],c=()=>C[s().id]??={},vid=()=>c().v||s().ids[alt],f=x=>x.toFixed(1).replace('.',',')+' s';
+const s=()=>S[cur],c=()=>C[s().id]??={...s().cue},vid=()=>c().v||s().ids[alt],f=x=>x.toFixed(1).replace('.',',')+' s';
 // Position : lue par l'API, sinon dans les messages bruts du lecteur (l'API ne répond pas partout).
 let raw=null,seen=0;addEventListener('message',e=>{if(!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin))return;try{const d=typeof e.data==='string'?JSON.parse(e.data):e.data,t=d?.info?.currentTime;if(typeof t==='number'){raw=t;seen=Date.now()}}catch{}});
 const now=()=>{let t;try{t=p.getCurrentTime()}catch{}if(typeof t!=='number'||!isFinite(t)||(t===0&&raw>0&&Date.now()-seen<1500))t=raw;return typeof t==='number'?t:null};
