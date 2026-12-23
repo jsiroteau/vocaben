@@ -1,80 +1,226 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Clins d'œil : essai vidéo</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<!-- Page d'essai autonome : lit la progression de VocabEN (ve_state) sans jamais l'écrire. Ses propres réglages : clé co_cue. -->
+<html lang="fr"><head><meta charset="utf-8"><title>Clins d'œil</title>
+<meta name="claude:search" content="Appli de compréhension orale de l'anglais par les films et les séries. On écoute une réplique, on retrouve les mots manquants, puis on lit la traduction et les références. On peut aussi chercher un mot dans les scènes ou croiser le script d'un film avec une liste de vocabulaire. Décor de salle de cinéma bordeaux.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- Lit la progression de VocabEN (ve_state). Seule écriture : une ligne oubliée repart en révision, sur demande explicite. Clés propres : co_*. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#3a0b19;--pan:#541428;--line:#7d2c44;--ink:#fff3f3;--dim:#e3b9c3;--hi:#9adcff;--on:#12222c}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:0 16px 40px}h1{font-size:28px;line-height:1.1;margin:20px 0 6px}h2{font-size:23px;line-height:1.15;margin:0}
-p{margin:.5em 0}.dim{color:var(--dim)}a{color:var(--hi)}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-button,input{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--pan);min-height:44px;padding:9px 14px;font-weight:600}
-input{width:100%;background:#2c0712;font-weight:400}button.go{background:var(--hi);color:var(--on);border-color:var(--hi)}button:disabled{opacity:.5}
-:focus-visible{outline:3px solid var(--hi);outline-offset:2px}#box{aspect-ratio:16/9;min-height:200px;width:100%;background:#1c050c;border-radius:12px;overflow:hidden}#box iframe{width:100%;height:100%;border:0;display:block}
-.pan{background:var(--pan);border-radius:12px;padding:14px 16px;margin:12px 0}[hidden]{display:none!important}summary{cursor:pointer;font-weight:600;min-height:32px}
-</style></head><body><main>
-<h1>Clins d'œil : essai vidéo</h1><p class="dim">Cinq scènes, pour vérifier que la vidéo et le calage fonctionnent.</p>
-<div class="row" id="tabs"></div>
-<h2 id="t"></h2><p class="dim" id="w"></p>
-<div id="box"></div><p id="msg" role="status">Chargement de la vidéo</p>
-<div class="row"><button class="go" id="play">Écouter la réplique</button><button id="slow">Plus lentement</button><button id="full">Voir toute la scène</button></div>
-<div class="pan"><p style="margin-top:0"><b>Caler la réplique</b></p><p id="how">Lance la scène. Touche « Elle commence » quand tu entends la réplique, puis « Elle finit ».</p><p id="clk" style="font-size:20px;font-weight:700">Position : en attente</p>
-<div class="row"><button id="in">Elle commence</button><button id="out">Elle finit</button><button id="clr">Recommencer</button></div><p id="cue" role="status"></p><div class="row" style="flex-wrap:nowrap"><label>Début<input id="ia" inputmode="numeric" placeholder="0:42" autocomplete="off"></label><label>Fin<input id="ib" inputmode="numeric" placeholder="0:46" autocomplete="off"></label></div><p class="dim">Tu peux aussi taper ces temps à la main, en les lisant sur la vidéo.</p></div>
-<button id="rev">Montrer le texte</button><div class="pan" id="txt" hidden></div>
-<details class="pan"><summary>Utiliser un autre extrait</summary><p>Colle le lien d'une vidéo YouTube.</p><p><input id="url" aria-label="Lien YouTube" placeholder="https://www.youtube.com/watch?v="></p><button id="use">Utiliser ce lien</button> <button id="def">Revenir à l'extrait proposé</button></details>
-<button id="copy">Copier mes réglages</button><p class="dim">Colle-les ensuite dans notre conversation : ils serviront à toute l'appli.</p>
-<p><a href="../">Ouvrir VocabEN</a></p></main>
+:root{color-scheme:dark;--bg:#3a0b19;--pan:#541428;--line:#7d2c44;--ink:#fff3f3;--dim:#e3b9c3;--hi:#9adcff;--on:#12222c;--scr:#fbf7f8;--si:#2a0a14}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+main,header{max-width:860px;margin:auto;padding:0 16px}
+h1,h2,h3{font-family:"Josefin Sans",Figtree,sans-serif;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:30px;padding-top:20px}h2{font-size:27px;margin:22px 0 8px}h3{font-size:19px}
+p{margin:.5em 0;max-width:68ch}.dim{color:var(--dim)}small{font-size:14px}a{color:var(--hi)}
+button,input,textarea,select,.b{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--pan);min-height:44px;padding:9px 14px}
+button,.b{cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button.go{background:var(--hi);border-color:var(--hi);color:var(--on)}input,textarea,select{background:#2c0712;width:100%}
+input::placeholder,textarea::placeholder{color:#c08d9a}:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}[hidden]{display:none!important}
+nav{position:fixed;inset:auto 0 0;background:#2c0712;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:190px;background:none;border:0;color:var(--dim);padding:8px 2px;font-size:15px}
+nav button[aria-selected=true]{color:var(--on);background:var(--hi)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1>Clins d'œil</h1><p class="dim" style="margin:4px 0 12px">Tes mots, dans la bouche de tes personnages.</p></header>
+<main>
+<section id="v-seance">
+<style>
+.stage{position:relative;background:linear-gradient(90deg,#8d1a37 0 3%,#6d1029 3% 6%,#8d1a37 6% 9%,#3a0b19 9% 91%,#8d1a37 91% 94%,#6d1029 94% 97%,#8d1a37 97%);border-radius:14px;padding:18px 11% 0;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0 0 auto;height:14px;background:repeating-linear-gradient(90deg,#a92346 0 22px,#7b1430 22px 44px);border-radius:0 0 10px 10px}
+.scr{background:var(--scr);color:var(--si);border-radius:4px;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;padding:20px 16px 16px;text-align:center;margin-top:8px}
+.scr h2{margin:0;font-size:clamp(23px,5.6vw,38px)}.scr p{margin:4px auto;font-size:15px;color:#6b3a48}
+.scr .sub{font-size:clamp(18px,4.4vw,25px);font-weight:600;line-height:1.45}
+#box{aspect-ratio:16/9;min-height:200px;background:#1c050c;border-radius:12px;overflow:hidden}#box iframe{width:100%;height:100%;border:0;display:block}
+.stage .scr{min-height:130px}#s-l b{color:var(--hi);border-color:var(--hi)}#s-l .gap{border-color:var(--hi)}
+.sub b{border-bottom:3px solid #a01b3d;color:#a01b3d}.gap{display:inline-block;border-bottom:3px solid #a01b3d;color:transparent}
+.seats{height:34px;margin:14px -14% 0;background:radial-gradient(circle at 50% 100%,#220610 0 19px,transparent 20px) 0 0/46px 34px repeat-x}
+.fold{background:var(--pan);border-radius:12px;padding:14px 16px;margin:10px 0}.fold h3{margin-bottom:4px}.fold p{margin:.25em 0}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.ok{border-color:#9adcff;box-shadow:inset 0 0 0 1px #9adcff}.no{border-color:#ffb3a0;box-shadow:inset 0 0 0 1px #ffb3a0}
+</style>
+<div class="fold" id="s-info" role="status">Chargement</div>
+<div id="s-body">
+<h2 id="s-t"></h2><p class="dim" id="s-w" style="margin-top:4px"></p>
+<div id="box" hidden></div>
+<div class="stage" id="cur"><div class="scr"><div><p id="s-why" style="margin-top:20px"></p></div></div><div class="seats"></div></div>
+<p class="sub" id="s-l" style="font-size:21px;margin:16px 0;max-width:none"></p>
+<div class="row"><button class="go" id="s-play">Écouter la réplique</button><button id="s-slow">Plus lentement</button><button id="s-full" hidden>Voir toute la scène</button><a class="b" id="s-yt">Chercher la scène</a></div>
+<p class="dim"><small id="s-voice" role="status"></small></p>
+<form id="s-form"><div class="ans" id="s-in"></div><div class="row"><button class="go">Vérifier</button><button type="button" id="s-show">Donner la réponse</button></div></form>
+<div id="s-out" aria-live="polite"></div>
+<div class="row"><button id="s-next">Scène suivante</button></div>
+<details class="fold" id="s-set"><summary style="cursor:pointer;font-weight:600;min-height:32px">Régler l'extrait vidéo</summary>
+<div id="k-cal"><p>Lance la scène. Touche « Elle commence » quand tu entends la réplique, puis « Elle finit ».</p><p id="k-clk" style="font-weight:700">Position : en attente</p>
+<div class="row"><button id="k-in">Elle commence</button><button id="k-out">Elle finit</button></div><p id="k-msg" role="status"></p>
+<div style="display:flex;gap:8px"><label>Début<input id="k-a" placeholder="0:42" autocomplete="off"></label><label>Fin<input id="k-b" placeholder="0:46" autocomplete="off"></label></div></div>
+<p><label>Lien d'un autre extrait YouTube<input id="k-url" placeholder="https://www.youtube.com/watch?v=" autocomplete="off"></label></p>
+<div class="row"><button id="k-use">Utiliser ce lien</button><button id="k-def">Revenir au réglage d'origine</button><button id="k-copy">Copier mes réglages</button></div></details>
+</div>
+<h2>Toutes les scènes</h2><p class="dim">Tu peux en ouvrir une librement : elle ne compte pas dans tes répétitions.</p><div id="s-lib"></div>
+</section>
+<section id="v-mot" hidden>
+<style>.it{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:12px 0;font-weight:400}.it b{font-size:17px}.q{margin:8px 0;padding-left:14px;border-left:1px solid var(--line)}mark{background:var(--hi);color:var(--on);border-radius:3px;padding:0 3px}</style>
+<h2>Pars d'un mot</h2><p class="dim">Cherche en anglais ou en français : l'appli montre les scènes et les textes où il apparaît.</p>
+<input id="m-q" type="search" placeholder="grudge, se contenter de…" aria-label="Mot cherché" autocomplete="off">
+<div class="row"><button id="m-s">Mots ayant une scène</button><button id="m-r">Un mot au hasard</button></div>
+<div id="m-out"></div>
+</section>
+<section id="v-film" hidden>
+<h2>Pars d'un film</h2><p class="dim">Choisis un texte ou ajoute un script : l'appli y retrouve les mots de ta liste.</p>
+<select id="f-sel" aria-label="Texte analysé"></select>
+<details class="fold" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:32px">Ajouter un script</summary>
+<p><small>Fichier PDF, TXT ou SRT, ou texte collé. Il reste dans ce navigateur.</small></p>
+<p><input id="f-name" placeholder="Titre du film" aria-label="Titre du film"></p><p><input id="f-file" type="file" accept=".pdf,.txt,.srt,.vtt" aria-label="Fichier du script"></p>
+<p><textarea id="f-txt" rows="4" placeholder="Ou colle le texte ici" aria-label="Texte du script"></textarea></p><button class="go" id="f-add">Analyser</button> <span id="f-msg" role="status"></span></details>
+<p id="f-sum" style="font-size:19px;font-weight:600"></p>
+<div class="row"><button id="f-rare" aria-pressed="true">Mots rares</button><button id="f-expr" aria-pressed="false">Expressions</button><button id="f-all" aria-pressed="false">Tout</button><button id="f-del" hidden>Retirer ce texte</button></div>
+<div id="f-out"></div><button id="f-more" hidden>Afficher la suite</button>
+<h2>Ta filmothèque</h2><div id="f-lib"></div>
+</section>
+<section id="v-carnet" hidden>
+<h2>Ton carnet</h2><p class="dim">Note ici ce que tu attrapes au vol devant un film.</p>
+<form id="c-form"><p><input id="c-w" placeholder="Mot ou expression" aria-label="Mot ou expression" required></p><p><input id="c-f" placeholder="Film ou série" aria-label="Film ou série"></p><p><input id="c-s" placeholder="La scène en quelques mots" aria-label="Scène"></p><button class="go">Ajouter</button> <button type="button" id="c-copy">Copier le carnet</button></form>
+<div id="c-out" style="margin-top:16px"></div>
+</section>
+</main>
+<nav role="tablist" aria-label="Rubriques"><button role="tab" data-v="seance">Séance</button><button role="tab" data-v="mot">Par mot</button><button role="tab" data-v="film">Par film</button><button role="tab" data-v="carnet">Carnet</button></nav>
+<p style="text-align:center"><a href="../">Ouvrir VocabEN</a></p>
+<script src="match.js?v=1"></script>
 <script>
 {
-const S=[
-{id:'piv',t:'Friends',w:'Saison 5, épisode 16, Ross',ids:['L_PWbnHABsM','gGoAMPY9m8c'],line:'Pivot!',tr:'Pivotez !',mot:'to pivot (to)',cue:{a:80.3,b:94.5,id:'L_PWbnHABsM'}},
-{id:'bb',t:'Breaking Bad',w:'Saison 5, épisode 9, Walter White',ids:['nAKgRUcJvms','9j7nDN2B9ao'],line:'Maybe your best course would be to tread lightly.',tr:'Le mieux serait peut-être que vous avanciez avec prudence.',mot:'to tread on (trod, trodden)',cue:{a:258.1,b:270.4,id:'nAKgRUcJvms'}},
-{id:'suc',t:'Succession',w:'Saison 4, épisode 1, Tom Wambsgans',ids:['aKOezDcNotw','CJUoQMNbA0g'],line:"She's brought a ludicrously capacious bag.",tr:"Elle est venue avec un sac d'une contenance grotesque.",mot:null,cue:{a:5.4,b:9.5,id:'aKOezDcNotw'}},
-{id:'moo',t:'Friends, bis',w:'Saison 7, épisode 8, Joey',ids:['oBJ0f7rWGpw'],line:"It's just a moo point.",tr:"Ça n'a aucune importance.",mot:null},
-// Calage provisoire, à confirmer à l'écoute
-{id:'bl',t:'The Big Lebowski',w:'La fin, au bowling',ids:['dZxxMg-FCt4'],line:'The Dude abides.',tr:'Le Duc demeure.',mot:'to abide',cue:{a:125,b:130,id:'dZxxMg-FCt4'}}];
-const $=i=>document.getElementById(i),K='co_cue';let C={};try{C=JSON.parse(localStorage.getItem(K))||{}}catch{}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(C))}catch{$('msg').textContent="Ce navigateur n'a pas pu enregistrer tes réglages."}};
-let cur=0,p=null,ready=false,alt=0,stopAt=null,dead=new Set();
-const s=()=>S[cur],c=()=>C[s().id]??={...s().cue},vid=()=>c().v||s().ids[alt],f=x=>x.toFixed(1).replace('.',',')+' s';
-// Position : lue par l'API, sinon dans les messages bruts du lecteur (l'API ne répond pas partout).
-let raw=null,seen=0;addEventListener('message',e=>{if(!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin))return;try{const d=typeof e.data==='string'?JSON.parse(e.data):e.data,t=d?.info?.currentTime;if(typeof t==='number'){raw=t;seen=Date.now()}}catch{}});
-const now=()=>{let t;try{t=p.getCurrentTime()}catch{}if(typeof t!=='number'||!isFinite(t)||(t===0&&raw>0&&Date.now()-seen<1500))t=raw;return typeof t==='number'?t:null};
-const state=()=>{try{return p.getPlayerState()}catch{return null}},ms=x=>Math.floor(x/60)+':'+String(+(x%60).toFixed(1)).replace('.',',').replace(/^(\d)(?!\d)/,'0$1');
-const NOPOS="Le lecteur ne donne pas sa position. Tape le début et la fin dans les cases ci-dessous.";
-const act=g=>()=>{try{g()}catch(e){$('msg').textContent="Le lecteur ne répond pas ("+(e.message||e.name)+"). Lance la vidéo en la touchant."}};
-function cue(){const x=c();if(document.activeElement!==$('ia'))$('ia').value=x.a==null?'':ms(x.a);if(document.activeElement!==$('ib'))$('ib').value=x.b==null?'':ms(x.b);$('cue').textContent=x.a==null?"Pas encore calée : « Écouter la réplique » part du début de l'extrait.":'Début à '+f(x.a)+(x.b==null?', fin non réglée (arrêt après 6 s).':', fin à '+f(x.b)+'.')}
-function prog(){if(!s().mot)return'Mot absent de ta liste VocabEN.';try{const st=JSON.parse(localStorage.getItem('ve_state')),k=Object.keys(st?.srs||{}).find(k=>k.slice(k.indexOf('|')+1).replace(/#\d+$/,'')===s().mot);
-return k?`Dans VocabEN : ${s().mot}, prochaine révision le ${st.srs[k].due.split('-').reverse().join('/')}.`:st?`Dans VocabEN : ${s().mot}, pas encore apprise.`:'Aucune progression VocabEN trouvée dans ce navigateur.'}catch{return'Progression VocabEN illisible dans ce navigateur.'}}
-function load(){stopAt=null;$('msg').textContent='Chargement de la vidéo';raw=null;if(ready)p.cueVideoById(vid());cue()}
-function show(i){cur=i;alt=0;while(dead.has(S[i].ids[alt])&&alt<S[i].ids.length-1)alt++;[...$('tabs').children].forEach((b,j)=>{b.className=j===i?'go':'';b.setAttribute('aria-pressed',j===i)});$('t').textContent=s().t;$('w').textContent=s().w;$('txt').hidden=true;$('rev').textContent='Montrer le texte';load()}
-$('tabs').innerHTML=S.map(x=>`<button>${x.t}</button>`).join('');[...$('tabs').children].forEach((b,i)=>b.onclick=()=>show(i));
-function listen(r){const x=c(),a=Math.max(0,(x.a??0)-.4);p.setPlaybackRate(r);stopAt=x.b!=null?x.b+.3:x.a!=null?x.a+6:null;p.seekTo(a,true);p.playVideo()}
-$('play').onclick=act(()=>listen(1));$('slow').onclick=act(()=>listen(.75));$('full').onclick=act(()=>{stopAt=null;p.setPlaybackRate(1);p.seekTo(0,true);p.playVideo()});
-const flash=b=>{const t=b.id==='in'?'Elle commence':'Elle finit';b.className='go';b.textContent='Noté';setTimeout(()=>{b.className='';b.textContent=t},900)};
-$('in').onclick=()=>{const t=now(),x=c();if(t==null){$('cue').textContent=NOPOS;return}stopAt=null;x.a=Math.max(0,+(t-.6).toFixed(1));if(x.b<=x.a)delete x.b;x.id=vid();save();cue();flash($('in'))};
-$('out').onclick=()=>{const t=now(),x=c();if(t==null){$('cue').textContent=NOPOS;return}if(x.a==null||t<=x.a){$('cue').textContent="Règle d'abord le début, puis touche « Elle finit » plus loin dans la scène.";return}x.b=+t.toFixed(1);save();try{p.pauseVideo()}catch{}cue();flash($('out'))};
-const sec=v=>{const m=v.trim().replace(',','.').match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);return m?(+m[1]||0)*60+ +m[2]:null};
-$('ia').onchange=()=>{const t=sec($('ia').value),x=c();if(t==null){$('cue').textContent='Écris le temps ainsi : 0:42.';return}x.a=t;if(x.b<=t)delete x.b;x.id=vid();save();$('ia').blur();cue()};
-$('ib').onchange=()=>{const t=sec($('ib').value),x=c();if(t==null){$('cue').textContent='Écris le temps ainsi : 0:46.';return}if(x.a==null||t<=x.a){$('cue').textContent='La fin doit venir après le début.';return}x.b=t;save();$('ib').blur();cue()};
-$('clr').onclick=()=>{const x=c();delete x.a;delete x.b;stopAt=null;save();cue()};
-$('rev').onclick=()=>{const h=$('txt').hidden;if(h){$('txt').replaceChildren(...[s().line,s().tr,prog()].map((x,i)=>{const e=document.createElement('p');e.textContent=x;if(!i){e.lang='en';e.style.fontWeight=700}return e}))}$('txt').hidden=!h;$('rev').textContent=h?'Cacher le texte':'Montrer le texte'};
-$('use').onclick=()=>{const m=$('url').value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);if(!m){$('msg').textContent='Ce lien ne contient pas de vidéo YouTube.';return}C[s().id]={v:m[1]};save();$('url').value='';load()};
-$('def').onclick=()=>{delete C[s().id];alt=0;save();load()};
-$('copy').onclick=async()=>{const t=JSON.stringify(C);try{await navigator.clipboard.writeText(t);$('copy').textContent='Copié'}catch{$('url').value=t;$('url').closest('details').open=true;$('copy').textContent='Copie le texte affiché plus haut'}setTimeout(()=>$('copy').textContent='Copier mes réglages',3000)};
-setInterval(()=>{if(!ready)return;const t=now();$('clk').textContent=t==null?'Position : inconnue':'Position : '+ms(t);if(stopAt!=null&&t!=null&&state()!==2&&t>=stopAt){try{p.pauseVideo()}catch{}stopAt=null}},100);
-const WHY={2:'lien invalide',5:'lecteur incompatible',100:'vidéo retirée',101:'lecture hors de YouTube interdite',150:'lecture hors de YouTube interdite',153:'lecteur mal identifié'};
-window.onYouTubeIframeAPIReady=()=>{const d=document.createElement('div');$('box').append(d);p=new YT.Player(d,{width:'100%',height:'100%',videoId:vid(),playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
-onReady:()=>{ready=true;load()},
-onStateChange:e=>{if(e.data===5||e.data===1){const n=p.getVideoData?.()?.author;$('msg').textContent=n?'Extrait de la chaîne YouTube « '+n+' ».':'Extrait prêt.'}},
-onError:e=>{const w=WHY[e.data]||'erreur '+e.data;dead.add(vid());if(!c().v&&alt<s().ids.length-1){alt++;const x=c();if(x.id!==vid()){delete x.a;delete x.b}load();return}$('msg').textContent='Extrait indisponible ('+w+'). Essaie un autre lien plus bas.'}}})};
-const noApi=()=>{if(!ready)$('msg').textContent="Le lecteur YouTube ne se charge pas. Vérifie la connexion ou un éventuel bloqueur de publicité."};
-// Le service worker de VocabEN garde en cache la dernière page ouverte sous /vocaben/ comme page hors ligne :
-// on lui fait reprendre la vraie page de l'appli, et on évite un lecteur YouTube périmé.
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('co_'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('co_'+k,JSON.stringify(v));return true}catch{return false}};
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nf=n=>n.toLocaleString('fr-FR'),pl=(n,a,b=a+'s')=>nf(n)+' '+(n>1?b:a);
+const plain=l=>l.replace(/[\[\]]/g,''),blanks=l=>[...l.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]),norm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g,'').trim();
+const yt=s=>'https://www.youtube.com/results?search_query='+encodeURIComponent(s),pp=s=>'https://www.playphrase.me/#/search?language=en&q='+encodeURIComponent(s);
+const base=m=>m.replace(/\([^)]*\)/g,'').split(' / ')[0].replace(/^(to|an?|the) /,'').replace(/\b(sb\/sth|sth\/sb|sb|sth|doing)\b/g,'').replace(/\s+/g,' ').trim();
+let V=[],S=[],ix,texts=[],res={},cur=0,open=false,libre=false,mode='rare',lim=40,tid='pp',tab='seance',word=null;
+let prog=get('scenes',{}),notes=get('notes',[{w:'to slum it',f:'The Holdovers',s:'Au bowling, à Boston',d:''}]);
+const run=t=>res[t.id]??=Match.run(t.text,ix);
+function go(v){tab=v;for(const x of['seance','mot','film','carnet'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v!=='seance')hush();if(v==='film')film();if(v==='mot'&&!$('m-out').innerHTML)withScene();scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* Lien avec VocabEN */
+const utc=(n=0)=>{const d=new Date(new Date().toISOString().slice(0,10)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}; // VocabEN date en UTC
+const ve=()=>{try{const s=JSON.parse(localStorage.getItem('ve_state'));return s&&s.srs?s:null}catch{return null}};
+const keyOf=(s,st)=>{if(!s.k||!st)return null;const b=s.k[0]+'|'+s.k[1];return[b,b+'#0',b+'#1'].find(k=>st.srs[k])||null};
+// Même calcul qu'un échec dans VocabEN (srsUpdate) ; relu juste avant l'écriture pour ne toucher qu'à cette ligne.
+function forget(key){const st=ve(),c=st?.srs[key];if(!c)return false;const t=utc(),s={...c};if(s.f!==t){if(s.reps>0)s.lapses=(s.lapses||0)+1;s.ef=Math.max(1.3,Math.round(((s.ef||2.5)-.2)*100)/100);s.f=t}s.reps=0;s.iv=1;s.due=utc(1);s.last=t;st.srs[key]=s;try{localStorage.setItem('ve_state',JSON.stringify(st));return true}catch{return false}}
+// VocabEN ouverte dans un autre onglet peut réécrire son état par-dessus : on vérifie au chargement suivant.
+function resend(){const p=get('forgot',{}),st=ve();if(!st)return;for(const k in p){const s=st.srs[k];if(s&&s.f!==p[k]&&(s.last||'')<=p[k]&&s.reps>0)forget(k);delete p[k]}put('forgot',p)}
+
+/* Séance : trois règles
+   1. une scène s'ouvre quand son mot a été réussi deux fois de suite en révision dans VocabEN ;
+   2. elle disparaît après deux réussites espacées ; le même mot peut revenir dans une autre scène après deux semaines ;
+   3. après une erreur, le mot ne retourne en révision que si Jennifer dit l'avoir oublié. */
+const MAX=3,GAP=4,REST=14;
+const P=s=>prog[s.id]||{n:0};
+function status(s,st){const p=P(s);if(p.n>=2)return'finie';if(!s.k)return p.due>day()?'attente':'ouverte';const k=keyOf(s,st);if(!k||(st.srs[k].reps||0)<2)return'fermée';
+if(S.some(o=>o!==s&&o.k&&o.k.join()===s.k.join()&&(P(o).n===1||P(o).end&&P(o).end>day(-REST))))return'attente';return p.due>day()?'attente':'ouverte'}
+let queue=[];
+function plan(){const st=ve(),d=get('day',{});const done=d.d===day()?d.n:0,o=S.filter(s=>status(s,st)==='ouverte');
+const old=o.filter(s=>P(s).due).sort((a,b)=>P(a).due<P(b).due?-1:1),fresh=o.filter(s=>!P(s).due),mine=fresh.filter(s=>s.k).sort((a,b)=>!!clips(b).length-!!clips(a).length),off=fresh.filter(s=>!s.k).slice(0,1);
+queue=[...old,...mine,...off].slice(0,Math.max(0,MAX-done));libre=false;shelf();
+if(queue.length){scene(S.indexOf(queue[0]));return}
+$('s-body').hidden=true;hush();const w=S.filter(s=>status(s,st)==='fermée').length;
+$('s-info').textContent=(done?pl(done,'scène travaillée','scènes travaillées')+' aujourd\'hui : la séance est finie.':"Aucune scène à travailler aujourd'hui.")+(w?' '+pl(w,'scène attend','scènes attendent')+' que tu aies réussi leur mot deux fois dans VocabEN.':'')+(st?'':" Je ne trouve pas ta progression VocabEN dans ce navigateur : ouvre cette page depuis celui où tu révises.")}
+function shelf(){const st=ve(),n={ouverte:'à travailler',attente:'revient plus tard','fermée':'pas encore ouverte',finie:'comprise deux fois'};
+$('s-lib').innerHTML=S.map((s,i)=>{const e=status(s,st);return`<button class="it" data-s="${i}"><b>${esc(s.t)}</b> <span class="dim">${esc(s.w)}</span><br><span class="dim">${s.k?`<span lang="en">${esc(s.k[1])}</span> : ${e}`.replace(e,n[e]):'mot absent de ta liste : '+n[e]}${clips(s).length?', avec vidéo':''}</span></button>`}).join('')}
+function line(){const s=S[cur];$('s-l').innerHTML=esc(s.line).replace(/\[([^\]]+)\]/g,(_,w)=>open?'<b>'+w+'</b>':'<span class="gap" aria-label="mot manquant">'+w.replace(/./g,'m').slice(0,9)+'</span>')}
+function info(){const st=ve(),s=S[cur],i=queue.indexOf(s);$('s-info').textContent=(libre?'Écoute libre : cette scène ne compte pas.':`Scène ${(get('day',{}).d===day()?get('day',{}).n:0)+1} de ta séance.`+(P(s).n===1?' Deuxième écoute : si tu la comprends, elle est terminée.':'')+(s.k?'':' Son mot n\'est pas dans ta liste VocabEN.'))+(st?'':" Ta progression VocabEN est introuvable dans ce navigateur.")}
+function scene(i){hush();cur=(i+S.length)%S.length;open=false;alt=0;const s=S[cur];$('s-body').hidden=false;$('s-t').textContent=s.t;$('s-w').textContent=s.w+' ('+s.y+'), '+s.who;line();info();$('s-yt').href=yt(s.t+' '+plain(s.line)+' scene');
+$('s-in').innerHTML=blanks(s.line).map((b,k)=>`<input id="s-i${k}" aria-label="Mot manquant ${k+1}" placeholder="${b.split(' ').length>1?b.split(' ').length+' mots':'Mot '+(k+1)}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">`).join('');
+$('s-form').hidden=false;$('s-out').innerHTML='';$('s-next').textContent=libre?'Revenir à ma séance':'Passer';$('s-set').open=false;media()}
+function count(ok){const s=S[cur],p=P(s),n=ok?p.n+1:0;prog[s.id]=n>=2?{n,end:day()}:{n,due:day(ok?GAP:1)};put('scenes',prog);const d=get('day',{});put('day',{d:day(),n:(d.d===day()?d.n:0)+1})}
+function reveal(ok){const s=S[cur],st=ve(),k=keyOf(s,st);open=true;line();$('s-form').hidden=true;let m=ok?'Compris.':'À réécouter.';
+if(!libre){count(ok);const p=P(s);m+=ok?(p.n>=2?' Deux réussites : cette scène est terminée.':` Elle revient une dernière fois dans ${GAP} jours.`):' Elle revient demain.'}
+const by={};V.filter(v=>s.v.includes(v.m)).forEach(v=>(by[v.m]??=[]).push(v.t));
+$('s-out').innerHTML=`<p style="font-size:19px;font-weight:600">${m}</p>
+${!ok&&!libre&&k?`<div class="fold" id="s-ask"><h3>Que s'est-il passé ?</h3><p><b lang="en">${esc(s.k[1])}</b> : ${esc(V.find(v=>v.m===s.k[1])?.t||'')}</p><div class="row"><button id="q-f">J'avais oublié ce mot</button><button id="q-e">Je le connais, je ne l'ai pas entendu</button></div></div>`:''}
+<div class="fold"><h3>En français</h3><p>${esc(s.tr)}</p></div><div class="fold"><h3>Le clin d'œil</h3><p>${esc(s.ref)}</p></div><div class="fold"><h3>À l'oreille</h3><p>${esc(s.ear)}</p></div>
+<div class="fold"><h3>Tes mots</h3>${Object.entries(by).map(([a,t])=>`<p><b lang="en">${esc(a)}</b> : ${esc(t.join(' ; '))}</p>`).join('')}${s.new?`<p><b>Absent de ta liste.</b> ${esc(s.new)}</p>`:''}</div>
+<div class="row"><a class="b" href="${esc(pp(blanks(s.line)[0]))}">Ce mot dans d'autres films</a></div>`;
+if($('s-ask')){$('q-f').onclick=()=>{const y=forget(k);if(y){const p=get('forgot',{});p[k]=utc();put('forgot',p);delete prog[s.id];put('scenes',prog)}$('s-ask').innerHTML=`<p>${y?'Noté : il revient demain dans tes révisions VocabEN. La scène se rouvrira quand tu l\'auras de nouveau réussi deux fois.':"Je n'ai pas pu modifier VocabEN. Le mot garde son calendrier."}</p>`;shelf()};
+$('q-e').onclick=()=>{$('s-ask').innerHTML='<p>Noté : VocabEN ne change pas, seule la scène revient demain.</p>'}}
+$('s-next').textContent=libre?'Revenir à ma séance':'Scène suivante';shelf()}
+$('s-next').onclick=()=>{if(!libre&&!open){queue.push(queue.shift());if(queue.length>1){scene(S.indexOf(queue[0]));scrollTo(0,0);return}}plan();scrollTo(0,0)};
+$('s-show').onclick=()=>reveal(false);
+$('s-form').onsubmit=e=>{e.preventDefault();let all=true;blanks(S[cur].line).forEach((b,k)=>{const el=$('s-i'+k),ok=norm(el.value)===norm(b);el.className=ok?'ok':'no';all&&=ok});if(all)reveal(true);else $('s-out').innerHTML='<p>Pas encore. Réécoute, puis corrige les cases en rose.</p>'};
+
+/* Son et vidéo */
+let C=get('cue',{}),alt=0,yp=null,ready=false,want=null,stopAt=null,raw=null,seen=0,voice=0,video=false;const dead=new Set(),snd=new Audio();
+const setC=()=>put('cue',C),clips=s=>C[s.id]?.v?[C[s.id].v]:(s.clips||[]).filter(x=>!dead.has(x)),vid=()=>clips(S[cur])[0];
+const cue=()=>{const s=S[cur],c=C[s.id];if(!vid())return{};return c&&c.a!=null&&(c.id||c.v)===vid()?c:s.cue?.id===vid()&&!c?.v?s.cue:{}};
+const hush=()=>{voice++;stopAt=null;snd.pause();try{yp?.pauseVideo?.()}catch{}};
+addEventListener('message',e=>{if(!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin))return;try{const d=typeof e.data==='string'?JSON.parse(e.data):e.data,t=d?.info?.currentTime;if(typeof t==='number'){raw=t;seen=Date.now()}}catch{}});
+const now=()=>{let t;try{t=yp.getCurrentTime()}catch{}if(typeof t!=='number'||!isFinite(t)||(t===0&&raw>0&&Date.now()-seen<1500))t=raw;return typeof t==='number'?t:null};
+const ms=x=>{const r=Math.round(x*10)/10,m=Math.floor(r/60),s=+(r%60).toFixed(1);return m+':'+(s<10?'0':'')+String(s).replace('.',',')},sec=v=>{const m=v.trim().replace(',','.').match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);return m?(+m[1]||0)*60+ +m[2]:null};
+function media(){const v=vid();video=!!v;raw=null;$('box').hidden=!video;$('cur').hidden=video;$('s-full').hidden=!video;$('s-yt').hidden=video;$('k-cal').hidden=!video;$('s-voice').textContent=video?'Chargement de la vidéo':"Voix de synthèse, sans rapport avec les acteurs.";$('s-why').textContent=S[cur].clips?.length?'Extrait indisponible':"Pas encore d'extrait vidéo pour cette scène";marks();if(video)player(v)}
+function player(v){want=v;if(ready){yp.cueVideoById(v);return}if(player.on)return;player.on=true;window.onYouTubeIframeAPIReady=()=>{const d=document.createElement('div');$('box').append(d);yp=new YT.Player(d,{width:'100%',height:'100%',videoId:want,playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>{ready=true;if(video)yp.cueVideoById(want)},
+onStateChange:()=>{if(!video)return;const n=yp.getVideoData?.()?.author;$('s-voice').textContent=n?'Extrait de la chaîne YouTube « '+n+' ».':'Extrait prêt.'},
+onError:()=>{if(!video)return;if(C[S[cur].id]?.v){$('s-voice').textContent='Ce lien ne peut pas être lu ici. Choisis-en un autre plus bas.';return}dead.add(want);media()}}})};
+const e=document.createElement('script');e.src='https://www.youtube.com/iframe_api';e.onerror=noTube;document.head.append(e);setTimeout(()=>{if(!ready)noTube()},12000)}
+function noTube(){if(ready)return;S.forEach(s=>(s.clips||[]).forEach(x=>dead.add(x)));if(video){media();$('s-voice').textContent='Le lecteur YouTube ne se charge pas : voix de synthèse à la place.'}}
+async function say(slow){const n=++voice,m=$('s-voice');
+if(video){try{const c=cue();yp.setPlaybackRate(slow?.75:1);stopAt=c.b!=null?c.b+.3:c.a!=null?c.a+6:null;yp.seekTo(Math.max(0,(c.a||0)-.4),true);yp.playVideo()}catch{m.textContent="Touche la vidéo pour la lancer, puis réessaie."}return}
+m.textContent='Chargement du son';snd.pause();snd.src='audio/'+S[cur].id+(slow?'-lent':'')+'.mp3';try{await snd.play();if(n===voice)m.textContent='Voix de synthèse, sans rapport avec les acteurs.'}catch(e){if(n===voice&&e.name!=='AbortError')m.textContent="Le son n'a pas pu être lu ("+e.name+")."}}
+$('s-play').onclick=()=>say(false);$('s-slow').onclick=()=>say(true);$('s-full').onclick=()=>{try{stopAt=null;yp.setPlaybackRate(1);yp.seekTo(0,true);yp.playVideo()}catch{}};
+setInterval(()=>{if(!ready||!video)return;const t=now();$('k-clk').textContent=t==null?'Position : inconnue':'Position : '+ms(t);if(stopAt!=null&&t!=null&&t>=stopAt){try{yp.pauseVideo()}catch{}stopAt=null}},100);
+function marks(t){const c=cue();$('k-a').value=c.a==null?'':ms(c.a);$('k-b').value=c.b==null?'':ms(c.b);$('k-msg').textContent=t||(c.a==null?'Réplique pas encore calée.':'')}
+function mark(w,t){if(t==null){marks('Position illisible. Tape le temps à la main, par exemple 0:42.');return}const s=S[cur],o=cue(),c={...(C[s.id]?.v?{v:C[s.id].v}:{}),a:o.a,b:o.b,id:vid()};if(w==='b'&&(c.a==null||t<=c.a)){marks('La fin doit venir après le début.');return}c[w]=+t.toFixed(1);if(w==='a'&&c.b<=c.a)delete c.b;for(const k in c)if(c[k]==null)delete c[k];C[s.id]=c;setC();marks('Noté.')}
+$('k-in').onclick=()=>{const t=now();stopAt=null;mark('a',t==null?null:Math.max(0,t-.6))};$('k-out').onclick=()=>{mark('b',now());try{yp.pauseVideo()}catch{}};$('k-a').onchange=()=>mark('a',sec($('k-a').value));$('k-b').onchange=()=>mark('b',sec($('k-b').value));
+$('k-use').onclick=()=>{const m=$('k-url').value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);if(!m){$('k-msg').textContent='';$('k-url').value='';$('k-url').placeholder='Ce lien ne contient pas de vidéo YouTube';return}C[S[cur].id]={v:m[1]};setC();$('k-url').value='';media();shelf()};
+$('k-def').onclick=()=>{delete C[S[cur].id];setC();media();shelf()};
+$('k-copy').onclick=async()=>{const t=JSON.stringify(C),b=$('k-copy');try{await navigator.clipboard.writeText(t);b.textContent='Copié'}catch{$('k-url').value=t;b.textContent='À copier dans la case du lien'}setTimeout(()=>b.textContent='Copier mes réglages',2500)};
+// Le service worker de VocabEN garde la dernière page ouverte sous /vocaben/ comme page hors ligne : on lui rend la sienne.
 async function tidy(){if(!('caches'in window))return;for(const n of await caches.keys()){if(!n.startsWith('vocaben-'))continue;const k=await caches.open(n);for(const r of await k.keys())if(/youtube\.com|ytimg\.com/.test(r.url))await k.delete(r);
 const r=await fetch('../index.html',{cache:'no-cache'});if(r.ok)await k.put(new URL('../index.html',location.href).href,r)}}
-show(0);
-tidy().catch(()=>{}).finally(()=>{const e=document.createElement('script');e.src='https://www.youtube.com/iframe_api';e.onerror=noApi;document.head.append(e);setTimeout(noApi,12000)});
-setTimeout(()=>tidy().catch(()=>{}),3000);
+
+/* Par mot */
+const grp=a=>{const g=new Map();a.forEach(([i,h])=>{const v=V[i],x=g.get(v.m)||{m:v.m,t:[],z:v.z,h:h||[]};x.t.push(v.t);g.set(v.m,x)});return[...g.values()]};
+const li=x=>`<button class="it" data-m="${esc(x.m)}"><b lang="en">${esc(x.m)}</b><br><span class="dim">${esc(x.t.join(' ; '))}</span></button>`;
+function withScene(){const n=new Set(S.flatMap(s=>s.v));word=null;$('m-out').innerHTML=grp(V.map((v,i)=>[i]).filter(([i])=>n.has(V[i].m))).map(li).join('')}
+function search(){const q=$('m-q').value.toLowerCase().trim();if(q.length<2)return withScene();word=null;
+const r=grp(V.map((v,i)=>[i]).filter(([i])=>V[i].m.toLowerCase().includes(q)||V[i].t.toLowerCase().includes(q))).sort((a,b)=>(base(b.m).toLowerCase()===q)-(base(a.m).toLowerCase()===q)||(b.m.toLowerCase().includes(q))-(a.m.toLowerCase().includes(q)));
+$('m-out').innerHTML=r.length?r.slice(0,60).map(li).join('')+(r.length>60?'<p class="dim">Précise ta recherche pour voir la suite.</p>':''):`<p>Ce mot n'est pas dans ta liste. <a href="${esc(pp(q))}">Chercher « ${esc(q)} » dans les films</a></p>`}
+const cite=(t,h)=>{const[a,b,c]=Match.around(run(t).text,h);return`<p class="q" lang="en">${esc(a)}<mark>${esc(b)}</mark>${esc(c)}</p>`};
+function show(m){word=m;const ids=V.map((v,i)=>i).filter(i=>V[i].m===m),b=base(m),sc=S.filter(s=>s.v.includes(m)),nt=notes.filter(n=>base(n.w.toLowerCase())===b.toLowerCase());
+$('m-out').innerHTML=`<h2 lang="en">${esc(m)}</h2>${ids.map(i=>`<p>${esc(V[i].t)}</p>`+(V[i].e?`<p class="dim"><span lang="en">${esc(V[i].e)}</span><br>${esc(V[i].et)}</p>`:'')).join('')}
+${sc.map(s=>`<div class="fold"><h3>${esc(s.t)}</h3><p lang="en">${esc(plain(s.line))}</p><button data-s="${S.indexOf(s)}">Ouvrir la scène</button></div>`).join('')}
+${nt.map(n=>`<div class="fold"><h3>${esc(n.f||'Ton carnet')}</h3><p>${esc(n.s)}</p></div>`).join('')}
+${texts.map(t=>{const h=ids.map(i=>run(t).hits.get(i)).find(Boolean);return h?`<h3 style="margin-top:18px">${esc(t.name)} : ${pl(h.length,'passage')}</h3>${h.slice(0,4).map(x=>cite(t,x)).join('')}`:''}).join('')}
+<div class="row"><a class="b" href="${esc(pp(b))}">L'entendre dans d'autres films</a></div>`}
+$('m-q').oninput=search;$('m-s').onclick=()=>{$('m-q').value='';withScene()};$('m-r').onclick=()=>{const a=V.filter(v=>v.z<4.5);show(a[Math.random()*a.length|0].m)};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-m]'),b=e.target.closest('[data-s]');if(a){go('mot');show(a.dataset.m);scrollTo(0,0)}else if(b){go('seance');libre=true;scene(+b.dataset.s)}});
+
+/* Par film */
+const LIB=['Big Little Lies','The Affair','True Detective','Breaking Bad','Sons of Anarchy','Pride and Prejudice','The Shield','Rome','Ray Donovan','Goliath','The Fall','MI5 (Spooks)','How to Get Away with Murder','Succession','Mare of Easttown','The Split','Happy Valley','Yellowstone','Friends','Eastern Promises','Breaking the Waves','Eternal Sunshine of the Spotless Mind','Hostiles','Gone Girl','Drive','Interstellar','Perfect Mothers (Adore)','Thelma & Louise','The Butterfly Effect','About Time','Of Mice and Men','The Big Lebowski'];
+function lib(){const a=LIB.map(t=>[t,S.map((s,i)=>s.t===t?i:-1).filter(i=>i>=0)]);$('f-lib').innerHTML='<div class="row">'+a.filter(x=>x[1].length).map(([t,i])=>`<button data-s="${i[0]}">${esc(t)}${i.length>1?' ('+i.length+')':''}</button>`).join('')+`</div><p class="dim">Scènes à venir : ${esc(a.filter(x=>!x[1].length).map(x=>x[0]).join(', '))}.</p>`}
+function film(){const t=texts.find(x=>x.id===tid)||texts[0];if(!t)return;tid=t.id;$('f-sel').innerHTML=texts.map(x=>`<option value="${esc(x.id)}"${x.id===tid?' selected':''}>${esc(x.name)}</option>`).join('');$('f-del').hidden=tid==='pp';
+const r=run(t),g=grp([...r.hits]).sort((a,b)=>a.z-b.z),nb=x=>base(x.m).split(' ').length,f=mode==='all'?g:mode==='expr'?g.filter(x=>nb(x)>1).sort((a,b)=>nb(b)-nb(a)):g.filter(x=>x.z<4.3);
+$('f-sum').textContent=`${pl(g.length,'entrée')} de ta liste dans ${pl(r.words,'mot')} de texte`;
+$('f-out').innerHTML=f.slice(0,lim).map(x=>`<div style="border-top:1px solid var(--line);padding:10px 0"><button data-m="${esc(x.m)}" style="background:none;border:0;padding:0;text-align:left;color:var(--hi)"><span lang="en">${esc(x.m)}</span></button> <span class="dim">${esc(x.t.join(' ; '))}${x.h.length>1?' ('+x.h.length+' fois)':''}</span>${cite(t,x.h[0])}</div>`).join('')||'<p>Aucun mot de ta liste dans cette sélection.</p>';
+$('f-more').hidden=f.length<=lim;['rare','expr','all'].forEach(k=>{$('f-'+k).setAttribute('aria-pressed',k===mode);$('f-'+k).className=k===mode?'go':''})}
+['rare','expr','all'].forEach(k=>$('f-'+k).onclick=()=>{mode=k;lim=40;film()});$('f-more').onclick=()=>{lim+=60;film()};$('f-sel').onchange=e=>{tid=e.target.value;lim=40;film()};
+const own=()=>texts.filter(t=>t.id!=='pp');
+$('f-del').onclick=()=>{texts=texts.filter(t=>t.id!==tid);delete res[tid];tid='pp';put('texts',own());film()};
+const lib2=()=>new Promise((ok,ko)=>{if(window.pdfjsLib)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=ko;document.head.append(s)});
+async function read(f){if(!/\.pdf$/i.test(f.name))return f.text();await lib2();pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let o='';for(let i=1;i<=d.numPages;i++){$('f-msg').textContent=`Lecture : page ${i} sur ${d.numPages}`;const c=await(await d.getPage(i)).getTextContent();let y=null;for(const t of c.items){if(y!==null&&Math.abs(t.transform[5]-y)>20)o+='\n\n';else if(y!==null&&Math.abs(t.transform[5]-y)>2)o+='\n';o+=t.str;y=t.transform[5]}o+='\n'}return o}
+$('f-add').onclick=async()=>{const m=$('f-msg'),f=$('f-file').files[0];try{const x=f?await read(f):$('f-txt').value;if(!/[a-z]{3}/i.test(x)){m.textContent=f?'Ce fichier ne contient pas de texte lisible.':'Ajoute un fichier ou colle un texte.';return}
+const t={id:'t'+Date.now(),name:$('f-name').value.trim()||f?.name.replace(/\.\w+$/,'')||'Mon texte',text:x};texts.push(t);tid=t.id;lim=40;m.textContent=put('texts',own())?'Ajouté.':'Analysé, mais trop volumineux pour être conservé.';$('f-txt').value='';$('f-file').value='';$('f-name').value='';film()}catch{m.textContent="La lecture du fichier a échoué. Essaie de coller le texte."}};
+
+/* Carnet */
+function book(){$('c-out').innerHTML=notes.map((n,i)=>`<div class="fold"><h3 lang="en">${esc(n.w)}</h3><p>${esc([n.f,n.s].filter(Boolean).join('. '))}</p><div class="row" style="margin-bottom:0"><a class="b" href="${esc(pp(base(n.w)))}">D'autres scènes</a><button data-del="${i}">Supprimer</button></div></div>`).join('')||'<p>Ton carnet est vide.</p>'}
+$('c-form').onsubmit=e=>{e.preventDefault();notes.unshift({w:$('c-w').value.trim(),f:$('c-f').value.trim(),s:$('c-s').value.trim(),d:day()});put('notes',notes);e.target.reset();book()};
+$('c-out').onclick=e=>{const b=e.target.closest('[data-del]');if(b){notes.splice(+b.dataset.del,1);put('notes',notes);book()}};
+$('c-copy').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(notes.map(n=>[n.w,n.f,n.s].join('\t')).join('\n'));b.textContent='Copié'}catch{b.textContent='Copie impossible'}setTimeout(()=>b.textContent='Copier le carnet',1800)};
+
+async function start(d){try{const[v,s,p]=await Promise.all(['vocab.json?v=1','scenes.json?v=1','pride.txt?v=1'].map(async(u,i)=>{const r=await fetch(u);if(!r.ok)throw 0;return i<2?r.json():r.text()}));
+V=v;S=s;ix=Match.index(V);texts=[{id:'pp',name:'Pride and Prejudice, le roman',text:p},...get('texts',[])];
+tidy().catch(()=>{}).finally(()=>setTimeout(()=>tidy().catch(()=>{}),3000));resend();plan();lib();book();if(d?.vals)for(const k in d.vals)if($(k))$(k).value=d.vals[k];go(d?.tab||'seance');if(d?.word)show(d.word);else if($('m-q').value)search()}
+catch(e){console.error(e);$('s-info').textContent='Chargement impossible. Recharge la page pour réessayer.';$('s-body').hidden=true}}
+start();
 }
 </script></body></html>
