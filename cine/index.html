@@ -63,6 +63,11 @@ nav button[aria-selected=true]{color:var(--on);background:var(--hi)}
 <h2>Pars d'un mot</h2><p class="dim">Cherche en anglais ou en français : l'appli montre les scènes et les textes où il apparaît.</p>
 <input id="m-q" type="search" placeholder="grudge, se contenter de…" aria-label="Mot cherché" autocomplete="off">
 <div class="row"><button id="m-s">Mots ayant une scène</button><button id="m-r">Un mot au hasard</button></div>
+<div class="fold" id="y-box" hidden><h3>Dans une vraie vidéo</h3><p class="dim" id="y-msg" role="status">Un passage où le mot est prononcé, trouvé automatiquement sur YouTube.</p>
+<div id="y-w"></div><p id="y-l" lang="en" style="font-size:20px;font-weight:600"></p>
+<div class="row"><button class="go" id="y-us">Accent américain</button><button id="y-uk">Accent britannique</button></div>
+<div class="row" id="y-ctl" hidden><button id="y-re">Réécouter</button><button id="y-nx">Autre vidéo</button><button id="y-sh">Montrer le mot</button></div>
+<p class="dim"><small>Recherche fournie par YouGlish, 20 mots par jour en version gratuite. <a href="https://www.youtube.com/t/terms">Conditions de YouTube</a>, <a href="https://policies.google.com/privacy">confidentialité</a>.</small></p></div>
 <div id="m-out"></div>
 </section>
 <section id="v-film" hidden>
@@ -98,7 +103,7 @@ const base=m=>m.replace(/\([^)]*\)/g,'').split(' / ')[0].replace(/^(to|an?|the) 
 let V=[],S=[],ix,texts=[],res={},cur=0,open=false,libre=false,mode='rare',lim=40,tid='pp',tab='seance',word=null;
 let prog=get('scenes',{}),notes=get('notes',[{w:'to slum it',f:'The Holdovers',s:'Au bowling, à Boston',d:''}]);
 const run=t=>res[t.id]??=Match.run(t.text,ix);
-function go(v){tab=v;for(const x of['seance','mot','film','carnet'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v!=='seance')hush();if(v==='film')film();if(v==='mot'&&!$('m-out').innerHTML)withScene();scrollTo(0,0)}
+function go(v){tab=v;for(const x of['seance','mot','film','carnet'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v!=='seance')hush();if(v!=='mot')try{yw?.pause()}catch{}if(v==='film')film();if(v==='mot'&&!$('m-out').innerHTML)withScene();scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
 /* Lien avec VocabEN */
@@ -174,18 +179,18 @@ $('k-use').onclick=()=>{const m=$('k-url').value.match(/(?:v=|youtu\.be\/|shorts
 $('k-def').onclick=()=>{delete C[S[cur].id];setC();media();shelf()};
 $('k-copy').onclick=async()=>{const t=JSON.stringify(C),b=$('k-copy');try{await navigator.clipboard.writeText(t);b.textContent='Copié'}catch{$('k-url').value=t;b.textContent='À copier dans la case du lien'}setTimeout(()=>b.textContent='Copier mes réglages',2500)};
 // Le service worker de VocabEN garde la dernière page ouverte sous /vocaben/ comme page hors ligne : on lui rend la sienne.
-async function tidy(){if(!('caches'in window))return;for(const n of await caches.keys()){if(!n.startsWith('vocaben-'))continue;const k=await caches.open(n);for(const r of await k.keys())if(/youtube\.com|ytimg\.com/.test(r.url))await k.delete(r);
+async function tidy(){if(!('caches'in window))return;for(const n of await caches.keys()){if(!n.startsWith('vocaben-'))continue;const k=await caches.open(n);for(const r of await k.keys())if(/youtube\.com|ytimg\.com|youglish\.com/.test(r.url))await k.delete(r);
 const r=await fetch('../index.html',{cache:'no-cache'});if(r.ok)await k.put(new URL('../index.html',location.href).href,r)}}
 
 /* Par mot */
 const grp=a=>{const g=new Map();a.forEach(([i,h])=>{const v=V[i],x=g.get(v.m)||{m:v.m,t:[],z:v.z,h:h||[]};x.t.push(v.t);g.set(v.m,x)});return[...g.values()]};
 const li=x=>`<button class="it" data-m="${esc(x.m)}"><b lang="en">${esc(x.m)}</b><br><span class="dim">${esc(x.t.join(' ; '))}</span></button>`;
-function withScene(){const n=new Set(S.flatMap(s=>s.v));word=null;$('m-out').innerHTML=grp(V.map((v,i)=>[i]).filter(([i])=>n.has(V[i].m))).map(li).join('')}
-function search(){const q=$('m-q').value.toLowerCase().trim();if(q.length<2)return withScene();word=null;
+function withScene(){yreset(null);const n=new Set(S.flatMap(s=>s.v));word=null;$('m-out').innerHTML=grp(V.map((v,i)=>[i]).filter(([i])=>n.has(V[i].m))).map(li).join('')}
+function search(){const q=$('m-q').value.toLowerCase().trim();if(q.length<2)return withScene();word=null;yreset(null);
 const r=grp(V.map((v,i)=>[i]).filter(([i])=>V[i].m.toLowerCase().includes(q)||V[i].t.toLowerCase().includes(q))).sort((a,b)=>(base(b.m).toLowerCase()===q)-(base(a.m).toLowerCase()===q)||(b.m.toLowerCase().includes(q))-(a.m.toLowerCase().includes(q)));
 $('m-out').innerHTML=r.length?r.slice(0,60).map(li).join('')+(r.length>60?'<p class="dim">Précise ta recherche pour voir la suite.</p>':''):`<p>Ce mot n'est pas dans ta liste. <a href="${esc(pp(q))}">Chercher « ${esc(q)} » dans les films</a></p>`}
 const cite=(t,h)=>{const[a,b,c]=Match.around(run(t).text,h);return`<p class="q" lang="en">${esc(a)}<mark>${esc(b)}</mark>${esc(c)}</p>`};
-function show(m){word=m;const ids=V.map((v,i)=>i).filter(i=>V[i].m===m),b=base(m),sc=S.filter(s=>s.v.includes(m)),nt=notes.filter(n=>base(n.w.toLowerCase())===b.toLowerCase());
+function show(m){word=m;yreset(m);const ids=V.map((v,i)=>i).filter(i=>V[i].m===m),b=base(m),sc=S.filter(s=>s.v.includes(m)),nt=notes.filter(n=>base(n.w.toLowerCase())===b.toLowerCase());
 $('m-out').innerHTML=`<h2 lang="en">${esc(m)}</h2>${ids.map(i=>`<p>${esc(V[i].t)}</p>`+(V[i].e?`<p class="dim"><span lang="en">${esc(V[i].e)}</span><br>${esc(V[i].et)}</p>`:'')).join('')}
 ${sc.map(s=>`<div class="fold"><h3>${esc(s.t)}</h3><p lang="en">${esc(plain(s.line))}</p><button data-s="${S.indexOf(s)}">Ouvrir la scène</button></div>`).join('')}
 ${nt.map(n=>`<div class="fold"><h3>${esc(n.f||'Ton carnet')}</h3><p>${esc(n.s)}</p></div>`).join('')}
@@ -193,6 +198,25 @@ ${texts.map(t=>{const h=ids.map(i=>run(t).hits.get(i)).find(Boolean);return h?`<
 <div class="row"><a class="b" href="${esc(pp(b))}">L'entendre dans d'autres films</a></div>`}
 $('m-q').oninput=search;$('m-s').onclick=()=>{$('m-q').value='';withScene()};$('m-r').onclick=()=>{const a=V.filter(v=>v.z<4.5);show(a[Math.random()*a.length|0].m)};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-m]'),b=e.target.closest('[data-s]');if(a){go('mot');show(a.dataset.m);scrollTo(0,0)}else if(b){go('seance');libre=true;scene(+b.dataset.s)}});
+
+/* Une vidéo pour n'importe quel mot : widget YouGlish, déjà calé sur le passage */
+let yw=null,yq=[],yn=0,yacc='us',yline='',yopen=false,yload=false,yword=null;
+// Forme à chercher : « to make up one's mind » donne « make up my mind », « at/from the outset » donne « at the outset »
+const forms=m=>{const o=m.replace(/\([^)]*\)/g,' ').split(' / ')[0].replace(/^not to /,'not ').replace(/^(to|an?|the) /,'').replace(/^be (?=\S+ \S)/,'').replace(/\bsb's\b/g,'his').replace(/\s+/g,' ').trim().replace(/( (sb\/sth|sth\/sb|sb|sth|doing|do))+$/,'').replace(/\b(sb\/sth|sth\/sb|sth)\b/g,'it').replace(/\bsb\b/g,'him');const b=o.replace(/\bone's\b/g,'my').replace(/\boneself\b/g,'myself').replace(/(\S+)\/\S+/g,'$1').replace(/[…!?.,]/g,'').trim(),w=b.split(' ');
+return[...new Set([b,w.length>1&&/^(for|with|to|on|of|in|at|from|as|by|about|against|into|over|that)$/.test(w[w.length-1])?w.slice(0,-1).join(' '):b])]};
+function ydraw(){$('y-l').innerHTML=esc(yline).replace(/\[\[\[(.+?)\]\]\]/g,(_,w)=>yopen?'<mark>'+w+'</mark>':'<span class="gap" style="border-color:var(--hi)">mmmmmm</span>');$('y-sh').textContent=yopen?'Cacher le mot':'Montrer le mot'}
+function yfetch(){yline='';ydraw();$('y-msg').textContent='Recherche de « '+yq[yn]+' »';yw.fetch(yq[yn],'english',yacc)}
+function yreset(m){yword=m;yopen=false;yline='';$('y-box').hidden=!m;$('y-ctl').hidden=true;$('y-w').hidden=true;$('y-l').innerHTML='';$('y-msg').textContent='Un passage où le mot est prononcé, trouvé automatiquement sur YouTube.';try{yw?.pause()}catch{}}
+function yfail(t){$('y-ctl').hidden=true;$('y-msg').textContent=t}
+function yask(acc){yacc=acc;yn=0;yq=forms(yword);yopen=false;$('y-w').hidden=false;$('y-ctl').hidden=true;$('y-us').className=acc==='us'?'go':'';$('y-uk').className=acc==='uk'?'go':'';
+if(yw){yfetch();return}if(yload)return;yload=true;$('y-msg').textContent='Chargement';
+window.onYouglishAPIReady=()=>{yw=new YG.Widget('y-w',{components:64,autoStart:1,events:{
+onFetchDone:e=>{if(!e.totalResult){if(++yn<yq.length)yfetch();else yfail('Aucune vidéo trouvée pour ce mot avec cet accent.');return}$('y-ctl').hidden=false;$('y-msg').textContent=nf(e.totalResult)+(e.totalResult>1?' passages trouvés':' passage trouvé')+'. Écoute, puis retrouve le mot dans la phrase. Le sens peut différer de celui de ta liste.'+(yn?' Recherche élargie à « '+yq[yn]+' ».':'')},
+onVideoChange:()=>{yline='';yopen=false;ydraw()},
+onCaptionChange:e=>{const c=String(e.caption||'');if(c.includes('[[[')){yline=c;ydraw()}},
+onError:e=>yfail("YouGlish ne répond pas (erreur "+e.code+").")}});yfetch()};
+const e=document.createElement('script');e.src='https://youglish.com/public/emb/widget.js';e.onerror=()=>{yload=false;yfail("YouGlish ne se charge pas. Vérifie la connexion ou un éventuel bloqueur de publicité.")};document.head.append(e)}
+$('y-us').onclick=()=>yask('us');$('y-uk').onclick=()=>yask('uk');$('y-re').onclick=()=>{try{yw.replay()}catch{}};$('y-nx').onclick=()=>{try{yw.next()}catch{}};$('y-sh').onclick=()=>{yopen=!yopen;ydraw()};
 
 /* Par film */
 const LIB=['Big Little Lies','The Affair','True Detective','Breaking Bad','Sons of Anarchy','Pride and Prejudice','The Shield','Rome','Ray Donovan','Goliath','The Fall','MI5 (Spooks)','How to Get Away with Murder','Succession','Mare of Easttown','The Split','Happy Valley','Yellowstone','Friends','Eastern Promises','Breaking the Waves','Eternal Sunshine of the Spotless Mind','Hostiles','Gone Girl','Drive','Interstellar','Perfect Mothers (Adore)','Thelma & Louise','The Butterfly Effect','About Time','Of Mice and Men','The Big Lebowski'];
