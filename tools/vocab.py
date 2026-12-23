@@ -237,6 +237,8 @@ class Base:
 # ── Avertissements (lint) : défauts probables, à revoir à la main ──────────
 # Chaque cas revu et jugé correct va dans LINT_OK (catégorie, Mot, cible) pour ne plus être signalé.
 LINT_OK = {
+    # 23 décembre 2026 : to renounce (acte officiel), cas particulier de to give up ; to grift (US) renvoie au mot général to con
+    ('symétrie', 'to renounce sth', 'to give up sth'), ('symétrie', 'to grift', 'to con'),
     # 20 décembre 2026 (relecture des synonymes sans exemple admis) : renvois gardés à sens unique
     ('symétrie', 'a charge', 'a fee'), ('symétrie', 'obnoxious', 'revolting'),
     ('symétrie', 'outspoken', 'frank'), ('symétrie', 'an area', 'a realm'), ('symétrie', 'to stake (on)', 'to bet (on)'),
