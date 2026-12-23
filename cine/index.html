@@ -13,7 +13,7 @@ input{width:100%;background:#2c0712;font-weight:400}button.go{background:var(--h
 :focus-visible{outline:3px solid var(--hi);outline-offset:2px}#box{aspect-ratio:16/9;min-height:200px;width:100%;background:#1c050c;border-radius:12px;overflow:hidden}#box iframe{width:100%;height:100%;border:0;display:block}
 .pan{background:var(--pan);border-radius:12px;padding:14px 16px;margin:12px 0}[hidden]{display:none!important}summary{cursor:pointer;font-weight:600;min-height:32px}
 </style></head><body><main>
-<h1>Clins d'œil : essai vidéo</h1><p class="dim">Trois scènes, pour vérifier que la vidéo et le calage fonctionnent.</p>
+<h1>Clins d'œil : essai vidéo</h1><p class="dim">Cinq scènes, pour vérifier que la vidéo et le calage fonctionnent.</p>
 <div class="row" id="tabs"></div>
 <h2 id="t"></h2><p class="dim" id="w"></p>
 <div id="box"></div><p id="msg" role="status">Chargement de la vidéo</p>
@@ -28,8 +28,11 @@ input{width:100%;background:#2c0712;font-weight:400}button.go{background:var(--h
 {
 const S=[
 {id:'piv',t:'Friends',w:'Saison 5, épisode 16, Ross',ids:['L_PWbnHABsM','gGoAMPY9m8c'],line:'Pivot!',tr:'Pivotez !',mot:'to pivot (to)',cue:{a:80.3,b:94.5,id:'L_PWbnHABsM'}},
-{id:'bb',t:'Breaking Bad',w:'Saison 5, épisode 9, Walter White',ids:['nAKgRUcJvms','9j7nDN2B9ao'],line:'Maybe your best course would be to tread lightly.',tr:'Le mieux serait peut-être que vous avanciez avec prudence.',mot:'to tread on (trod, trodden)'},
-{id:'suc',t:'Succession',w:'Saison 4, épisode 1, Tom Wambsgans',ids:['aKOezDcNotw'],line:"She's brought a ludicrously capacious bag.",tr:"Elle est venue avec un sac d'une contenance grotesque.",mot:null}];
+{id:'bb',t:'Breaking Bad',w:'Saison 5, épisode 9, Walter White',ids:['nAKgRUcJvms','9j7nDN2B9ao'],line:'Maybe your best course would be to tread lightly.',tr:'Le mieux serait peut-être que vous avanciez avec prudence.',mot:'to tread on (trod, trodden)',cue:{a:258.1,b:270.4,id:'nAKgRUcJvms'}},
+{id:'suc',t:'Succession',w:'Saison 4, épisode 1, Tom Wambsgans',ids:['CJUoQMNbA0g','aKOezDcNotw'],line:"She's brought a ludicrously capacious bag.",tr:"Elle est venue avec un sac d'une contenance grotesque.",mot:null},
+{id:'moo',t:'Friends, bis',w:'Saison 7, épisode 8, Joey',ids:['oBJ0f7rWGpw'],line:"It's just a moo point.",tr:"Ça n'a aucune importance.",mot:null},
+// Calage provisoire, à confirmer à l'écoute
+{id:'bl',t:'The Big Lebowski',w:'La fin, au bowling',ids:['dZxxMg-FCt4'],line:'The Dude abides.',tr:'Le Duc demeure.',mot:'to abide',cue:{a:125,b:130,id:'dZxxMg-FCt4'}}];
 const $=i=>document.getElementById(i),K='co_cue';let C={};try{C=JSON.parse(localStorage.getItem(K))||{}}catch{}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(C))}catch{$('msg').textContent="Ce navigateur n'a pas pu enregistrer tes réglages."}};
 let cur=0,p=null,ready=false,alt=0,stopAt=null,dead=new Set();
