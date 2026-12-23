@@ -18,8 +18,8 @@ input{width:100%;background:#2c0712;font-weight:400}button.go{background:var(--h
 <h2 id="t"></h2><p class="dim" id="w"></p>
 <div id="box"></div><p id="msg" role="status">Chargement de la vidéo</p>
 <div class="row"><button class="go" id="play">Écouter la réplique</button><button id="slow">Plus lentement</button><button id="full">Voir toute la scène</button></div>
-<div class="pan"><p style="margin-top:0"><b>Caler la réplique</b></p><p id="how">Lance la scène. Touche « Elle commence » quand tu entends la réplique, puis « Elle finit ».</p>
-<div class="row"><button id="in">Elle commence</button><button id="out">Elle finit</button><button id="clr">Recommencer</button></div><p class="dim" id="cue"></p></div>
+<div class="pan"><p style="margin-top:0"><b>Caler la réplique</b></p><p id="how">Lance la scène. Touche « Elle commence » quand tu entends la réplique, puis « Elle finit ».</p><p id="clk" style="font-size:20px;font-weight:700">Position : en attente</p>
+<div class="row"><button id="in">Elle commence</button><button id="out">Elle finit</button><button id="clr">Recommencer</button></div><p id="cue" role="status"></p><div class="row" style="flex-wrap:nowrap"><label>Début<input id="ia" inputmode="numeric" placeholder="0:42" autocomplete="off"></label><label>Fin<input id="ib" inputmode="numeric" placeholder="0:46" autocomplete="off"></label></div><p class="dim">Tu peux aussi taper ces temps à la main, en les lisant sur la vidéo.</p></div>
 <button id="rev">Montrer le texte</button><div class="pan" id="txt" hidden></div>
 <details class="pan"><summary>Utiliser un autre extrait</summary><p>Colle le lien d'une vidéo YouTube.</p><p><input id="url" aria-label="Lien YouTube" placeholder="https://www.youtube.com/watch?v="></p><button id="use">Utiliser ce lien</button> <button id="def">Revenir à l'extrait proposé</button></details>
 <button id="copy">Copier mes réglages</button><p class="dim">Colle-les ensuite dans notre conversation : ils serviront à toute l'appli.</p>
@@ -34,28 +34,37 @@ const $=i=>document.getElementById(i),K='co_cue';let C={};try{C=JSON.parse(local
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(C))}catch{$('msg').textContent="Ce navigateur n'a pas pu enregistrer tes réglages."}};
 let cur=0,p=null,ready=false,alt=0,stopAt=null,dead=new Set();
 const s=()=>S[cur],c=()=>C[s().id]??={},vid=()=>c().v||s().ids[alt],f=x=>x.toFixed(1).replace('.',',')+' s';
-const controls=on=>['play','slow','full','in','out'].forEach(i=>$(i).disabled=!on);
-function cue(){const x=c();$('cue').textContent=x.a==null?"Pas encore calée : « Écouter la réplique » part du début de l'extrait.":'Début à '+f(x.a)+(x.b==null?', fin non réglée (arrêt après 6 s).':', fin à '+f(x.b)+'.')}
+// Position : lue par l'API, sinon dans les messages bruts du lecteur (l'API ne répond pas partout).
+let raw=null,seen=0;addEventListener('message',e=>{if(!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin))return;try{const d=typeof e.data==='string'?JSON.parse(e.data):e.data,t=d?.info?.currentTime;if(typeof t==='number'){raw=t;seen=Date.now()}}catch{}});
+const now=()=>{let t;try{t=p.getCurrentTime()}catch{}if(typeof t!=='number'||!isFinite(t)||(t===0&&raw>0&&Date.now()-seen<1500))t=raw;return typeof t==='number'?t:null};
+const state=()=>{try{return p.getPlayerState()}catch{return null}},ms=x=>Math.floor(x/60)+':'+String(+(x%60).toFixed(1)).replace('.',',').replace(/^(\d)(?!\d)/,'0$1');
+const NOPOS="Le lecteur ne donne pas sa position. Tape le début et la fin dans les cases ci-dessous.";
+const act=g=>()=>{try{g()}catch(e){$('msg').textContent="Le lecteur ne répond pas ("+(e.message||e.name)+"). Lance la vidéo en la touchant."}};
+function cue(){const x=c();if(document.activeElement!==$('ia'))$('ia').value=x.a==null?'':ms(x.a);if(document.activeElement!==$('ib'))$('ib').value=x.b==null?'':ms(x.b);$('cue').textContent=x.a==null?"Pas encore calée : « Écouter la réplique » part du début de l'extrait.":'Début à '+f(x.a)+(x.b==null?', fin non réglée (arrêt après 6 s).':', fin à '+f(x.b)+'.')}
 function prog(){if(!s().mot)return'Mot absent de ta liste VocabEN.';try{const st=JSON.parse(localStorage.getItem('ve_state')),k=Object.keys(st?.srs||{}).find(k=>k.slice(k.indexOf('|')+1).replace(/#\d+$/,'')===s().mot);
 return k?`Dans VocabEN : ${s().mot}, prochaine révision le ${st.srs[k].due.split('-').reverse().join('/')}.`:st?`Dans VocabEN : ${s().mot}, pas encore apprise.`:'Aucune progression VocabEN trouvée dans ce navigateur.'}catch{return'Progression VocabEN illisible dans ce navigateur.'}}
-function load(){stopAt=null;$('msg').textContent='Chargement de la vidéo';controls(false);if(ready)p.cueVideoById(vid());cue()}
+function load(){stopAt=null;$('msg').textContent='Chargement de la vidéo';raw=null;if(ready)p.cueVideoById(vid());cue()}
 function show(i){cur=i;alt=0;while(dead.has(S[i].ids[alt])&&alt<S[i].ids.length-1)alt++;[...$('tabs').children].forEach((b,j)=>{b.className=j===i?'go':'';b.setAttribute('aria-pressed',j===i)});$('t').textContent=s().t;$('w').textContent=s().w;$('txt').hidden=true;$('rev').textContent='Montrer le texte';load()}
 $('tabs').innerHTML=S.map(x=>`<button>${x.t}</button>`).join('');[...$('tabs').children].forEach((b,i)=>b.onclick=()=>show(i));
 function listen(r){const x=c(),a=Math.max(0,(x.a??0)-.4);p.setPlaybackRate(r);stopAt=x.b!=null?x.b+.3:x.a!=null?x.a+6:null;p.seekTo(a,true);p.playVideo()}
-$('play').onclick=()=>listen(1);$('slow').onclick=()=>listen(.75);$('full').onclick=()=>{stopAt=null;p.setPlaybackRate(1);p.seekTo(0,true);p.playVideo()};
-$('in').onclick=()=>{const x=c();x.a=Math.max(0,+(p.getCurrentTime()-.6).toFixed(1));if(x.b<=x.a)delete x.b;x.id=vid();save();cue()};
-$('out').onclick=()=>{const x=c(),t=+p.getCurrentTime().toFixed(1);if(x.a==null||t<=x.a){$('cue').textContent="Règle d'abord le début, puis touche « Elle finit » plus loin dans la scène.";return}x.b=t;save();p.pauseVideo();cue()};
+$('play').onclick=act(()=>listen(1));$('slow').onclick=act(()=>listen(.75));$('full').onclick=act(()=>{stopAt=null;p.setPlaybackRate(1);p.seekTo(0,true);p.playVideo()});
+const flash=b=>{const t=b.id==='in'?'Elle commence':'Elle finit';b.className='go';b.textContent='Noté';setTimeout(()=>{b.className='';b.textContent=t},900)};
+$('in').onclick=()=>{const t=now(),x=c();if(t==null){$('cue').textContent=NOPOS;return}stopAt=null;x.a=Math.max(0,+(t-.6).toFixed(1));if(x.b<=x.a)delete x.b;x.id=vid();save();cue();flash($('in'))};
+$('out').onclick=()=>{const t=now(),x=c();if(t==null){$('cue').textContent=NOPOS;return}if(x.a==null||t<=x.a){$('cue').textContent="Règle d'abord le début, puis touche « Elle finit » plus loin dans la scène.";return}x.b=+t.toFixed(1);save();try{p.pauseVideo()}catch{}cue();flash($('out'))};
+const sec=v=>{const m=v.trim().replace(',','.').match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);return m?(+m[1]||0)*60+ +m[2]:null};
+$('ia').onchange=()=>{const t=sec($('ia').value),x=c();if(t==null){$('cue').textContent='Écris le temps ainsi : 0:42.';return}x.a=t;if(x.b<=t)delete x.b;x.id=vid();save();$('ia').blur();cue()};
+$('ib').onchange=()=>{const t=sec($('ib').value),x=c();if(t==null){$('cue').textContent='Écris le temps ainsi : 0:46.';return}if(x.a==null||t<=x.a){$('cue').textContent='La fin doit venir après le début.';return}x.b=t;save();$('ib').blur();cue()};
 $('clr').onclick=()=>{const x=c();delete x.a;delete x.b;stopAt=null;save();cue()};
 $('rev').onclick=()=>{const h=$('txt').hidden;if(h){$('txt').replaceChildren(...[s().line,s().tr,prog()].map((x,i)=>{const e=document.createElement('p');e.textContent=x;if(!i){e.lang='en';e.style.fontWeight=700}return e}))}$('txt').hidden=!h;$('rev').textContent=h?'Cacher le texte':'Montrer le texte'};
 $('use').onclick=()=>{const m=$('url').value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);if(!m){$('msg').textContent='Ce lien ne contient pas de vidéo YouTube.';return}C[s().id]={v:m[1]};save();$('url').value='';load()};
 $('def').onclick=()=>{delete C[s().id];alt=0;save();load()};
 $('copy').onclick=async()=>{const t=JSON.stringify(C);try{await navigator.clipboard.writeText(t);$('copy').textContent='Copié'}catch{$('url').value=t;$('url').closest('details').open=true;$('copy').textContent='Copie le texte affiché plus haut'}setTimeout(()=>$('copy').textContent='Copier mes réglages',3000)};
-setInterval(()=>{if(ready&&stopAt!=null&&p.getPlayerState()===1&&p.getCurrentTime()>=stopAt){p.pauseVideo();stopAt=null}},100);
+setInterval(()=>{if(!ready)return;const t=now();$('clk').textContent=t==null?'Position : inconnue':'Position : '+ms(t);if(stopAt!=null&&t!=null&&state()!==2&&t>=stopAt){try{p.pauseVideo()}catch{}stopAt=null}},100);
 const WHY={2:'lien invalide',5:'lecteur incompatible',100:'vidéo retirée',101:'lecture hors de YouTube interdite',150:'lecture hors de YouTube interdite',153:'lecteur mal identifié'};
-window.onYouTubeIframeAPIReady=()=>{const d=document.createElement('div');$('box').append(d);p=new YT.Player(d,{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
+window.onYouTubeIframeAPIReady=()=>{const d=document.createElement('div');$('box').append(d);p=new YT.Player(d,{width:'100%',height:'100%',videoId:vid(),playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
 onReady:()=>{ready=true;load()},
-onStateChange:e=>{if(e.data===5||e.data===1){controls(true);const n=p.getVideoData?.().author;$('msg').textContent=n?'Extrait de la chaîne YouTube « '+n+' ».':'Extrait prêt.'}},
-onError:e=>{const w=WHY[e.data]||'erreur '+e.data;dead.add(vid());if(!c().v&&alt<s().ids.length-1){alt++;const x=c();if(x.id!==vid()){delete x.a;delete x.b}load();return}controls(false);$('msg').textContent='Extrait indisponible ('+w+'). Essaie un autre lien plus bas.'}}})};
+onStateChange:e=>{if(e.data===5||e.data===1){const n=p.getVideoData?.()?.author;$('msg').textContent=n?'Extrait de la chaîne YouTube « '+n+' ».':'Extrait prêt.'}},
+onError:e=>{const w=WHY[e.data]||'erreur '+e.data;dead.add(vid());if(!c().v&&alt<s().ids.length-1){alt++;const x=c();if(x.id!==vid()){delete x.a;delete x.b}load();return}$('msg').textContent='Extrait indisponible ('+w+'). Essaie un autre lien plus bas.'}}})};
 const noApi=()=>{if(!ready)$('msg').textContent="Le lecteur YouTube ne se charge pas. Vérifie la connexion ou un éventuel bloqueur de publicité."};
 // Le service worker de VocabEN garde en cache la dernière page ouverte sous /vocaben/ comme page hors ligne :
 // on lui fait reprendre la vraie page de l'appli, et on évite un lecteur YouTube périmé.
