@@ -29,6 +29,7 @@ textarea{display:block;width:100%;background:#2c0712}textarea::placeholder{color
 .card{background:var(--pan);border-radius:12px;margin:16px 0;overflow:hidden}.card>summary{list-style:none;cursor:pointer;padding:14px 16px 12px}.card>summary p{margin:.25em 0 0}#lm .card{margin:10px 0}.card>summary::-webkit-details-marker,.epi>summary::-webkit-details-marker{display:none}
 .epi>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:8px 16px;border-top:1px solid var(--line)}.epi>summary span{color:var(--dim);font-size:15px}.epi[open]>summary{background:#2c0712}.epi>summary::before{content:"+";font-weight:700;color:var(--hi);margin-right:12px}.epi>summary b{flex:1}.epi[open]>summary::before{content:"−"}
 input{font:inherit;color:inherit;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#2c0712;padding:9px 14px;margin:14px 0 4px}input::placeholder{color:#c08d9a}
+select{font:inherit;color:inherit;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#2c0712;padding:9px 12px;margin:4px 0 8px}#fm .row{margin:10px 0}#fm [aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:var(--on)}
 .bar{height:10px;border-radius:5px;background:#2c0712;overflow:hidden}.bar i{display:block;height:100%;background:var(--hi)}#regl h2{margin-top:30px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.top h2{font-size:23px;padding-top:3px}
 .tag{flex:none;font-size:14px;font-weight:600;border:1px solid var(--dim);color:var(--ink);border-radius:20px;padding:2px 10px;white-space:nowrap}.tag.cours{border-color:var(--hi);color:var(--hi)}.tag.fini{background:var(--hi);border-color:var(--hi);color:var(--on)}
@@ -92,7 +93,7 @@ catch(e){back();fail(`La lecture du dossier a échoué (${e.name}). Envoie ce me
 $('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id&&!vids[id])vids[id]={h:f,d:-1}}e.target.value='';fail('');home()};
 /* Scènes : déposées chiffrées dans le dépôt (scenes-LOT.bin : 12 octets d'IV puis AES-GCM), lues avec la clé gardée sur l'appareil.
    Un nouveau lot = nouveau fichier et LOT augmenté ici : il s'installe seul à l'ouverture suivante. */
-const LOT=16;let lotV=0;
+const LOT=17;let lotV=0;
 const net=c=>c.toLowerCase().replace(/[^a-z0-9]/g,'');
 async function lire(cle){const r=await fetch(`scenes-${LOT}.bin`);if(!r.ok)throw Error('reseau');const b=new Uint8Array(await r.arrayBuffer());
 const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oreille:'+net(cle))),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
@@ -114,7 +115,7 @@ function forget(key){const st=ve(),c=st?.srs[key];if(!c)return false;const t=utc
 // VocabEN ouverte dans un autre onglet peut réécrire son état par-dessus : on vérifie au chargement suivant.
 function resend(){const p=get('forgot',{}),st=ve();if(!st)return;for(const k in p){const s=st.srs[k];if(s&&s.f!==p[k]&&(s.last||'')<=p[k]&&s.reps>0)forget(k);delete p[k]}put('forgot',p)}
 
-/* Vie d'un mot : n = réussites espacées, due = prochain retour, last = dernière réponse, vu = scènes déjà répondues, sc = dernière scène, miss = manqué.
+/* Vie d'un mot : n = réussites espacées, due = prochain retour, last = dernière réponse, j = jours où l'on y a répondu, vu = scènes déjà répondues, sc = dernière scène, miss = manqué.
    Les dates fixent des priorités, jamais des interdictions : tout se réécoute à volonté, et une réponse compte où qu'elle soit donnée. */
 const PAS=[4,14,30,90,180];let P=get('mots',{});const st1=m=>P[m.m]||{n:0};
 // Signalements : gardés ici jusqu'à ce que Jennifer les copie pour Claude. off = scène écartée des séances
@@ -123,10 +124,12 @@ const TYPES={cale:"L'extrait est décalé",mot:'Le mot ou le sens est faux',trad
 const has=s=>!!vids[s.ep]&&!ecartee(s),scenesOf=m=>m.sc.filter(has);
 // Première version : i = rang de la prochaine scène, n = 2 pour « acquis »
 for(const m in P){const p=P[m];if('i'in p){p.old=p.i;delete p.i;p.last??=p.end||day();if(p.end&&!p.due)p.due=day(14);delete p.end}}
+// Avant le lot 17, seul le dernier jour était retenu
+for(const m in P){const p=P[m];if(!p.j&&p.last)p.j=[p.last]}
 function pick(m){const p=st1(m),L=scenesOf(m),k=L.findIndex(s=>s.id===p.sc);if(p.miss&&k>=0)return L[k];if(p.old!=null&&!p.sc)return L[p.old%L.length];return L.find(s=>!(p.vu||[]).includes(s.id))||L[(k+1)%L.length]}
 function result(m,ok,s){const p={...st1(m)},neuf=!P[m.m],dû=!p.due||p.due<=day();
 if(ok){if(p.miss){p.n=Math.max(1,p.n);delete p.miss}else if(dû)p.n++;p.due=day(PAS[Math.min(p.n,PAS.length)-1])}else{p.miss=true;p.n=Math.max(0,p.n-1);p.due=day(1)}
-p.last=day();p.t=Date.now();p.sc=s.id;delete p.old;p.vu=[...new Set([...(p.vu||[]),s.id])];P[m.m]=p;put('mots',P);
+p.last=day();p.j=[...new Set([...(p.j||[]),p.last])];p.t=Date.now();p.sc=s.id;delete p.old;p.vu=[...new Set([...(p.vu||[]),s.id])];P[m.m]=p;put('mots',P);
 const d=today();d.n++;d[neuf?'neuf':'ret']++;put('jour',d);return p}
 const today=()=>{const d=get('jour',{});return d.d===day()?{neuf:0,ret:0,...d}:{d:day(),n:0,neuf:0,ret:0}};
 // Ordre stable mais mêlé, pour que les séries alternent
@@ -208,9 +211,15 @@ const empty=t=>`<h1>${t}</h1><p>Installe d'abord les scènes et le dossier des v
 const tag=m=>`<span class="tag ${P[m.m]?st1(m).due<=day()?'fini':'cours':''}">${sayState(m)}</span>`,abc=t=>t.toLowerCase().replace(/^(to be|to|an?|the) /,'');
 let ouverts=new Set();const card=(id,head,body)=>`<details class="card" data-c="${esc(id)}"${ouverts.has(id)?' open':''}><summary>${head}</summary>${body}</details>`;
 document.addEventListener('toggle',e=>{const c=e.target.dataset?.c;if(c)ouverts[e.target.open?'add':'delete'](c)},true);
-function words(q){const st=ve(),n=q.trim().toLowerCase(),L=W.map((m,i)=>[m,i]).filter(([m])=>!n||(m.m+' '+m.l).toLowerCase().includes(n)).sort((a,b)=>abc(a[0].m)<abc(b[0].m)?-1:1);
-$('lm').innerHTML=L.map(([m,i])=>card('m:'+m.m,`<div class="top"><h2 lang="en">${esc(m.m)}</h2>${tag(m)}</div><p>${esc(m.l)}</p>`,(st&&!known(m,st)?'<p class="ep">Pas encore réussi deux fois dans VocabEN</p>':'')+m.sc.map((s,k)=>li(i,k,title(s.ep),'à '+clock(s.s)+((st1(m).vu||[]).includes(s.id)?', déjà écoutée':''))).join(''))).join('')||'<p>Aucun mot ne correspond.</p>'}
-let cherche='';function mots(){if(!W.length){$('mots').innerHTML=empty('Par mot');return}$('mots').innerHTML='<h1>Par mot</h1><input id="qm" type="search" placeholder="Chercher en anglais ou en français" aria-label="Chercher un mot" autocomplete="off"><div id="lm"></div>';$('qm').value=cherche;$('qm').oninput=e=>words(cherche=e.target.value);words(cherche)}
+// Choix de « Par mot » : tous les mots, ou ceux déjà vus (une réponse donnée), au besoin à une date
+let vus=false,jour='';const jours=m=>P[m.m]?.j||[];
+const long=d=>{const t=new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',...(d.slice(0,4)!==day().slice(0,4)&&{year:'numeric'})});return d===day()?"Aujourd'hui, "+t:d===day(-1)?'Hier, '+t:t[0].toUpperCase()+t.slice(1)};
+function choix(){const c={};let n=0;W.forEach(m=>{if(P[m.m])n++;jours(m).forEach(d=>c[d]=(c[d]||0)+1)});if(jour&&!c[jour])jour='';
+$('fm').innerHTML=`<div class="row two" role="group" aria-label="Mots à afficher"><button data-v2="0" aria-pressed="${!vus}">Tous (${W.length})</button><button data-v2="1" aria-pressed="${vus}">Déjà vus (${n})</button></div>${vus&&n?`<label for="dj">Vus à quelle date ?</label><select id="dj"><option value="">Toutes les dates</option>${Object.keys(c).sort().reverse().map(d=>`<option value="${d}"${d===jour?' selected':''}>${long(d)} (${c[d]})</option>`).join('')}</select>`:''}`;
+$('fm').querySelectorAll('[data-v2]').forEach(b=>b.onclick=()=>{vus=b.dataset.v2==='1';choix();$('fm').querySelector(`[data-v2="${+vus}"]`).focus();words(cherche)});if($('dj'))$('dj').onchange=e=>{jour=e.target.value;words(cherche)}}
+function words(q){const st=ve(),n=q.trim().toLowerCase(),L=W.map((m,i)=>[m,i]).filter(([m])=>!vus||P[m.m]&&(!jour||jours(m).includes(jour))).filter(([m])=>!n||(m.m+' '+m.l).toLowerCase().includes(n)).sort((a,b)=>abc(a[0].m)<abc(b[0].m)?-1:1);
+$('lm').innerHTML=L.map(([m,i])=>card('m:'+m.m,`<div class="top"><h2 lang="en">${esc(m.m)}</h2>${tag(m)}</div><p>${esc(m.l)}</p>`,(st&&!known(m,st)?'<p class="ep">Pas encore réussi deux fois dans VocabEN</p>':'')+(vus&&jours(m).length?`<p class="ep">Vu ${jours(m).slice().reverse().map(d=>'le '+dm(d)).join(', ')}</p>`:'')+m.sc.map((s,k)=>li(i,k,title(s.ep),'à '+clock(s.s)+((st1(m).vu||[]).includes(s.id)?', déjà écoutée':''))).join(''))).join('')||(vus&&!W.some(m=>P[m.m])?'<p>Aucun mot vu pour l\'instant. Un mot entre dans cette liste dès que tu réponds « Entendu » ou « Pas entendu ».</p>':'<p>Aucun mot ne correspond.</p>')}
+let cherche='';function mots(){if(!W.length){$('mots').innerHTML=empty('Par mot');return}$('mots').innerHTML='<h1>Par mot</h1><input id="qm" type="search" placeholder="Chercher en anglais ou en français" aria-label="Chercher un mot" autocomplete="off"><div id="fm"></div><div id="lm"></div>';$('qm').value=cherche;$('qm').oninput=e=>words(cherche=e.target.value);choix();words(cherche)}
 function films(){const g={};W.forEach((m,i)=>m.sc.forEach((s,k)=>{const[t,n]=title(s.ep).split(', épisode ');((g[t]??={})[n]??=[]).push([s.s,i,k])}));
 $('films').innerHTML=!W.length?empty('Par film'):'<h1>Par film</h1>'+Object.keys(g).sort().map(t=>`<article class="card"><div class="marq"><h2>${esc(t)}</h2></div>${Object.entries(g[t]).sort((a,b)=>a[0]-b[0]).map(([n,L])=>`<details class="epi" data-c="f:${esc(t+n)}"${ouverts.has('f:'+t+n)?' open':''}><summary><b>Épisode ${esc(n)}</b><span>${pl(L.length,'scène')}</span></summary>`+L.sort((a,b)=>a[0]-b[0]).map(([x,i,k])=>li(i,k,W[i].m,`${W[i].l}, à ${clock(x)}`,true)).join('')+'</details>').join('')}</article>`).join('')}
 function show(x){for(const i of['home','scene','mots','films','regl'])$(i).hidden=i!==x;$('scr').hidden=x!=='scene';if(x!=='scene'){run++;end=null;v.pause()}if(x!=='scene'){tab=x;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===x))}scrollTo(0,0)}
