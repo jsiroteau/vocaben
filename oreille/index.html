@@ -35,6 +35,8 @@ input{font:inherit;color:inherit;width:100%;min-height:48px;border-radius:10px;b
 .marq{background:repeating-linear-gradient(90deg,#a92346 0 22px,#7b1430 22px 44px);padding:9px}.marq h2{background:#fbf7f8;color:#2a0a14;border-radius:4px;text-align:center;padding:10px 8px 7px;font-size:23px}
 .ep{background:#2c0712;color:var(--dim);font-size:15px;font-weight:600;margin:0;padding:8px 16px;max-width:none}
 .bil{background:var(--pan);border-radius:12px;padding:12px 16px 16px;margin:22px 0}.bil p{margin:0 0 10px}.bil b{font:700 24px/1 "Josefin Sans",Figtree,sans-serif}
+label.ch{display:flex;align-items:center;gap:12px;min-height:46px}input[type=radio],input[type=checkbox]{width:22px;min-height:22px;flex:none;margin:0;accent-color:var(--hi)}
+.sig{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}.sig p{margin:0}.sig button{flex:none}
 summary.lnk{cursor:pointer;font-weight:600}
 .en{font-size:21px;line-height:1.38;margin:.5em 0 0;font-weight:500}.fr{margin:0 0 .6em;color:var(--dim)}.cx{font-size:16px;font-weight:400;color:var(--dim)}.fr.cx{font-size:15px}
 mark{background:var(--hi);color:var(--on);border-radius:3px;padding:0 3px}
@@ -115,7 +117,10 @@ function resend(){const p=get('forgot',{}),st=ve();if(!st)return;for(const k in 
 /* Vie d'un mot : n = réussites espacées, due = prochain retour, last = dernière réponse, vu = scènes déjà répondues, sc = dernière scène, miss = manqué.
    Les dates fixent des priorités, jamais des interdictions : tout se réécoute à volonté, et une réponse compte où qu'elle soit donnée. */
 const PAS=[4,14,30,90,180];let P=get('mots',{});const st1=m=>P[m.m]||{n:0};
-const has=s=>!!vids[s.ep],scenesOf=m=>m.sc.filter(has);
+// Signalements : gardés ici jusqu'à ce que Jennifer les copie pour Claude. off = scène écartée des séances
+let SG=get('signal',[]);const ecartee=s=>SG.some(x=>x.id===s.id&&x.off);
+const TYPES={cale:"L'extrait est décalé",mot:'Le mot ou le sens est faux',trad:'La traduction ou le commentaire ne va pas',autre:'Autre chose'};
+const has=s=>!!vids[s.ep]&&!ecartee(s),scenesOf=m=>m.sc.filter(has);
 // Première version : i = rang de la prochaine scène, n = 2 pour « acquis »
 for(const m in P){const p=P[m];if('i'in p){p.old=p.i;delete p.i;p.last??=p.end||day();if(p.end&&!p.due)p.due=day(14);delete p.end}}
 function pick(m){const p=st1(m),L=scenesOf(m),k=L.findIndex(s=>s.id===p.sc);if(p.miss&&k>=0)return L[k];if(p.old!=null&&!p.sc)return L[p.old%L.length];return L.find(s=>!(p.vu||[]).includes(s.id))||L[(k+1)%L.length]}
@@ -153,7 +158,7 @@ H.innerHTML=(q.next?`<button class="go full" data-a="start">${d.n?'Continuer la 
 +`<div class="bil"><p><b>${seen}</b> sur ${pl(W.length,'mot')} déjà entendus</p><div class="bar" role="img" aria-label="${pc} %"><i style="width:${pc}%"></i></div></div>`}
 const FB='<div id="fb" hidden><p class="dim">En attendant, tu peux choisir les vidéos pour cette fois seulement.</p><button data-a="files">Choisir des vidéos</button></div>';
 function regl(){const no=need().filter(e=>!vids[e]);$('regl').innerHTML=`<h1>Réglages</h1><h2>Vidéos</h2>${dirs.length?`<p>${dirs.length>1?'Dossiers ouverts':'Dossier ouvert'} : ${esc(dirs.map(d=>d.name).join(', '))}.</p>`:'<p>Aucun dossier ouvert.</p>'}${no.length?`<p>Il manque : ${esc(series(no))}.</p>`:W.length?'<p class="dim">Tous les épisodes utiles sont là.</p>':''}<button data-a="dir">Ajouter un dossier</button>${FB}
-<h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}.`:'Aucune scène installée.'} ${avecCle?'Les nouveaux lots arrivent tout seuls.':'Saisis la clé pour recevoir tous les lots.'}</p>${avecCle?'':CLE}<h2>VocabEN</h2><div id="rv"></div>${GUIDE}`;avancement()}
+<h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}.`:'Aucune scène installée.'} ${avecCle?'Les nouveaux lots arrivent tout seuls.':'Saisis la clé pour recevoir tous les lots.'}</p>${avecCle?'':CLE}<h2>VocabEN</h2><div id="rv"></div><h2>Signalements</h2>${SG.length?`<p class="dim">Supprime une ligne quand le problème est réglé. Une scène écartée revient alors dans tes séances.</p>${SG.map(x=>`<div class="sig"><p><b lang="en">${esc(x.m)}</b>, ${esc(title(x.ep))}, à ${x.t}<br><span class="dim">${TYPES[x.k]}${x.off?', scène écartée':''}${x.n?'. '+esc(x.n):''}</span></p><button data-x="${esc(x.id)}" aria-label="Supprimer le signalement de ${esc(x.m)}">Supprimer</button></div>`).join('')}<button class="go" data-a="copsig" style="margin-top:12px">Copier mes signalements pour Claude</button><div id="sgc" role="status"></div>`:'<p>Aucun signalement. Le lien « Signaler un problème » se trouve sous chaque phrase.</p>'}${GUIDE}`;avancement()}
 /* Scène */
 let cur=null,q=[],libre=false,open=false,rate=1,end=null,run=0,url=null,ep=null,sync=get('cale',{});
 const off=()=>sync[ep]||0;
@@ -176,7 +181,9 @@ function draw(){const{m,s,mine}=cur,head=`<p class="dim" style="margin-top:0">${
 if(!open){$('scene').innerHTML=head+`<h2>Écoute, puis répète la réplique à voix haute</h2>`+sound()+`<details><summary class="lnk">Écrire la réplique plutôt</summary><textarea id="mine" rows="3" lang="en" aria-label="La réplique, comme tu l'entends" placeholder="Ce que tu entends" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></details><button class="go full" data-a="open" style="margin-top:14px">Afficher la phrase</button>`;return}
 $('scene').innerHTML=head+cx(s.av)+s.li.map(([e,f])=>`<p class="en" lang="en">${hl(e,s.w)}</p><p class="fr">${esc(f)}</p>`).join('')+cx(s.ap)+(mine?`<p><b>Tu as écrit :</b> <span lang="en">${esc(mine)}</span></p>`:'')+sound()+
 `<h3 lang="en">${esc(m.m)}</h3><p>${esc(m.l)}${m.x?`<br><span class="dim">${esc(m.x)}</span>`:''}</p>${s.ex?`<h3>Le clin d'œil</h3><p>${esc(s.ex)}</p>`:''}${s.son?`<h3>À l'oreille</h3><p>${esc(s.son)}</p>`:''}<div id="ans" style="margin-top:22px"><h3>As-tu entendu « ${esc(s.w)} » ?</h3><div class="row two"><button class="go" data-a="yes">Entendu</button><button data-a="no">Pas entendu</button></div>${libre?'<button class="lnk" data-a="quit">Fermer sans répondre</button>':''}</div>
-<details><summary class="lnk">L'extrait est décalé</summary><p class="dim">Le réglage vaut pour tout l'épisode.</p><div class="row two"><button data-a="early">Il commence trop tôt</button><button data-a="late">Il commence trop tard</button></div></details>`}
+<details id="sg"><summary class="lnk">Signaler un problème</summary><div role="group" aria-label="Problème">${Object.entries(TYPES).map(([k,t])=>`<label class="ch"><input type="radio" name="sg" value="${k}"> ${t}</label>`).join('')}</div>
+<div id="dec" hidden><p class="dim">Tu peux le recaler tout de suite. Le réglage vaut pour tout l'épisode.</p><div class="row two"><button data-a="early">Il commence trop tôt</button><button data-a="late">Il commence trop tard</button></div></div>
+<textarea id="sgt" rows="2" aria-label="Précision" placeholder="Une précision, si tu veux"></textarea><label class="ch"><input type="checkbox" id="sgo"> Ne plus me montrer cette scène</label><button class="full" data-a="signaler">Enregistrer le signalement</button><p id="sgm" role="status"></p></details>`}
 const after=(t)=>{$('ans').innerHTML=`<p role="status">${t}</p>`+(libre?'<button class="go full" data-a="quit">Revenir à la liste</button>':'<button class="go full" data-a="next">Scène suivante</button><button class="full" data-a="stop" style="margin-top:8px">Arrêter là</button>');$('ans').scrollIntoView({block:'nearest'})};
 const start=()=>{const m=plan().next;if(!m){home();return}begin(m,pick(m),false)};
 const A={copie:async()=>{const c=code();try{await navigator.clipboard.writeText(c);$('cop').textContent='Copié. Colle-le dans la conversation avec Claude.'}catch{$('cop').innerHTML='Copie ce texte et colle-le dans la conversation :<textarea rows="5" readonly></textarea>';$('cop').querySelector('textarea').value=c;$('cop').querySelector('textarea').select()}},dir:choose,files:()=>$('fv').click(),start,next:start,stop:()=>go('home'),quit:()=>{const y=cur.y||0;go(cur.from||'mots');scrollTo(0,y)},
@@ -187,12 +194,16 @@ no:()=>{$('ans').innerHTML='<h3>Que s\'est-il passé ?</h3><div class="row two">
 deaf:()=>{result(cur.m,false,cur.s);after('Cette scène revient demain. VocabEN ne change pas.')},
 lost:()=>{const k=keyOf(cur.m,ve()),y=k&&forget(k);result(cur.m,false,cur.s);if(y){const p=get('forgot',{});p[k]=utc();put('forgot',p);const o=get('oublis',{});o[cur.m.m]=1;put('oublis',o)}
 after(y?'Il revient demain dans tes révisions VocabEN. La scène se rouvrira quand tu l\'auras de nouveau réussi deux fois.':"Ce mot n'est pas encore dans tes révisions VocabEN. La scène revient demain.")},
+signaler:()=>{const k=document.querySelector('[name=sg]:checked')?.value,off=$('sgo').checked;if(!k&&!off&&!$('sgt').value.trim()){$('sgm').textContent='Choisis d\'abord le problème.';return}
+const{m,s}=cur;SG=SG.filter(x=>x.id!==s.id);SG.push({id:s.id,m:m.m,ep:s.ep,t:clock(s.s),k:k||'autre',n:$('sgt').value.trim(),off,c:sync[s.ep]||0,d:day()});put('signal',SG);$('sgm').textContent='Noté. '+(off?'La scène ne reviendra plus. ':'')+'Tu pourras copier tes signalements pour Claude dans « Réglages ».'},
+copsig:async()=>{const c='SIGNALEMENTS\n'+SG.map(x=>`${x.id} | ${title(x.ep)}, ${x.t} | ${TYPES[x.k]}${x.c?` | recalé de ${x.c} s`:''}${x.off?' | écartée':''}${x.n?' | '+x.n:''}`).join('\n');try{await navigator.clipboard.writeText(c);$('sgc').textContent='Copié. Colle-le dans la conversation avec Claude.'}catch{$('sgc').innerHTML='<textarea rows="5" readonly></textarea>';$('sgc').firstChild.value=c}},
 early:()=>shift(.5),late:()=>shift(-.5)};
+document.addEventListener('change',e=>{if(e.target.name==='sg')$('dec').hidden=e.target.value!=='cale'});
 function shift(d){sync[ep]=+((sync[ep]||0)+d).toFixed(1);put('cale',sync);play(cur.s.a-.1,cur.s.z+.15)}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-a]'),s=e.target.closest('[data-s]');if(a)A[a.dataset.a]();else if(s){const[i,k]=s.dataset.s.split('.');const f=tab,y=scrollY;begin(W[i],W[i].sc[k],true).then(()=>{if(cur){cur.from=f;cur.y=y}});scrollTo(0,0)}});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){SG=SG.filter(y=>y.id!==x.dataset.x);put('signal',SG);go('regl');return}const a=e.target.closest('[data-a]'),s=e.target.closest('[data-s]');if(a)A[a.dataset.a]();else if(s){const[i,k]=s.dataset.s.split('.');const f=tab,y=scrollY;begin(W[i],W[i].sc[k],true).then(()=>{if(cur){cur.from=f;cur.y=y}});scrollTo(0,0)}});
 
 /* Par mot, par film */
-const li=(i,k,b,t,en)=>{const s=W[i].sc[k];return`<button class="it" data-s="${i}.${k}"${has(s)?'':' disabled'}><span><b${en?' lang="en"':''}>${esc(b)}</b><span class="dim">${esc(t)}${has(s)?'':', vidéo manquante'}</span></span></button>`};
+const li=(i,k,b,t,en)=>{const s=W[i].sc[k];return`<button class="it" data-s="${i}.${k}"${has(s)?'':' disabled'}><span><b${en?' lang="en"':''}>${esc(b)}</b><span class="dim">${esc(t)}${has(s)?'':ecartee(s)?', écartée':', vidéo manquante'}</span></span></button>`};
 const empty=t=>`<h1>${t}</h1><p>Installe d'abord les scènes et le dossier des vidéos, dans « Séance ».</p>`;
 const tag=m=>`<span class="tag ${P[m.m]?st1(m).due<=day()?'fini':'cours':''}">${sayState(m)}</span>`,abc=t=>t.toLowerCase().replace(/^(to be|to|an?|the) /,'');
 let ouverts=new Set();const card=(id,head,body)=>`<details class="card" data-c="${esc(id)}"${ouverts.has(id)?' open':''}><summary>${head}</summary>${body}</details>`;
