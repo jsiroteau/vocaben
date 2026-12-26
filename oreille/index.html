@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>À l'oreille</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#3a0b19"><link rel="icon" href="icon-192.png">
 <!-- Lit la progression de VocabEN (ve_state). Seule écriture : une ligne oubliée repart en révision, sur demande explicite. Clés propres : or_*, base IndexedDB « oreille ».
      Aucun texte de scène ici : les scènes viennent d'un fichier que l'utilisatrice installe et qui reste sur l'appareil. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
@@ -123,6 +123,13 @@ const d=today(),r=ret.length&&(!neuf.length||d.neuf>=2*(d.ret+1));return{neuf,re
 const dm=d=>d.slice(8)+'/'+d.slice(5,7),quand=d=>d<=day(1)?'demain':'le '+dm(d);
 const sayState=m=>{const p=P[m.m];return!p?'à découvrir':p.due<=day()?'à réentendre':'revient '+quand(p.due)};
 
+/* Avancement transmis à Claude : la page connaît la liste des lignes de VocabEN entendues dans les séries (entendus-1.json, sans aucune réplique) */
+let ENT=null;async function avancement(){const st=ve(),z=$('rv');if(!st){z.innerHTML='<p>Je ne trouve pas ta progression VocabEN dans ce navigateur.</p>';return}
+try{ENT??=await(await fetch('entendus-1.json')).json()}catch{z.innerHTML='<p>La liste des mots entendus ne s\'est pas chargée. Vérifie ta connexion.</p>';return}
+const mot=k=>k.slice(k.indexOf('|')+1).replace(/#\d+$/,''),su=ENT.k.filter(k=>(st.srs[k]?.reps||0)>=2),n=new Set(su.map(mot)),pr=new Set(W.map(m=>m.m)),q=[...n].filter(m=>pr.has(m)).length;
+z.innerHTML=`<p>Ta progression est relue à chaque séance. Tu as réussi au moins deux fois <b>${pl(n.size,'mot')}</b> parmi les ${new Set(ENT.k.map(mot)).size.toLocaleString('fr-FR')} repérés dans tes séries. ${q?pl(q,'a','ont')+' déjà':'Aucun n\'a encore'} ses scènes.</p><button class="go" data-a="copie">Copier mon avancement pour Claude</button><p id="cop" role="status"></p>`.replace(/(ont déjà) ses/,'$1 leurs')}
+function code(){const st=ve(),b=new Uint8Array(Math.ceil(ENT.k.length/8));ENT.k.forEach((k,i)=>{if((st.srs[k]?.reps||0)>=2)b[i>>3]|=1<<(i&7)});return`OREILLE${ENT.v}:${ENT.k.length}:`+btoa(String.fromCharCode(...b))}
+
 /* Accueil */
 const GUIDE='<h2>Comment ça marche</h2><p><b>La séance</b> enchaîne les scènes, deux mots nouveaux pour un retour. Tu t\'arrêtes quand tu veux. Les mots que tu connais déjà dans VocabEN passent en premier.</p><p><b>« Entendu »</b> : le mot revient de plus en plus tard, après 4 jours, puis 2 semaines, 1 mois, 3 mois et 6 mois, dans une autre scène quand il y en a une.</p><p><b>« Pas entendu »</b> : la même scène revient le lendemain.</p><p><b>Par mot</b> et <b>Par film</b> servent à choisir toi-même. Ta réponse y compte aussi, mais tu peux écouter sans répondre.</p>';
 async function home(){show('home');const H=$('h'),aff=t=>$('aff').innerHTML=t,seen=W.filter(m=>P[m.m]).length;
@@ -135,7 +142,7 @@ H.innerHTML=(q.next?`<button class="go full" data-a="start">${d.n?'Continuer la 
 +`<div class="bil"><p><b>${seen}</b> sur ${pl(W.length,'mot')} déjà entendus</p><div class="bar" role="img" aria-label="${pc} %"><i style="width:${pc}%"></i></div></div>`}
 const FB='<div id="fb" hidden><p class="dim">En attendant, tu peux choisir les vidéos pour cette fois seulement.</p><button data-a="files">Choisir des vidéos</button></div>';
 function regl(){const no=need().filter(e=>!vids[e]);$('regl').innerHTML=`<h1>Réglages</h1><h2>Vidéos</h2>${dirs.length?`<p>${dirs.length>1?'Dossiers ouverts':'Dossier ouvert'} : ${esc(dirs.map(d=>d.name).join(', '))}.</p>`:'<p>Aucun dossier ouvert.</p>'}${no.length?`<p>Il manque : ${esc(series(no))}.</p>`:W.length?'<p class="dim">Tous les épisodes utiles sont là.</p>':''}<button data-a="dir">Ajouter un dossier</button>${FB}
-<h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}. Un nouveau fichier remplace celui-ci, et ta progression est conservée.`:'Aucune scène installée.'}</p><button data-a="scenes">Installer un fichier de scènes</button>${GUIDE}`}
+<h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}. Un nouveau fichier remplace celui-ci, et ta progression est conservée.`:'Aucune scène installée.'}</p><button data-a="scenes">Installer un fichier de scènes</button><h2>VocabEN</h2><div id="rv"></div>${GUIDE}`;avancement()}
 /* Scène */
 let cur=null,q=[],libre=false,open=false,rate=1,end=null,run=0,url=null,ep=null,sync=get('cale',{});
 const off=()=>sync[ep]||0;
@@ -161,7 +168,7 @@ $('scene').innerHTML=head+cx(s.av)+s.li.map(([e,f])=>`<p class="en" lang="en">${
 <details><summary class="lnk">L'extrait est décalé</summary><p class="dim">Le réglage vaut pour tout l'épisode.</p><div class="row two"><button data-a="early">Il commence trop tôt</button><button data-a="late">Il commence trop tard</button></div></details>`}
 const after=(t)=>{$('ans').innerHTML=`<p role="status">${t}</p>`+(libre?'<button class="go full" data-a="quit">Revenir à la liste</button>':'<button class="go full" data-a="next">Scène suivante</button><button class="full" data-a="stop" style="margin-top:8px">Arrêter là</button>');$('ans').scrollIntoView({block:'nearest'})};
 const start=()=>{const m=plan().next;if(!m){home();return}begin(m,pick(m),false)};
-const A={scenes:()=>$('fs').click(),dir:choose,files:()=>$('fv').click(),start,next:start,stop:()=>go('home'),quit:()=>{const y=cur.y||0;go(cur.from||'mots');scrollTo(0,y)},
+const A={copie:async()=>{const c=code();try{await navigator.clipboard.writeText(c);$('cop').textContent='Copié. Colle-le dans la conversation avec Claude.'}catch{$('cop').innerHTML='Copie ce texte et colle-le dans la conversation :<textarea rows="5" readonly></textarea>';$('cop').querySelector('textarea').value=c;$('cop').querySelector('textarea').select()}},scenes:()=>$('fs').click(),dir:choose,files:()=>$('fv').click(),start,next:start,stop:()=>go('home'),quit:()=>{const y=cur.y||0;go(cur.from||'mots');scrollTo(0,y)},
 all:()=>play(cur.s.s,cur.s.e),line:()=>play(cur.s.a-.1,cur.s.z+.15),slow:()=>{rate=rate<1?1:.75;const b=document.querySelector('[data-a=slow]');b.textContent=rate<1?'Vitesse normale':'Plus lentement';b.setAttribute('aria-pressed',rate<1);v.playbackRate=rate},
 open:()=>{cur.mine=$('mine').value.trim();open=true;draw();play(cur.s.a-.1,cur.s.z+.15)},
 yes:()=>{const p=result(cur.m,true,cur.s);after(`Il revient ${quand(p.due)}, ${scenesOf(cur.m).length>1?'dans une autre scène':'dans cette même scène'}.`)},
