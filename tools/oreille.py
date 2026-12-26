@@ -2,12 +2,12 @@
 """Outils de « À l'oreille ». La clé n'est jamais dans le dépôt : variable d'environnement OREILLE_CLE.
   oreille.py ouvrir SORTIE.json            déchiffre le lot publié
   oreille.py publier ENTREE.json           contrôle, chiffre en scenes-<LOT+1>.bin et augmente LOT dans index.html (commit à faire ensuite)
-  oreille.py montrer SUBS.json "Ge5:428"   répliques autour d'un temps (G, B, S = The Good Wife, Big Little Lies, The Split ; e5 = épisode 5)
+  oreille.py montrer SUBS.json "Ge5:428"   répliques autour d'un temps (G, B, S = The Good Wife, Big Little Lies, The Split, L = Landman, P = Pride and Prejudice, D = The Diplomat, T = The Big Short, film rangé en Te1 ; e5 = épisode 5)
 SUBS.json : {épisode: [{a, z, t}]}, tiré de la base de la Revue. Dans un script : from oreille import scene, unites.
 """
 import sys,os,re,json,glob,hashlib
 O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','oreille')
-ab=lambda e:e.replace('G','the-good-wife-s1').replace('B','big-little-lies-s1').replace('S','the-split-s1').replace('L','landman-s1').replace('P','pride-and-prejudice-s1')
+ab=lambda e:e.replace('G','the-good-wife-s1').replace('B','big-little-lies-s1').replace('S','the-split-s1').replace('L','landman-s1').replace('P','pride-and-prejudice-s1').replace('D','the-diplomat-s1').replace('T','the-big-short-s1')
 # Décalages posés par Jennifer dans la Revue : (temps du texte, secondes à ajouter)
 PTS={'the-good-wife-s1e15':[(0,.5)],'the-good-wife-s1e7':[(0,-1.16)],'the-good-wife-s1e9':[(0,-1.38)],'the-good-wife-s1e4':[(391,.3),(2276,1.9)],'the-good-wife-s1e18':[(265,.5),(1260,1.86),(2274,-.99)]}
 def decal(ep,t):
