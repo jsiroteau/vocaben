@@ -49,7 +49,7 @@ const idb=new Promise((ok,no)=>{const r=indexedDB.open('oreille',1);r.onupgraden
 const kv=async(mode,f)=>{const d=await idb;return new Promise((ok,no)=>{const t=d.transaction('kv',mode),r=f(t.objectStore('kv'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
 const load=k=>kv('readonly',s=>s.get(k)),store=(k,x)=>kv('readwrite',s=>s.put(x,k));
 
-let W=[],dir=null,vids={},tab='home';
+let W=[],dirs=[],vids={},tab='home'; // dirs : dossiers choisis ; vids : épisode → {h: fichier, d: rang du dossier}
 const SHOWS=[['the-split','The Split',/the.?split/i],['the-good-wife','The Good Wife',/good.?wife/i],['big-little-lies','Big Little Lies',/big.?little/i]];
 const title=id=>{const m=id.match(/^(.*)-s(\d+)e(\d+)$/);return m?(SHOWS.find(s=>s[0]===m[1])?.[1]||m[1].replace(/-/g,' '))+', épisode '+m[3]:id};
 // Le nom du fichier suffit d'ordinaire ; sinon le nom du dossier donne la série
@@ -57,19 +57,21 @@ function ident(path){const n=path.split('/').pop(),m=n.match(/s(\d{1,2})[\s._-]*
 const d=w?w[0]:n.slice(0,m.index).replace(/\b(19|20)\d\d\b/g,'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return d?`${d}-s${+m[1]}e${+m[2]}`:undefined}
 const VID=/\.(mp4|m4v|mkv|webm|mov)$/i;
 async function scan(h){const out={};async function walk(d,p,depth){for await(const [n,x] of d.entries()){if(x.kind==='directory'){if(depth<4&&!n.startsWith('.'))await walk(x,p+n+'/',depth+1)}else if(VID.test(n)){const id=ident(p+n);if(id&&!out[id])out[id]=x}}}await walk(h,h.name+'/',0);return out}
+const series=L=>{const g={};L.forEach(id=>{const[t,n]=title(id).split(', épisode ');(g[t]??=[]).push(+n)});return Object.entries(g).map(([t,n])=>`${t} (${n.length>1?'épisodes':'épisode'} ${n.sort((a,b)=>a-b).join(', ')})`).join(' ; ')};
 const need=()=>[...new Set(W.flatMap(m=>m.sc.map(s=>s.ep)))];
 
-/* Accès au dossier : demandé une fois, puis conservé par Chrome */
-async function allowed(ask){if(!dir)return Object.keys(vids).length>0;try{let p=await dir.queryPermission({mode:'read'});if(p!=='granted'&&ask)p=await dir.requestPermission({mode:'read'});return p==='granted'}catch(e){console.warn(e);return false}}
+/* Accès aux dossiers : demandé une fois pour chacun, puis conservé par Chrome */
+async function allowed(id,ask){const x=vids[id];if(!x)return false;const dir=dirs[x.d];if(!dir)return true;try{let p=await dir.queryPermission({mode:'read'});if(p!=='granted'&&ask)p=await dir.requestPermission({mode:'read'});return p==='granted'}catch(e){console.warn(e);return false}}
 async function choose(){fail('');if(!window.showDirectoryPicker){fail("Ce navigateur ne sait pas garder l'accès à un dossier. Vérifie que Chrome est à jour, ou choisis les vidéos pour cette fois.");$('fb').hidden=false;return}
 let h;try{h=await showDirectoryPicker({id:'films',mode:'read',startIn:'videos'})}catch(e){if(e.name!=='AbortError')fail(`Le dossier n'a pas pu être ouvert (${e.name}). Envoie ce message à Claude.`);$('fb').hidden=false;return}
 $('h').innerHTML='<p role="status">Je cherche tes épisodes dans le dossier.</p>';
 try{const f=await scan(h);if(!Object.keys(f).length){home();fail(`Je n'ai trouvé aucun épisode dans « ${h.name} ». Choisis le dossier qui contient tes vidéos.`);return}
-dir=h;vids=f;navigator.storage?.persist?.().catch(()=>{});try{await store('dir',h);await store('vids',f)}catch(e){fail(`Les vidéos sont trouvées, mais Chrome n'a pas pu retenir le dossier (${e.name}). Envoie ce message à Claude.`)}home()}
+let d=-1;for(let k=0;k<dirs.length;k++)if(await dirs[k].isSameEntry(h))d=k;if(d<0)d=dirs.push(h)-1;else dirs[d]=h;
+for(const id in vids)if(vids[id].d===d)delete vids[id];for(const id in f)vids[id]={h:f[id],d};navigator.storage?.persist?.().catch(()=>{});try{await store('dirs',dirs);await store('vids2',vids)}catch(e){fail(`Les vidéos sont trouvées, mais Chrome n'a pas pu retenir le dossier (${e.name}). Envoie ce message à Claude.`)}home()}
 catch(e){home();fail(`La lecture du dossier a échoué (${e.name}). Envoie ce message à Claude.`)}}
-$('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id)vids[id]=f}e.target.value='';dir=null;fail('');home()};
+$('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id&&!vids[id])vids[id]={h:f,d:-1}}e.target.value='';fail('');home()};
 $('fs').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.type!=='oreille'||!j.mots?.length)throw 0;await store('scenes',j);W=j.mots;fail('');home()}catch{fail(`« ${f.name} » n'est pas un fichier de scènes. Choisis celui que Claude t'a envoyé, oreille-scenes-essai.json.`)}};
-async function fileOf(ep){const h=vids[ep];if(!h)return null;if(h instanceof File)return h;try{return await h.getFile()}catch(e){if(!dir)throw e;vids=await scan(dir);store('vids',vids).catch(()=>{});return vids[ep]?await vids[ep].getFile():null}}
+async function fileOf(ep){const x=vids[ep];if(!x)return null;if(x.h instanceof File)return x.h;try{return await x.h.getFile()}catch(e){if(!dirs[x.d])throw e;const f=await scan(dirs[x.d]);for(const id in vids)if(vids[id].d===x.d)delete vids[id];for(const id in f)vids[id]={h:f[id],d:x.d};store('vids2',vids).catch(()=>{});return f[ep]?await f[ep].getFile():null}}
 
 /* Lien avec VocabEN */
 const utc=(n=0)=>{const d=new Date(new Date().toISOString().slice(0,10)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -96,18 +98,18 @@ const sayState=m=>{const p=st1(m);return p.n>=2?'acquis':p.due>day()?'revient le
 /* Accueil */
 async function home(){show('home');const H=$('h'),fb='<div id="fb" hidden><p class="dim">En attendant, tu peux choisir les vidéos pour cette fois seulement.</p><button data-a="files">Choisir des vidéos</button></div>';
 if(!W.length){H.innerHTML='<p>Tes mots, dans la bouche de tes personnages.</p><h3>1. Installer les scènes</h3><p>Choisis le fichier oreille-scenes-essai.json, enregistré dans tes téléchargements.</p><button class="go full" data-a="scenes">Installer les scènes</button>';return}
-if(!Object.keys(vids).length){H.innerHTML='<p>Les scènes sont installées.</p><h3>2. Indiquer le dossier des vidéos</h3><p>Ouvre Movies, touche « Utiliser ce dossier », puis autorise l\'accès. Les vidéos restent où elles sont.</p><button class="go full" data-a="dir">Choisir le dossier</button>'+fb;return}
+if(!Object.keys(vids).length){H.innerHTML='<p>Les scènes sont installées.</p><h3>2. Indiquer le dossier des vidéos</h3><p>Ouvre le dossier d\'une série, touche « Utiliser ce dossier », puis autorise l\'accès. Tu pourras ensuite ajouter les autres, un par un. Les vidéos restent où elles sont.</p><button class="go full" data-a="dir">Choisir le dossier</button>'+fb;return}
 const ok=need().filter(e=>vids[e]),no=need().filter(e=>!vids[e]),q=plan(),st=ve(),d=get('jour',{}),n=d.d===day()?d.n:0;let t;
 if(q.list.length)t=`<p>${n?`Il te reste ${pl(q.list.length,'scène')} aujourd'hui.`:q.list.length>1?q.list.length+' scènes à écouter.':'Une scène à écouter.'}</p><button class="go full" data-a="start">${n?'Continuer':'Commencer'}</button>`;
 else t=`<p>${n&&!q.left?"C'est fini pour aujourd'hui.":"Rien à écouter aujourd'hui."} Tu peux ouvrir librement une scène dans « Par mot » : elle ne compte pas.</p>`;
-H.innerHTML=t+(st?'':'<p class="dim">Je ne trouve pas ta progression VocabEN dans ce navigateur. Les dix mots sont tous proposés.</p>')+(no.length?`<p class="dim">Vidéos introuvables dans le dossier : ${esc(no.map(title).join(' ; '))}. Leurs scènes sont laissées de côté.</p>`:'')+`<p><button class="lnk" data-a="dir">Changer de dossier</button><br><button class="lnk" data-a="scenes">Installer d'autres scènes</button></p>`+fb}
+H.innerHTML=t+(st?'':'<p class="dim">Je ne trouve pas ta progression VocabEN dans ce navigateur. Les dix mots sont tous proposés.</p>')+(no.length?`<h3>Vidéos manquantes</h3><p>${esc(series(no))}. Ajoute le dossier de chaque série, un par un.</p><button class="full" data-a="dir">Ajouter un dossier</button>`:'')+(dirs.length?`<p class="dim">${dirs.length>1?'Dossiers ouverts':'Dossier ouvert'} : ${esc(dirs.map(d=>d.name).join(', '))}</p>`:'')+`<p>${no.length?'':'<button class="lnk" data-a="dir">Ajouter un dossier</button><br>'}<button class="lnk" data-a="scenes">Installer d'autres scènes</button></p>`+fb}
 
 /* Scène */
 let cur=null,q=[],libre=false,open=false,rate=1,end=null,run=0,url=null,ep=null,sync=get('cale',{});
 const off=()=>sync[ep]||0;
-async function begin(m,s,free){libre=free;if(!await allowed(true)){home();fail("Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».");return}
+async function begin(m,s,free){libre=free;if(!await allowed(s.ep,true)){home();fail("Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».");return}
 cur={m,s,mine:''};open=false;rate=1;end=null;v.pause();show('scene');draw();
-if(ep!==s.ep){let f;try{f=await fileOf(s.ep)}catch(e){home();fail(`« ${title(s.ep)} » n'a pas pu être ouvert (${e.name}). Envoie ce message à Claude.`);return}if(!f){home();fail(`Je ne trouve plus « ${title(s.ep)} ». Choisis à nouveau le dossier.`);return}
+if(ep!==s.ep){let f;try{f=await fileOf(s.ep)}catch(e){home();fail(`« ${title(s.ep)} » n'a pas pu être ouvert (${e.name}). Envoie ce message à Claude.`);return}if(!f){home();fail(`Je ne trouve plus « ${title(s.ep)} ». Ajoute à nouveau son dossier.`);return}
 if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);ep=s.ep;v.src=url;await new Promise(r=>{v.addEventListener('loadedmetadata',r,{once:true});v.addEventListener('error',r,{once:true})})}
 if(cur.s===s)play(s.s,s.e)}
 async function play(a,z){const n=++run;fail('');end=null;v.pause();v.playbackRate=rate;a+=off();z+=off();
@@ -151,6 +153,8 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v)
 
 // Le service worker de VocabEN garde la dernière page ouverte sous /vocaben/ comme page hors ligne : on lui rend la sienne.
 async function tidy(){if(!('caches'in window))return;for(const n of await caches.keys()){if(!n.startsWith('vocaben-'))continue;const k=await caches.open(n),r=await fetch('../index.html',{cache:'no-cache'});if(r.ok)await k.put(new URL('../index.html',location.href).href,r)}}
-(async()=>{try{W=(await load('scenes'))?.mots||[];dir=await load('dir')||null;if(dir)vids=await load('vids')||{}}catch(e){console.warn(e);fail(`La mémoire de l'appli n'a pas pu être lue (${e.name}). Envoie ce message à Claude.`)}resend();home();setTimeout(()=>tidy().catch(()=>{}),3000)})();
+(async()=>{try{W=(await load('scenes'))?.mots||[];dirs=await load('dirs')||[];vids=await load('vids2')||{};
+// Première version : un seul dossier
+if(!dirs.length){const d=await load('dir'),f=await load('vids')||{};if(d){dirs=[d];for(const id in f)vids[id]={h:f[id],d:0};await store('dirs',dirs);await store('vids2',vids)}}}catch(e){console.warn(e);fail(`La mémoire de l'appli n'a pas pu être lue (${e.name}). Envoie ce message à Claude.`)}resend();home();setTimeout(()=>tidy().catch(()=>{}),3000)})();
 }
 </script></body></html>
