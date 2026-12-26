@@ -71,7 +71,7 @@ const kv=async(mode,f)=>{const d=await idb;return new Promise((ok,no)=>{const t=
 const load=k=>kv('readonly',s=>s.get(k)),store=(k,x)=>kv('readwrite',s=>s.put(x,k));
 
 let W=[],dirs=[],vids={},tab='home'; // dirs : dossiers choisis ; vids : épisode → {h: fichier, d: rang du dossier}
-const SHOWS=[['the-split','The Split',/the.?split/i],['the-good-wife','The Good Wife',/good.?wife/i],['big-little-lies','Big Little Lies',/big.?little/i],['landman','Landman',/land.?man/i]];
+const SHOWS=[['the-split','The Split',/the.?split/i],['the-good-wife','The Good Wife',/good.?wife/i],['big-little-lies','Big Little Lies',/big.?little/i],['landman','Landman',/land.?man/i],['pride-and-prejudice','Pride and Prejudice',/pride.{0,5}prejudice/i]];
 const title=id=>{const m=id.match(/^(.*)-s(\d+)e(\d+)$/);return m?(SHOWS.find(s=>s[0]===m[1])?.[1]||m[1].replace(/-/g,' '))+', épisode '+m[3]:id};
 // Le nom du fichier suffit d'ordinaire ; sinon le nom du dossier donne la série
 function ident(path){const n=path.split('/').pop(),m=n.match(/s(\d{1,2})[\s._-]*[ex](\d{1,3})/i);if(!m)return;const w=SHOWS.find(s=>s[2].test(n))||SHOWS.find(s=>s[2].test(path));

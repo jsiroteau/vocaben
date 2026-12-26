@@ -7,7 +7,7 @@ SUBS.json : {épisode: [{a, z, t}]}, tiré de la base de la Revue. Dans un scrip
 """
 import sys,os,re,json,glob,hashlib
 O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','oreille')
-ab=lambda e:e.replace('G','the-good-wife-s1').replace('B','big-little-lies-s1').replace('S','the-split-s1').replace('L','landman-s1')
+ab=lambda e:e.replace('G','the-good-wife-s1').replace('B','big-little-lies-s1').replace('S','the-split-s1').replace('L','landman-s1').replace('P','pride-and-prejudice-s1')
 # Décalages posés par Jennifer dans la Revue : (temps du texte, secondes à ajouter)
 PTS={'the-good-wife-s1e15':[(0,.5)],'the-good-wife-s1e7':[(0,-1.16)],'the-good-wife-s1e9':[(0,-1.38)],'the-good-wife-s1e4':[(391,.3),(2276,1.9)],'the-good-wife-s1e18':[(265,.5),(1260,1.86),(2274,-.99)]}
 def decal(ep,t):
