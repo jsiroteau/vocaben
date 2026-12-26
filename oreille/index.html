@@ -166,11 +166,11 @@ function regl(){const no=need().filter(e=>!vids[e]);$('regl').innerHTML=`<h1>Ré
 /* Scène */
 let cur=null,q=[],libre=false,open=false,rate=1,end=null,run=0,url=null,ep=null,sync=get('cale',{});
 const off=()=>sync[ep]||0;
-async function begin(m,s,free){libre=free;if(!await allowed(s.ep,true)){home();fail("Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».");return}
-cur={m,s,mine:''};open=false;rate=1;end=null;v.pause();show('scene');draw();
+async function begin(m,s,free,y=0){libre=free;if(!await allowed(s.ep,true)){home();fail("Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».");return}
+cur={m,s,mine:'',from:tab,y};open=false;rate=1;end=null;v.pause();show('scene');draw();
 if(ep!==s.ep){let f;try{f=await fileOf(s.ep)}catch(e){home();fail(`« ${title(s.ep)} » n'a pas pu être ouvert (${e.name}). Envoie ce message à Claude.`);return}if(!f){home();fail(`Je ne trouve plus « ${title(s.ep)} ». Ajoute à nouveau son dossier.`);return}
 if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);ep=s.ep;v.src=url;await new Promise(r=>{v.addEventListener('loadedmetadata',r,{once:true});v.addEventListener('error',r,{once:true})})}
-if(cur.s===s)play(s.s,s.e)}
+if(cur.s===s&&!$('scene').hidden)play(s.s,s.e)}
 async function play(a,z){const n=++run;fail('');end=null;v.pause();v.playbackRate=rate;a+=off();z+=off();
 await new Promise(r=>{const t=setTimeout(r,8000);v.addEventListener('seeked',()=>{clearTimeout(t);r()},{once:true});v.currentTime=Math.max(0,a)});if(n!==run)return;end=z;
 try{await v.play()}catch(e){if(n===run&&e.name!=='AbortError')fail("La lecture n'a pas démarré. Touche « Toute la scène ».")}}
@@ -181,7 +181,7 @@ v.onclick=()=>v.paused?play(cur.s.s,cur.s.e):(end=null,v.pause());
 const hl=(t,w)=>{const L=t.toLowerCase(),x=w.toLowerCase();let o='',i=0,p;while((p=L.indexOf(x,i))>=0){o+=esc(t.slice(i,p))+'<mark>'+esc(t.slice(p,p+w.length))+'</mark>';i=p+w.length}return o+esc(t.slice(i))};
 const cx=L=>(L||[]).map(([e,f])=>`<p class="en cx" lang="en">${esc(e)}</p><p class="fr cx">${esc(f)}</p>`).join('');
 const sound=()=>`<div class="row two"><button class="${open?'':'go'}" data-a="all">Toute la scène</button><button data-a="line">La réplique</button><button data-a="slow" aria-pressed="${rate<1}">${rate<1?'Vitesse normale':'Plus lentement'}</button></div>`;
-function draw(){const{m,s,mine}=cur,head=`<p class="dim" style="margin-top:0">${esc(title(s.ep))}, à ${clock(s.s+(sync[s.ep]||0))}</p>`;
+function draw(){const{m,s,mine}=cur,head=`<button class="lnk" data-a="${libre?'quit':'stop'}" style="margin-top:0">‹ ${libre?'Revenir à la liste':'Arrêter la séance'}</button><p class="dim" style="margin-top:0">${esc(title(s.ep))}, à ${clock(s.s+(sync[s.ep]||0))}</p>`;
 if(!open){$('scene').innerHTML=head+`<h2>Écoute, puis répète la réplique à voix haute</h2>`+sound()+`<details><summary class="lnk">Écrire la réplique plutôt</summary><textarea id="mine" rows="3" lang="en" aria-label="La réplique, comme tu l'entends" placeholder="Ce que tu entends" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></details><button class="go full" data-a="open" style="margin-top:14px">Afficher la phrase</button>`;return}
 $('scene').innerHTML=head+cx(s.av)+s.li.map(([e,f])=>`<p class="en" lang="en">${hl(e,s.w)}</p><p class="fr">${esc(f)}</p>`).join('')+cx(s.ap)+(mine?`<p><b>Tu as écrit :</b> <span lang="en">${esc(mine)}</span></p>`:'')+sound()+
 `<h3 lang="en">${esc(m.m)}</h3><p>${esc(m.l)}${m.x?`<br><span class="dim">${esc(m.x)}</span>`:''}</p>${s.ex?`<h3>Le clin d'œil</h3><p>${esc(s.ex)}</p>`:''}${s.son?`<h3>À l'oreille</h3><p>${esc(s.son)}</p>`:''}<div id="ans" style="margin-top:22px"><h3>As-tu entendu « ${esc(s.w)} » ?</h3><div class="row two"><button class="go" data-a="yes">Entendu</button><button data-a="no">Pas entendu</button></div>${libre?'<button class="lnk" data-a="quit">Fermer sans répondre</button>':''}</div>
@@ -204,7 +204,7 @@ copsig:async()=>{const c='SIGNALEMENTS\n'+SG.map(x=>`${x.id} | ${title(x.ep)}, $
 early:()=>shift(.5),late:()=>shift(-.5)};
 document.addEventListener('change',e=>{if(e.target.name==='sg')$('dec').hidden=e.target.value!=='cale'});
 function shift(d){sync[ep]=+((sync[ep]||0)+d).toFixed(1);put('cale',sync);play(cur.s.a-.1,cur.s.z+.15)}
-document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){SG=SG.filter(y=>y.id!==x.dataset.x);put('signal',SG);go('regl');return}const a=e.target.closest('[data-a]'),s=e.target.closest('[data-s]');if(a)A[a.dataset.a]();else if(s){const[i,k]=s.dataset.s.split('.');const f=tab,y=scrollY;begin(W[i],W[i].sc[k],true).then(()=>{if(cur){cur.from=f;cur.y=y}});scrollTo(0,0)}});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){SG=SG.filter(y=>y.id!==x.dataset.x);put('signal',SG);go('regl');return}const a=e.target.closest('[data-a]'),s=e.target.closest('[data-s]');if(a)A[a.dataset.a]();else if(s){const[i,k]=s.dataset.s.split('.');begin(W[i],W[i].sc[k],true,scrollY)}});
 
 /* Par mot, par film */
 const li=(i,k,b,t,en)=>{const s=W[i].sc[k];return`<button class="it" data-s="${i}.${k}"${has(s)?'':' disabled'}><span><b${en?' lang="en"':''}>${esc(b)}</b><span class="dim">${esc(t)}${has(s)?'':ecartee(s)?', écartée':', vidéo manquante'}</span></span></button>`};
@@ -223,7 +223,11 @@ $('lm').innerHTML=L.map(([m,i])=>card('m:'+m.m,`<div class="top"><h2 lang="en">$
 let cherche='';function mots(){if(!W.length){$('mots').innerHTML=empty('Par mot');return}$('mots').innerHTML='<h1>Par mot</h1><input id="qm" type="search" placeholder="Chercher en anglais ou en français" aria-label="Chercher un mot" autocomplete="off"><div id="fm"></div><div id="lm"></div>';$('qm').value=cherche;$('qm').oninput=e=>words(cherche=e.target.value);choix();words(cherche)}
 function films(){const g={};W.forEach((m,i)=>m.sc.forEach((s,k)=>{const[t,n]=title(s.ep).split(', épisode ');((g[t]??={})[n||0]??=[]).push([s.s,i,k])}));
 $('films').innerHTML=!W.length?empty('Par film'):'<h1>Par film</h1>'+Object.keys(g).sort().map(t=>`<article class="card"><div class="marq"><h2>${esc(t)}</h2></div>${Object.entries(g[t]).sort((a,b)=>a[0]-b[0]).map(([n,L])=>`<details class="epi" data-c="f:${esc(t+n)}"${ouverts.has('f:'+t+n)?' open':''}><summary><b>${+n?'Épisode '+esc(n):'Le film'}</b><span>${pl(L.length,'scène')}</span></summary>`+L.sort((a,b)=>a[0]-b[0]).map(([x,i,k])=>li(i,k,W[i].m,`${W[i].l}, à ${clock(x)}`,true)).join('')+'</details>').join('')}</article>`).join('')}
-function show(x){for(const i of['home','scene','mots','films','regl'])$(i).hidden=i!==x;$('scr').hidden=x!=='scene';if(x!=='scene'){run++;end=null;v.pause()}if(x!=='scene'){tab=x;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===x))}scrollTo(0,0)}
+/* Touche « Retour » du téléphone : scène → liste → accueil, puis sortie. prof = nombre d'écrans ouverts au-dessus de l'accueil */
+history.scrollRestoration='manual';let prof=history.state?.d||0;
+function empile(t){if(t<prof)history.go(t-prof);while(prof<t)history.pushState({d:++prof},'');prof=t}
+addEventListener('popstate',e=>{const d=e.state?.d||0;if(d===prof)return;const plus=d>prof;prof=d;if(plus)return;if(d&&!$('scene').hidden&&libre)A.quit();else go('home')});
+function show(x){empile(x==='home'?0:x==='scene'&&libre?2:1);for(const i of['home','scene','mots','films','regl'])$(i).hidden=i!==x;$('scr').hidden=x!=='scene';if(x!=='scene'){run++;end=null;v.pause()}if(x!=='scene'){tab=x;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===x))}scrollTo(0,0)}
 function go(x){fail('');if(x==='home')return home();show(x);x==='mots'?mots():x==='films'?films():regl()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
