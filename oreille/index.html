@@ -28,7 +28,7 @@ textarea{display:block;width:100%;background:#2c0712}textarea::placeholder{color
 #home .seats{margin-top:14px;height:34px;background-size:46px 34px}
 .card{background:var(--pan);border-radius:12px;margin:16px 0;overflow:hidden}.card>summary{list-style:none;cursor:pointer;padding:14px 16px 12px}.card>summary p{margin:.25em 0 0}#lm .card{margin:10px 0}.card>summary::-webkit-details-marker,.epi>summary::-webkit-details-marker{display:none}
 .epi>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:8px 16px;border-top:1px solid var(--line)}.epi>summary span{color:var(--dim);font-size:15px}.epi[open]>summary{background:#2c0712}.epi>summary::before{content:"+";font-weight:700;color:var(--hi);margin-right:12px}.epi>summary b{flex:1}.epi[open]>summary::before{content:"−"}
-input[type=search]{font:inherit;color:inherit;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#2c0712;padding:9px 14px;margin:14px 0 4px}input::placeholder{color:#c08d9a}
+input{font:inherit;color:inherit;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#2c0712;padding:9px 14px;margin:14px 0 4px}input::placeholder{color:#c08d9a}
 .bar{height:10px;border-radius:5px;background:#2c0712;overflow:hidden}.bar i{display:block;height:100%;background:var(--hi)}#regl h2{margin-top:30px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.top h2{font-size:23px;padding-top:3px}
 .tag{flex:none;font-size:14px;font-weight:600;border:1px solid var(--dim);color:var(--ink);border-radius:20px;padding:2px 10px;white-space:nowrap}.tag.cours{border-color:var(--hi);color:var(--hi)}.tag.fini{background:var(--hi);border-color:var(--hi);color:var(--on)}
@@ -51,7 +51,7 @@ nav button{flex:1;max-width:200px;background:none;border:0;color:var(--dim);padd
 <section id="mots" hidden></section>
 <section id="films" hidden></section>
 <section id="regl" hidden></section>
-<input type="file" id="fs" hidden><input type="file" id="fv" accept="video/*" multiple hidden>
+<input type="file" id="fv" accept="video/*" multiple hidden>
 </main>
 <nav role="tablist" aria-label="Rubriques"><button role="tab" data-v="home">Séance</button><button role="tab" data-v="mots">Par mot</button><button role="tab" data-v="films">Par film</button><button role="tab" data-v="regl">Réglages</button></nav>
 <script>
@@ -88,7 +88,18 @@ let d=-1;for(let k=0;k<dirs.length;k++)if(await dirs[k].isSameEntry(h))d=k;if(d<
 for(const id in vids)if(vids[id].d===d)delete vids[id];for(const id in f)vids[id]={h:f[id],d};navigator.storage?.persist?.().catch(()=>{});try{await store('dirs',dirs);await store('vids2',vids)}catch(e){fail(`Les vidéos sont trouvées, mais Chrome n'a pas pu retenir le dossier (${e.name}). Envoie ce message à Claude.`)}back()}
 catch(e){back();fail(`La lecture du dossier a échoué (${e.name}). Envoie ce message à Claude.`)}}
 $('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id&&!vids[id])vids[id]={h:f,d:-1}}e.target.value='';fail('');home()};
-$('fs').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.type!=='oreille'||!j.mots?.length)throw 0;await store('scenes',j);W=j.mots;fail('');tab==='regl'&&Object.keys(vids).length?go('regl'):home()}catch{fail(`« ${f.name} » n'est pas un fichier de scènes. Choisis celui que Claude t'a envoyé, oreille-scenes.json.`)}};
+/* Scènes : déposées chiffrées dans le dépôt (scenes-LOT.bin : 12 octets d'IV puis AES-GCM), lues avec la clé gardée sur l'appareil.
+   Un nouveau lot = nouveau fichier et LOT augmenté ici : il s'installe seul à l'ouverture suivante. */
+const LOT=3;let lotV=0;
+const net=c=>c.toLowerCase().replace(/[^a-z0-9]/g,'');
+async function lire(cle){const r=await fetch(`scenes-${LOT}.bin`);if(!r.ok)throw Error('reseau');const b=new Uint8Array(await r.arrayBuffer());
+const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oreille:'+net(cle))),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
+let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))}catch{throw Error('cle')}
+const j=JSON.parse(new TextDecoder().decode(t));await store('scenes',j);await store('cle',cle);avecCle=true;W=j.mots;lotV=j.version}
+async function ouvrir(cle){try{await lire(cle);fail('');return true}catch(e){fail(e.message==='cle'?"Cette clé n'ouvre pas les scènes. Vérifie chaque caractère.":"Les scènes n'ont pas pu être chargées. Vérifie ta connexion et réessaie.");return false}}
+const CLE='<form id="fc"><input id="cl" placeholder="xxxxx-xxxxx-xxxxx-xxxxx" aria-label="Clé" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"><button class="go full" style="margin-top:10px">Ouvrir les scènes</button></form>';
+addEventListener('hashchange',()=>{if(/cle=/.test(location.hash))location.reload()});
+document.addEventListener('submit',async e=>{if(e.target.id!=='fc')return;e.preventDefault();if(await ouvrir($('cl').value))tab==='regl'?go('regl'):home()});
 async function fileOf(ep){const x=vids[ep];if(!x)return null;if(x.h instanceof File)return x.h;try{return await x.h.getFile()}catch(e){if(!dirs[x.d])throw e;const f=await scan(dirs[x.d]);for(const id in vids)if(vids[id].d===x.d)delete vids[id];for(const id in f)vids[id]={h:f[id],d:x.d};store('vids2',vids).catch(()=>{});return f[ep]?await f[ep].getFile():null}}
 
 /* Lien avec VocabEN */
@@ -124,7 +135,7 @@ const dm=d=>d.slice(8)+'/'+d.slice(5,7),quand=d=>d<=day(1)?'demain':'le '+dm(d);
 const sayState=m=>{const p=P[m.m];return!p?'à découvrir':p.due<=day()?'à réentendre':'revient '+quand(p.due)};
 
 /* Avancement transmis à Claude : la page connaît la liste des lignes de VocabEN entendues dans les séries (entendus-1.json, sans aucune réplique) */
-let ENT=null;async function avancement(){const st=ve(),z=$('rv');if(!st){z.innerHTML='<p>Je ne trouve pas ta progression VocabEN dans ce navigateur.</p>';return}
+let ENT=null,avecCle=false;async function avancement(){const st=ve(),z=$('rv');if(!st){z.innerHTML='<p>Je ne trouve pas ta progression VocabEN dans ce navigateur.</p>';return}
 try{ENT??=await(await fetch('entendus-1.json')).json()}catch{z.innerHTML='<p>La liste des mots entendus ne s\'est pas chargée. Vérifie ta connexion.</p>';return}
 const mot=k=>k.slice(k.indexOf('|')+1).replace(/#\d+$/,''),su=ENT.k.filter(k=>(st.srs[k]?.reps||0)>=2),n=new Set(su.map(mot)),pr=new Set(W.map(m=>m.m)),q=[...n].filter(m=>pr.has(m)).length;
 z.innerHTML=`<p>Ta progression est relue à chaque séance. Tu as réussi au moins deux fois <b>${pl(n.size,'mot')}</b> parmi les ${new Set(ENT.k.map(mot)).size.toLocaleString('fr-FR')} repérés dans tes séries. ${q?pl(q,'a','ont')+' déjà':'Aucun n\'a encore'} ses scènes.</p><button class="go" data-a="copie">Copier mon avancement pour Claude</button><p id="cop" role="status"></p>`.replace(/(ont déjà) ses/,'$1 leurs')}
@@ -134,7 +145,7 @@ function code(){const st=ve(),b=new Uint8Array(Math.ceil(ENT.k.length/8));ENT.k.
 const GUIDE='<h2>Comment ça marche</h2><p><b>La séance</b> enchaîne les scènes, deux mots nouveaux pour un retour. Tu t\'arrêtes quand tu veux. Les mots que tu connais déjà dans VocabEN passent en premier.</p><p><b>« Entendu »</b> : le mot revient de plus en plus tard, après 4 jours, puis 2 semaines, 1 mois, 3 mois et 6 mois, dans une autre scène quand il y en a une.</p><p><b>« Pas entendu »</b> : la même scène revient le lendemain.</p><p><b>Par mot</b> et <b>Par film</b> servent à choisir toi-même. Ta réponse y compte aussi, mais tu peux écouter sans répondre.</p>';
 async function home(){show('home');const H=$('h'),aff=t=>$('aff').innerHTML=t,seen=W.filter(m=>P[m.m]).length;
 aff('<p>Tes mots, dans la bouche de tes personnages.</p>');
-if(!W.length){H.innerHTML='<h3>1. Installer les scènes</h3><p>Choisis le fichier oreille-scenes.json, enregistré dans tes téléchargements.</p><button class="go full" data-a="scenes">Installer les scènes</button>';return}
+if(!W.length){H.innerHTML='<h3>1. Saisir la clé des scènes</h3><p>Une seule fois sur ce téléphone. Les scènes arrivent ensuite toutes seules.</p>'+CLE;return}
 if(!Object.keys(vids).length){H.innerHTML='<h3>2. Indiquer le dossier des vidéos</h3><p>Ouvre le dossier d\'une série, touche « Utiliser ce dossier », puis autorise l\'accès. Tu pourras ensuite ajouter les autres, un par un. Les vidéos restent où elles sont.</p><button class="go full" data-a="dir">Choisir le dossier</button>'+FB;return}
 const q=plan(),d=today(),pc=Math.round(100*seen/W.length);
 if(d.n)aff(`<div class="pl" aria-hidden="true">${'<i class="on"></i>'.repeat(Math.min(d.n,10))}</div><p>${pl(d.n,'scène écoutée','scènes écoutées')} aujourd'hui</p>`);
@@ -142,7 +153,7 @@ H.innerHTML=(q.next?`<button class="go full" data-a="start">${d.n?'Continuer la 
 +`<div class="bil"><p><b>${seen}</b> sur ${pl(W.length,'mot')} déjà entendus</p><div class="bar" role="img" aria-label="${pc} %"><i style="width:${pc}%"></i></div></div>`}
 const FB='<div id="fb" hidden><p class="dim">En attendant, tu peux choisir les vidéos pour cette fois seulement.</p><button data-a="files">Choisir des vidéos</button></div>';
 function regl(){const no=need().filter(e=>!vids[e]);$('regl').innerHTML=`<h1>Réglages</h1><h2>Vidéos</h2>${dirs.length?`<p>${dirs.length>1?'Dossiers ouverts':'Dossier ouvert'} : ${esc(dirs.map(d=>d.name).join(', '))}.</p>`:'<p>Aucun dossier ouvert.</p>'}${no.length?`<p>Il manque : ${esc(series(no))}.</p>`:W.length?'<p class="dim">Tous les épisodes utiles sont là.</p>':''}<button data-a="dir">Ajouter un dossier</button>${FB}
-<h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}. Un nouveau fichier remplace celui-ci, et ta progression est conservée.`:'Aucune scène installée.'}</p><button data-a="scenes">Installer un fichier de scènes</button><h2>VocabEN</h2><div id="rv"></div>${GUIDE}`;avancement()}
+<h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}.`:'Aucune scène installée.'} ${avecCle?'Les nouveaux lots arrivent tout seuls.':'Saisis la clé pour recevoir tous les lots.'}</p>${avecCle?'':CLE}<h2>VocabEN</h2><div id="rv"></div>${GUIDE}`;avancement()}
 /* Scène */
 let cur=null,q=[],libre=false,open=false,rate=1,end=null,run=0,url=null,ep=null,sync=get('cale',{});
 const off=()=>sync[ep]||0;
@@ -168,7 +179,7 @@ $('scene').innerHTML=head+cx(s.av)+s.li.map(([e,f])=>`<p class="en" lang="en">${
 <details><summary class="lnk">L'extrait est décalé</summary><p class="dim">Le réglage vaut pour tout l'épisode.</p><div class="row two"><button data-a="early">Il commence trop tôt</button><button data-a="late">Il commence trop tard</button></div></details>`}
 const after=(t)=>{$('ans').innerHTML=`<p role="status">${t}</p>`+(libre?'<button class="go full" data-a="quit">Revenir à la liste</button>':'<button class="go full" data-a="next">Scène suivante</button><button class="full" data-a="stop" style="margin-top:8px">Arrêter là</button>');$('ans').scrollIntoView({block:'nearest'})};
 const start=()=>{const m=plan().next;if(!m){home();return}begin(m,pick(m),false)};
-const A={copie:async()=>{const c=code();try{await navigator.clipboard.writeText(c);$('cop').textContent='Copié. Colle-le dans la conversation avec Claude.'}catch{$('cop').innerHTML='Copie ce texte et colle-le dans la conversation :<textarea rows="5" readonly></textarea>';$('cop').querySelector('textarea').value=c;$('cop').querySelector('textarea').select()}},scenes:()=>$('fs').click(),dir:choose,files:()=>$('fv').click(),start,next:start,stop:()=>go('home'),quit:()=>{const y=cur.y||0;go(cur.from||'mots');scrollTo(0,y)},
+const A={copie:async()=>{const c=code();try{await navigator.clipboard.writeText(c);$('cop').textContent='Copié. Colle-le dans la conversation avec Claude.'}catch{$('cop').innerHTML='Copie ce texte et colle-le dans la conversation :<textarea rows="5" readonly></textarea>';$('cop').querySelector('textarea').value=c;$('cop').querySelector('textarea').select()}},dir:choose,files:()=>$('fv').click(),start,next:start,stop:()=>go('home'),quit:()=>{const y=cur.y||0;go(cur.from||'mots');scrollTo(0,y)},
 all:()=>play(cur.s.s,cur.s.e),line:()=>play(cur.s.a-.1,cur.s.z+.15),slow:()=>{rate=rate<1?1:.75;const b=document.querySelector('[data-a=slow]');b.textContent=rate<1?'Vitesse normale':'Plus lentement';b.setAttribute('aria-pressed',rate<1);v.playbackRate=rate},
 open:()=>{cur.mine=$('mine').value.trim();open=true;draw();play(cur.s.a-.1,cur.s.z+.15)},
 yes:()=>{const p=result(cur.m,true,cur.s);after(`Il revient ${quand(p.due)}, ${scenesOf(cur.m).length>1?'dans une autre scène':'dans cette même scène'}.`)},
@@ -197,8 +208,10 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v)
 
 // Le service worker de VocabEN garde la dernière page ouverte sous /vocaben/ comme page hors ligne : on lui rend la sienne.
 async function tidy(){if(!('caches'in window))return;for(const n of await caches.keys()){if(!n.startsWith('vocaben-'))continue;const k=await caches.open(n),r=await fetch('../index.html',{cache:'no-cache'});if(r.ok)await k.put(new URL('../index.html',location.href).href,r)}}
-(async()=>{try{W=(await load('scenes'))?.mots||[];dirs=await load('dirs')||[];vids=await load('vids2')||{};
+(async()=>{try{const S0=await load('scenes');W=S0?.mots||[];lotV=S0?.version||0;dirs=await load('dirs')||[];vids=await load('vids2')||{};
 // Première version : un seul dossier
-if(!dirs.length){const d=await load('dir'),f=await load('vids')||{};if(d){dirs=[d];for(const id in f)vids[id]={h:f[id],d:0};await store('dirs',dirs);await store('vids2',vids)}}}catch(e){console.warn(e);fail(`La mémoire de l'appli n'a pas pu être lue (${e.name}). Envoie ce message à Claude.`)}resend();home();setTimeout(()=>tidy().catch(()=>{}),3000)})();
+if(!dirs.length){const d=await load('dir'),f=await load('vids')||{};if(d){dirs=[d];for(const id in f)vids[id]={h:f[id],d:0};await store('dirs',dirs);await store('vids2',vids)}}}catch(e){console.warn(e);fail(`La mémoire de l'appli n'a pas pu être lue (${e.name}). Envoie ce message à Claude.`)}resend();
+const lien=location.hash.match(/cle=([\w-]+)/)?.[1];if(lien)history.replaceState(null,'',location.pathname);
+let cle=await load('cle').catch(()=>null);home();if(lien&&lien!==cle&&await ouvrir(lien)){cle=lien;home()}else if(cle&&lotV<LOT&&await ouvrir(cle))home();avecCle=!!cle;setTimeout(()=>tidy().catch(()=>{}),3000)})();
 }
 </script></body></html>
