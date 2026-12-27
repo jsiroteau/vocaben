@@ -94,7 +94,7 @@ catch(e){back();fail(`La lecture du dossier a échoué (${e.name}). Envoie ce me
 $('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id&&!vids[id])vids[id]={h:f,d:-1}}e.target.value='';fail('');home()};
 /* Scènes : déposées chiffrées dans le dépôt (scenes-LOT.bin : 12 octets d'IV puis AES-GCM), lues avec la clé gardée sur l'appareil.
    Un nouveau lot = nouveau fichier et LOT augmenté ici : il s'installe seul à l'ouverture suivante. */
-const LOT=31;let lotV=0;
+const LOT=32;let lotV=0;
 const net=c=>c.toLowerCase().replace(/[^a-z0-9]/g,'');
 async function lire(cle){const r=await fetch(`scenes-${LOT}.bin`);if(!r.ok)throw Error('reseau');const b=new Uint8Array(await r.arrayBuffer());
 const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oreille:'+net(cle))),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
@@ -168,9 +168,11 @@ let cur=null,q=[],libre=false,open=false,rate=1,end=null,run=0,url=null,ep=null,
 const off=()=>sync[ep]||0;
 /* fz, fe : secondes à jouer après la réplique et après la scène, selon l'écart avec le sous-titre suivant (voir fins() dans tools/oreille.py).
    bords[scène] = [secondes ajoutées avant, secondes ajoutées après], pour cette scène seulement */
-let bords=get('bords',{});const bd=()=>bords[cur.s.id]||[0,0];
+// Le réglage tombe quand Claude a corrigé la scène (sig change), pour ne pas compter deux fois
+const sig=s=>[s.s,s.e,s.a,s.z,s.fz,s.fe].join('|');let bords=get('bords',{});if(bords['to-drop-out-of--2']?.length===2)delete bords['to-drop-out-of--2'];
+const bd=()=>{const b=bords[cur.s.id];return b&&(!b[2]||b[2]===sig(cur.s))?b.slice(0,2):[0,0]};
 const replique=()=>play(cur.s.a-.2-bd()[0],cur.s.z+(cur.s.fz??.4)+bd()[1]),scene=()=>play(cur.s.s-.3-bd()[0],cur.s.e+(cur.s.fe??.4)+bd()[1]);
-function allonge(i,d){const b=[...bd()];b[i]=+(b[i]+d).toFixed(1);bords[cur.s.id]=b;put('bords',bords);$('dv').textContent=dit();replique()}
+function allonge(i,d){const b=[...bd()];b[i]=+(b[i]+d).toFixed(1);b[2]=sig(cur.s);bords[cur.s.id]=b;put('bords',bords);$('dv').textContent=dit();replique()}
 async function begin(m,s,free,y=0){libre=free;if(!await allowed(s.ep,true)){home();fail("Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».");return}
 cur={m,s,mine:'',from:tab,y};open=false;rate=1;end=null;v.pause();show('scene');draw();
 if(ep!==s.ep){let f;try{f=await fileOf(s.ep)}catch(e){home();fail(`« ${title(s.ep)} » n'a pas pu être ouvert (${e.name}). Envoie ce message à Claude.`);return}if(!f){home();fail(`Je ne trouve plus « ${title(s.ep)} ». Ajoute à nouveau son dossier.`);return}
