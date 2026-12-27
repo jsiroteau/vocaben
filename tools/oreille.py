@@ -26,11 +26,20 @@ def unites(cues):
         else:c=dict(a=x['a'],z=x['z'],t=t)
         if re.search(r'[.!?♪*]["”\']?$',t) and (not t.endswith('...') or len(c['t'])>90):out.append(c);c=None
     return out+([c] if c else [])
+def fins(D,s):
+    """Ajoute fz et fe : secondes à jouer après z (réplique) et e (scène). Sous-titres enchaînés (moins de 0,1 s) : 0,4 s, car la voix déborde ;
+    sinon jusqu'au sous-titre suivant, entre 0,2 et 0,6 s, pour ne pas entendre la phrase d'après."""
+    c=D.get(s['ep']+'-perso') or D[s['ep']];c=c['cues'] if isinstance(c,dict) else c
+    for k,f,d in(('z','fz',0),('e','fe',.15)):
+        i=min(range(len(c)),key=lambda i:abs(c[i]['z']+decal(s['ep'],c[i]['a'])-s[k]+d));z=c[i]['z']+decal(s['ep'],c[i]['a'])
+        g=c[i+1]['a']-c[i]['z'] if i+1<len(c) else 9
+        s[f]=.4 if abs(z-s[k]+d)>.5 else round(max(0,z+(.4 if g<.1 else min(.6,max(.2,g+.03)))-s[k]),2)
+    return s
 def scene(D,ep,i0,t0,t1,i1,w,fr,ex,son,id):
     """Scène des unités i0 à i1, réplique t0 à t1, fr : une traduction par unité."""
     ep=ab(ep);u=unites(D.get(ep+'-perso') or D[ep])[i0:i1+1];assert len(u)==len(fr),(ep,i0,len(u),len(fr));o=decal(ep,u[0]['a'])
     L=[[re.sub(r'^— ','',x['t']) if x['t'].count('— ')==1 else x['t'],f] for x,f in zip(u,fr)];a,b=t0-i0,t1-i0
-    return dict(id=id,ep=ep,s=round(u[0]['a']-.05+o,2),e=round(u[-1]['z']+.15+o,2),a=round(u[a]['a']+o,2),z=round(u[b]['z']+o,2),w=w,av=L[:a],li=L[a:b+1],ap=L[b+1:],ex=ex,son=son)
+    return fins(D,dict(id=id,ep=ep,s=round(u[0]['a']-.05+o,2),e=round(u[-1]['z']+.15+o,2),a=round(u[a]['a']+o,2),z=round(u[b]['z']+o,2),w=w,av=L[:a],li=L[a:b+1],ap=L[b+1:],ex=ex,son=son))
 def aes():
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     return AESGCM(hashlib.sha256(('oreille:'+re.sub('[^a-z0-9]','',os.environ['OREILLE_CLE'].lower())).encode()).digest())
