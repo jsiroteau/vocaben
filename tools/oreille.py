@@ -8,8 +8,8 @@ SUBS.json : {épisode: [{a, z, t}]}, tiré de la base de la Revue. Dans un scrip
 import sys,os,re,json,glob,hashlib
 O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','oreille')
 ab=lambda e:e.replace('G','the-good-wife-s1').replace('B','big-little-lies-s1').replace('S','the-split-s1').replace('L','landman-s1').replace('P','pride-and-prejudice-s1').replace('D','the-diplomat-s1').replace('T','the-big-short-s1')
-# Décalages posés par Jennifer dans la Revue, puis E6 et E8 d'après le sondage (E6 : point de bascule supposé, entre 1 640 et 2 217 s) : (temps du texte, secondes à ajouter)
-PTS={'the-good-wife-s1e8':[(226,-1.4),(1672,-1.0)],'the-good-wife-s1e6':[(1980,-1.5),(1981,0)],'the-good-wife-s1e15':[(0,.5)],'the-good-wife-s1e7':[(0,-1.16)],'the-good-wife-s1e9':[(0,-1.38)],'the-good-wife-s1e4':[(391,.3),(2276,1.9)],'the-good-wife-s1e18':[(265,.5),(1260,1.86),(2274,-.99)]}
+# Décalages posés par Jennifer dans la Revue, puis E2, E6, E8, E9 et E15 d'après le sondage (points de bascule supposés, à remplacer par l'analyse du son) : (temps du texte, secondes à ajouter)
+PTS={'the-good-wife-s1e2':[(950,-.3),(951,-1)],'the-good-wife-s1e8':[(670,-1.4),(671,0),(1410,0),(1411,-1.05)],'the-good-wife-s1e6':[(140,0),(141,-1.4),(1920,-1.4),(1921,0)],'the-good-wife-s1e15':[(1830,-1.0),(1831,1.0)],'the-good-wife-s1e7':[(0,-1.16)],'the-good-wife-s1e9':[(1300,-.65),(1301,-1.38)],'the-good-wife-s1e4':[(391,.3),(2276,1.9)],'the-good-wife-s1e18':[(265,.5),(1260,1.86),(2274,-.99)]}
 def decal(ep,t):
     p=PTS.get(ep,[(0,0)])
     if t<=p[0][0]:return p[0][1]
