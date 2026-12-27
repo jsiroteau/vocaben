@@ -54,6 +54,7 @@ nav button{flex:1;max-width:200px;background:none;border:0;color:var(--dim);padd
 <section id="mots" hidden></section>
 <section id="films" hidden></section>
 <section id="regl" hidden></section>
+<section id="sonde" hidden></section><!-- SONDAGE, temporaire -->
 <input type="file" id="fv" accept="video/*" multiple hidden>
 </main>
 <nav role="tablist" aria-label="Rubriques"><button role="tab" data-v="home">Séance</button><button role="tab" data-v="mots">Par mot</button><button role="tab" data-v="films">Par film</button><button role="tab" data-v="regl">Réglages</button></nav>
@@ -162,7 +163,7 @@ H.innerHTML=(q.next?`<button class="go full" data-a="start">${d.n?'Continuer la 
 +`<div class="bil"><p><b>${seen}</b> sur ${pl(W.length,'mot')} déjà entendus</p><div class="bar" role="img" aria-label="${pc} %"><i style="width:${pc}%"></i></div></div>`}
 const FB='<div id="fb" hidden><p class="dim">En attendant, tu peux choisir les vidéos pour cette fois seulement.</p><button data-a="files">Choisir des vidéos</button></div>';
 function regl(){const no=need().filter(e=>!vids[e]);$('regl').innerHTML=`<h1>Réglages</h1><h2>Vidéos</h2>${dirs.length?`<p>${dirs.length>1?'Dossiers ouverts':'Dossier ouvert'} : ${esc(dirs.map(d=>d.name).join(', '))}.</p>`:'<p>Aucun dossier ouvert.</p>'}${no.length?`<p>Il manque : ${esc(series(no))}.</p>`:W.length?'<p class="dim">Tous les épisodes utiles sont là.</p>':''}<button data-a="dir">Ajouter un dossier</button>${FB}
-<h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}.`:'Aucune scène installée.'} ${avecCle?'Les nouveaux lots arrivent tout seuls.':'Saisis la clé pour recevoir tous les lots.'}</p>${avecCle?'':CLE}<p class="dim">Lot ${lotV}. Page du ${new Date(document.lastModified).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}.</p><h2>VocabEN</h2><div id="rv"></div><h2>Signalements</h2>${SG.length?`<p class="dim">Supprime une ligne quand le problème est réglé. Une scène écartée revient alors dans tes séances.</p>${SG.map(x=>`<div class="sig"><p><b lang="en">${esc(x.m)}</b>, ${esc(title(x.ep))}, à ${x.t}<br><span class="dim">${TYPES[x.k]}${x.off?', scène écartée':''}${x.n?'. '+esc(x.n):''}</span></p><button data-x="${esc(x.id)}" aria-label="Supprimer le signalement de ${esc(x.m)}">Supprimer</button></div>`).join('')}`:'<p>Aucun signalement. Le lien « Signaler un problème » se trouve sous chaque phrase.</p>'}${ajustes().length?`<p>${pl(ajustes().length,'scène ajustée','scènes ajustées')} au début ou à la fin.</p>`:''}${SG.length||ajustes().length?'<button class="go" data-a="copsig" style="margin-top:12px">Copier pour Claude</button><div id="sgc" role="status"></div>':''}${GUIDE}`;avancement()}
+<h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}.`:'Aucune scène installée.'} ${avecCle?'Les nouveaux lots arrivent tout seuls.':'Saisis la clé pour recevoir tous les lots.'}</p>${avecCle?'':CLE}<p class="dim">Lot ${lotV}. Page du ${new Date(document.lastModified).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}.</p><h2>VocabEN</h2><div id="rv"></div><h2>Signalements</h2>${SG.length?`<p class="dim">Supprime une ligne quand le problème est réglé. Une scène écartée revient alors dans tes séances.</p>${SG.map(x=>`<div class="sig"><p><b lang="en">${esc(x.m)}</b>, ${esc(title(x.ep))}, à ${x.t}<br><span class="dim">${TYPES[x.k]}${x.off?', scène écartée':''}${x.n?'. '+esc(x.n):''}</span></p><button data-x="${esc(x.id)}" aria-label="Supprimer le signalement de ${esc(x.m)}">Supprimer</button></div>`).join('')}`:'<p>Aucun signalement. Le lien « Signaler un problème » se trouve sous chaque phrase.</p>'}${ajustes().length?`<p>${pl(ajustes().length,'scène ajustée','scènes ajustées')} au début ou à la fin.</p>`:''}${SG.length||ajustes().length?'<button class="go" data-a="copsig" style="margin-top:12px">Copier pour Claude</button><div id="sgc" role="status"></div>':''}<h2>Coupures</h2><p>Quelques répliques à écouter, pour corriger les débuts et les fins mal placés.</p><button data-a="sonde">Sondage des coupures</button>${GUIDE}`;avancement()}
 /* Scène */
 let cur=null,q=[],libre=false,open=false,rate=1,end=null,run=0,url=null,ep=null,sync=get('cale',{});
 const off=()=>sync[ep]||0;
@@ -170,15 +171,17 @@ const off=()=>sync[ep]||0;
    bords[scène] = [secondes ajoutées avant, secondes ajoutées après], pour cette scène seulement */
 // Le réglage tombe quand Claude a corrigé la scène (sig change), pour ne pas compter deux fois
 const sig=s=>[s.s,s.e,s.a,s.z,s.fz,s.fe].join('|');let bords=get('bords',{});if(bords['to-drop-out-of--2']?.length===2)delete bords['to-drop-out-of--2'];
-const bd=()=>{const b=bords[cur.s.id];return b&&(!b[2]||b[2]===sig(cur.s))?b.slice(0,2):[0,0]};
+const bdDe=s=>{const b=bords[s.id];return b&&(!b[2]||b[2]===sig(s))?b.slice(0,2):[0,0]},bd=()=>bdDe(cur.s);
 const replique=()=>play(cur.s.a-.2-bd()[0],cur.s.z+(cur.s.fz??.4)+bd()[1]),scene=()=>play(cur.s.s-.3-(cur.s.av?.length?0:bd()[0]),cur.s.e+(cur.s.fe??.4)+(cur.s.ap?.length?0:bd()[1]));
 function allonge(i,d){const b=[...bd()];b[i]=+(b[i]+d).toFixed(1);b[2]=sig(cur.s);bords[cur.s.id]=b;put('bords',bords);$('db').textContent=ditB();replique()}
 // Ajustements encore en vigueur, avec leur mot et leur scène
 const ajustes=()=>W.flatMap(m=>m.sc.map(s=>({m,s,b:bords[s.id]}))).filter(x=>x.b&&(x.b[0]||x.b[1])&&(!x.b[2]||x.b[2]===sig(x.s)))
+// Charge la vidéo de la scène ; renvoie le message d'erreur, ou rien
+let fich=null;async function ouvreEp(s){if(ep===s.ep)return'';let f;try{f=await fileOf(s.ep)}catch(e){return`« ${title(s.ep)} » n'a pas pu être ouvert (${e.name}). Envoie ce message à Claude.`}if(!f)return`Je ne trouve plus « ${title(s.ep)} ». Ajoute à nouveau son dossier.`;
+if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);fich=f;ep=s.ep;v.src=url;await new Promise(r=>{v.addEventListener('loadedmetadata',r,{once:true});v.addEventListener('error',r,{once:true})});return''}
 async function begin(m,s,free,y=0){libre=free;if(!await allowed(s.ep,true)){home();fail("Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».");return}
 cur={m,s,mine:'',from:tab,y};open=false;rate=1;end=null;v.pause();show('scene');draw();
-if(ep!==s.ep){let f;try{f=await fileOf(s.ep)}catch(e){home();fail(`« ${title(s.ep)} » n'a pas pu être ouvert (${e.name}). Envoie ce message à Claude.`);return}if(!f){home();fail(`Je ne trouve plus « ${title(s.ep)} ». Ajoute à nouveau son dossier.`);return}
-if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);ep=s.ep;v.src=url;await new Promise(r=>{v.addEventListener('loadedmetadata',r,{once:true});v.addEventListener('error',r,{once:true})})}
+const er=await ouvreEp(s);if(er){home();fail(er);return}
 if(cur.s===s&&!$('scene').hidden)scene()}
 async function play(a,z){const n=++run;fail('');end=null;v.pause();v.playbackRate=rate;a+=off();z+=off();
 await new Promise(r=>{const t=setTimeout(r,8000);v.addEventListener('seeked',()=>{clearTimeout(t);r()},{once:true});v.currentTime=Math.max(0,a)});if(n!==run)return;end=z;
@@ -186,7 +189,7 @@ try{await v.play()}catch(e){if(n===run&&e.name!=='AbortError')fail("La lecture n
 const watch=()=>{if(end!=null&&v.currentTime>=end){end=null;v.pause()}requestAnimationFrame(watch)};requestAnimationFrame(watch);
 v.addEventListener('timeupdate',()=>{if(end!=null&&v.currentTime>=end){end=null;v.pause()}});
 v.addEventListener('error',()=>{if(v.getAttribute('src'))fail(`Ton téléphone n'a pas pu lire « ${title(ep)} » (erreur ${v.error?.code??'inconnue'}). Envoie ce message à Claude.`)});
-v.onclick=()=>v.paused?scene():(end=null,v.pause());
+v.onclick=()=>v.paused?($('sonde').hidden?scene():SONDE.joue()):(end=null,v.pause());
 const hl=(t,w)=>{const L=t.toLowerCase(),x=w.toLowerCase();let o='',i=0,p;while((p=L.indexOf(x,i))>=0){o+=esc(t.slice(i,p))+'<mark>'+esc(t.slice(p,p+w.length))+'</mark>';i=p+w.length}return o+esc(t.slice(i))};
 const cx=L=>(L||[]).map(([e,f])=>`<p class="en cx" lang="en">${esc(e)}</p><p class="fr cx">${esc(f)}</p>`).join('');
 const sound=()=>`<div class="row two"><button class="${open?'':'go'}" data-a="all">Toute la scène</button><button data-a="line">La réplique</button><button data-a="slow" aria-pressed="${rate<1}">${rate<1?'Vitesse normale':'Plus lentement'}</button></div>`;
@@ -199,8 +202,13 @@ $('scene').innerHTML=head+cx(s.av)+s.li.map(([e,f])=>`<p class="en" lang="en">${
 <div id="dec" hidden><p>La réplique va de <b lang="en">« ${esc(bout(s.li[0][0],1))} »</b> à <b lang="en">« ${esc(bout(s.li.at(-1)[0],0))} »</b>. Règle jusqu'à entendre ces mots, sans rien de coupé.</p><div class="row two"><button data-a="early">Il commence trop tôt</button><button data-a="late">Il commence trop tard</button></div><p class="dim" id="dv" role="status">${dit()}</p><button class="lnk" data-a="zero">Revenir au réglage d'origine</button></div>
 <textarea id="sgt" rows="2" aria-label="Précision" placeholder="Une précision, si tu veux"></textarea><label class="ch"><input type="checkbox" id="sgo"> Ne plus me montrer cette scène</label><button class="full" data-a="signaler">Enregistrer le signalement</button><p id="sgm" role="status"></p></details>`}
 const after=(t)=>{$('ans').innerHTML=`<p role="status">${t}</p>`+(libre?'<button class="go full" data-a="quit">Revenir à la liste</button>':'<button class="go full" data-a="next">Scène suivante</button><button class="full" data-a="stop" style="margin-top:8px">Arrêter là</button>');$('ans').scrollIntoView({block:'nearest'})};
+/* SONDAGE, temporaire : module chargé à la demande depuis Réglages (sondage.js) */
+async function sonde(){fail('');if(!W.length||!Object.keys(vids).length){fail("Installe d'abord les scènes et le dossier des vidéos, dans « Séance ».");scrollTo(0,0);return}
+if(typeof SONDE==='function'||!window.SONDE){try{await new Promise((ok,no)=>{const x=document.createElement('script');x.src='sondage.js?v=1';x.onload=ok;x.onerror=no;document.head.append(x)})}catch{fail("Le sondage n'a pas pu être chargé. Vérifie ta connexion et réessaie.");scrollTo(0,0);return}
+window.SONDE=window.SONDE({$,v,esc,get,put,pl,mix,SHOWS,has,fail,play,W:()=>W,regle:bdDe,off:s=>sync[s.ep]||0,lot:()=>lotV,fichier:()=>fich,ouvre:async s=>await allowed(s.ep,true)?ouvreEp(s):"Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».",
+regler:(s,d)=>{if(d.some(Boolean))bords[s.id]=[...d,sig(s)];else delete bords[s.id];put('bords',bords)},stop:()=>{run++;end=null;rate=1;v.pause()},montre:(x,video)=>{show(x);$('scr').hidden=!video},regl:()=>go('regl'),liste:()=>SONDE.liste()})}SONDE.liste()}
 const start=()=>{const m=plan().next;if(!m){home();return}begin(m,pick(m),false)};
-const A={copie:async()=>{const c=code();try{await navigator.clipboard.writeText(c);$('cop').textContent='Copié. Colle-le dans la conversation avec Claude.'}catch{$('cop').innerHTML='Copie ce texte et colle-le dans la conversation :<textarea rows="5" readonly></textarea>';$('cop').querySelector('textarea').value=c;$('cop').querySelector('textarea').select()}},dir:choose,files:()=>$('fv').click(),start,next:start,stop:()=>go('home'),quit:()=>{const y=cur.y||0;go(cur.from||'mots');scrollTo(0,y)},
+const A={sonde,copie:async()=>{const c=code();try{await navigator.clipboard.writeText(c);$('cop').textContent='Copié. Colle-le dans la conversation avec Claude.'}catch{$('cop').innerHTML='Copie ce texte et colle-le dans la conversation :<textarea rows="5" readonly></textarea>';$('cop').querySelector('textarea').value=c;$('cop').querySelector('textarea').select()}},dir:choose,files:()=>$('fv').click(),start,next:start,stop:()=>go('home'),quit:()=>{const y=cur.y||0;go(cur.from||'mots');scrollTo(0,y)},
 all:()=>scene(),line:()=>replique(),slow:()=>{rate=rate<1?1:.75;const b=document.querySelector('[data-a=slow]');b.textContent=rate<1?'Vitesse normale':'Plus lentement';b.setAttribute('aria-pressed',rate<1);v.playbackRate=rate},
 open:()=>{cur.mine=$('mine').value.trim();open=true;draw();replique()},
 yes:()=>{const p=result(cur.m,true,cur.s);after(`Il revient ${quand(p.due)}, ${scenesOf(cur.m).length>1?'dans une autre scène':'dans cette même scène'}.`)},
@@ -239,8 +247,8 @@ $('films').innerHTML=!W.length?empty('Par film'):'<h1>Par film</h1>'+Object.keys
 /* Touche « Retour » du téléphone : scène → liste → accueil, puis sortie. prof = nombre d'écrans ouverts au-dessus de l'accueil */
 history.scrollRestoration='manual';let prof=history.state?.d||0;
 function empile(t){if(t<prof)history.go(t-prof);while(prof<t)history.pushState({d:++prof},'');prof=t}
-addEventListener('popstate',e=>{const d=e.state?.d||0;if(d===prof)return;const plus=d>prof;prof=d;if(plus)return;if(d&&!$('scene').hidden&&libre)A.quit();else go('home')});
-function show(x){empile(x==='home'?0:x==='scene'&&libre?2:1);for(const i of['home','scene','mots','films','regl'])$(i).hidden=i!==x;$('scr').hidden=x!=='scene';if(x!=='scene'){run++;end=null;v.pause()}if(x!=='scene'){tab=x;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===x))}scrollTo(0,0)}
+addEventListener('popstate',e=>{const d=e.state?.d||0;if(d===prof)return;const plus=d>prof;prof=d;if(plus)return;if(!$('sonde').hidden)SONDE.enCours()?SONDE.liste():go('regl');else if(d&&!$('scene').hidden&&libre)A.quit();else go('home')});
+function show(x){empile(x==='home'?0:x==='scene'&&libre||x==='sonde'?2:1);for(const i of['home','scene','mots','films','regl','sonde'])$(i).hidden=i!==x;$('scr').hidden=x!=='scene';if(x!=='scene'){run++;end=null;v.pause()}if(x!=='sonde'&&window.SONDE?.quitte)SONDE.quitte();if(x!=='scene'&&x!=='sonde'){tab=x;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===x))}scrollTo(0,0)}
 function go(x){fail('');if(x==='home')return home();show(x);x==='mots'?mots():x==='films'?films():regl()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
