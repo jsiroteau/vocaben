@@ -8,8 +8,30 @@ SUBS.json : {épisode: [{a, z, t}]}, tiré de la base de la Revue. Dans un scrip
 import sys,os,re,json,glob,hashlib
 O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','oreille')
 ab=lambda e:e.replace('G','the-good-wife-s1').replace('B','big-little-lies-s1').replace('S','the-split-s1').replace('L','landman-s1').replace('P','pride-and-prejudice-s1').replace('D','the-diplomat-s1').replace('T','the-big-short-s1')
-# Décalages posés par Jennifer dans la Revue, puis E2, E6, E8, E9 et E15 d'après le sondage (points de bascule supposés, à remplacer par l'analyse du son) : (temps du texte, secondes à ajouter)
-PTS={'the-good-wife-s1e2':[(950,-.3),(951,-1)],'the-good-wife-s1e8':[(670,-1.4),(671,0),(1410,0),(1411,-1.05)],'the-good-wife-s1e6':[(140,0),(141,-1.4),(1920,-1.4),(1921,0)],'the-good-wife-s1e15':[(1830,-1.0),(1831,1.0)],'the-good-wife-s1e7':[(0,-1.16)],'the-good-wife-s1e9':[(1300,-.65),(1301,-1.38)],'the-good-wife-s1e4':[(391,.3),(2276,1.9)],'the-good-wife-s1e18':[(265,.5),(1260,1.86),(2274,-.99)]}
+# Décalages des sous-titres de The Good Wife, par blocs : analyse du son faite par le téléphone de Jennifer (27 décembre), ajustée sur 58 répliques jugées à l'oreille : (temps du texte, secondes à ajouter)
+PTS={'the-good-wife-s1e1':[(0,0.1),(777,0.1),(783,-1.05),(1257,-1.05),(1263,0.2)],
+'the-good-wife-s1e2':[(0,-0.4),(997,-0.4),(1003,-0.75),(1837,-0.75),(1843,-1.2)],
+'the-good-wife-s1e3':[(0,0.05),(597,0.05),(603,-0.75),(1177,-0.75),(1183,0.3)],
+'the-good-wife-s1e4':[(0,0.3),(1317,0.3),(1323,1.3),(2137,1.3),(2143,1.65)],
+'the-good-wife-s1e5':[(0,-0.25),(2177,-0.25),(2183,0.65)],
+'the-good-wife-s1e6':[(0,0),(137,0),(143,-1.35),(1717,-1.35),(1723,0.2)],
+'the-good-wife-s1e7':[(0,-1.35),(557,-1.35),(563,-0.65),(1557,-0.65),(1563,-1.1),(2077,-1.1),(2083,-1.5),(2377,-1.5),(2383,0.1)],
+'the-good-wife-s1e8':[(0,-1.35),(652,-1.35),(658,0),(1397,0),(1403,-1.0)],
+'the-good-wife-s1e9':[(0,-0.8),(1037,-0.8),(1043,-0.6),(1577,-0.6),(1583,-0.95),(2097,-0.95),(2103,-1.4)],
+'the-good-wife-s1e10':[(0,-0.15),(397,-0.15),(403,-0.45),(1557,-0.45),(1563,0.55),(1957,0.55),(1963,0)],
+'the-good-wife-s1e11':[(0,0.7),(617,0.7),(623,0.2),(937,0.2),(943,-0.35),(2177,-0.35),(2183,-0.8)],
+'the-good-wife-s1e12':[(0,0.3),(457,0.3),(463,-0.95),(977,-0.95),(983,0.25),(1757,0.25),(1763,-0.85)],
+'the-good-wife-s1e13':[(0,0.7),(457,0.7),(463,-0.6),(1117,-0.6),(1123,-1.2),(1757,-1.2),(1763,-0.2)],
+'the-good-wife-s1e14':[(0,-0.7),(1997,-0.7),(2003,0.1)],
+'the-good-wife-s1e15':[(0,-0.4),(637,-0.4),(643,-0.8),(2197,-0.8),(2203,0.95)],
+'the-good-wife-s1e16':[(0,-0.45),(1597,-0.45),(1603,0.3)],
+'the-good-wife-s1e17':[(0,-0.9),(577,-0.9),(583,0.35),(1757,0.35),(1763,-0.2)],
+'the-good-wife-s1e18':[(0,0.4),(817,0.4),(823,1.0),(1652,1.0),(1658,-0.7)],
+'the-good-wife-s1e19':[(0,0.85),(397,0.85),(403,0.15),(1357,0.15),(1363,-0.55),(2197,-0.55),(2203,-0.1)],
+'the-good-wife-s1e20':[(0,-0.3),(557,-0.3),(563,-1.3),(1317,-1.3),(1323,-1.75),(2017,-1.75),(2023,0.1)],
+'the-good-wife-s1e21':[(0,-0.2),(1417,-0.2),(1423,-1.3),(2097,-1.3),(2103,-0.15)],
+'the-good-wife-s1e22':[(0,0.25),(497,0.25),(503,-0.45),(897,-0.45),(903,-1.1),(1027,-1.1),(1033,-0.45),(2037,-0.45),(2043,-0.35),(2077,-0.35),(2083,-1.3)],
+'the-good-wife-s1e23':[(0,-0.8),(1757,-0.8),(1763,0)]}
 def decal(ep,t):
     p=PTS.get(ep,[(0,0)])
     if t<=p[0][0]:return p[0][1]
