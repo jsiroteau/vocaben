@@ -48,7 +48,7 @@ nav button{flex:1;max-width:200px;background:none;border:0;color:var(--dim);padd
 </style></head><body>
 <div id="scr" class="stage" hidden><video id="v" playsinline preload="auto"></video><div class="seats"></div></div>
 <main>
-<p id="err" role="alert" hidden></p>
+<button class="go full" id="maj" data-a="maj" hidden style="margin-bottom:12px">Nouvelle version : toucher pour l'installer</button><p id="err" role="alert" hidden></p>
 <section id="home"><div class="stage"><div class="white"><h1>À l'oreille</h1><div id="aff"></div></div><div class="seats"></div></div><div id="h"></div></section>
 <section id="scene" hidden></section>
 <section id="mots" hidden></section>
@@ -162,7 +162,7 @@ H.innerHTML=(q.next?`<button class="go full" data-a="start">${d.n?'Continuer la 
 +`<div class="bil"><p><b>${seen}</b> sur ${pl(W.length,'mot')} déjà entendus</p><div class="bar" role="img" aria-label="${pc} %"><i style="width:${pc}%"></i></div></div>`}
 const FB='<div id="fb" hidden><p class="dim">En attendant, tu peux choisir les vidéos pour cette fois seulement.</p><button data-a="files">Choisir des vidéos</button></div>';
 function regl(){const no=need().filter(e=>!vids[e]);$('regl').innerHTML=`<h1>Réglages</h1><h2>Vidéos</h2>${dirs.length?`<p>${dirs.length>1?'Dossiers ouverts':'Dossier ouvert'} : ${esc(dirs.map(d=>d.name).join(', '))}.</p>`:'<p>Aucun dossier ouvert.</p>'}${no.length?`<p>Il manque : ${esc(series(no))}.</p>`:W.length?'<p class="dim">Tous les épisodes utiles sont là.</p>':''}<button data-a="dir">Ajouter un dossier</button>${FB}
-<h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}.`:'Aucune scène installée.'} ${avecCle?'Les nouveaux lots arrivent tout seuls.':'Saisis la clé pour recevoir tous les lots.'}</p>${avecCle?'':CLE}<h2>VocabEN</h2><div id="rv"></div><h2>Signalements</h2>${SG.length?`<p class="dim">Supprime une ligne quand le problème est réglé. Une scène écartée revient alors dans tes séances.</p>${SG.map(x=>`<div class="sig"><p><b lang="en">${esc(x.m)}</b>, ${esc(title(x.ep))}, à ${x.t}<br><span class="dim">${TYPES[x.k]}${x.off?', scène écartée':''}${x.n?'. '+esc(x.n):''}</span></p><button data-x="${esc(x.id)}" aria-label="Supprimer le signalement de ${esc(x.m)}">Supprimer</button></div>`).join('')}<button class="go" data-a="copsig" style="margin-top:12px">Copier mes signalements pour Claude</button><div id="sgc" role="status"></div>`:'<p>Aucun signalement. Le lien « Signaler un problème » se trouve sous chaque phrase.</p>'}${GUIDE}`;avancement()}
+<h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}.`:'Aucune scène installée.'} ${avecCle?'Les nouveaux lots arrivent tout seuls.':'Saisis la clé pour recevoir tous les lots.'}</p>${avecCle?'':CLE}<p class="dim">Lot ${lotV}. Page du ${new Date(document.lastModified).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}.</p><h2>VocabEN</h2><div id="rv"></div><h2>Signalements</h2>${SG.length?`<p class="dim">Supprime une ligne quand le problème est réglé. Une scène écartée revient alors dans tes séances.</p>${SG.map(x=>`<div class="sig"><p><b lang="en">${esc(x.m)}</b>, ${esc(title(x.ep))}, à ${x.t}<br><span class="dim">${TYPES[x.k]}${x.off?', scène écartée':''}${x.n?'. '+esc(x.n):''}</span></p><button data-x="${esc(x.id)}" aria-label="Supprimer le signalement de ${esc(x.m)}">Supprimer</button></div>`).join('')}<button class="go" data-a="copsig" style="margin-top:12px">Copier mes signalements pour Claude</button><div id="sgc" role="status"></div>`:'<p>Aucun signalement. Le lien « Signaler un problème » se trouve sous chaque phrase.</p>'}${GUIDE}`;avancement()}
 /* Scène */
 let cur=null,q=[],libre=false,open=false,rate=1,end=null,run=0,url=null,ep=null,sync=get('cale',{});
 const off=()=>sync[ep]||0;
@@ -206,7 +206,7 @@ after(y?'Il revient demain dans tes révisions VocabEN. La scène se rouvrira qu
 signaler:()=>{const k=document.querySelector('[name=sg]:checked')?.value,off=$('sgo').checked;if(!k&&!off&&!$('sgt').value.trim()){$('sgm').textContent='Choisis d\'abord le problème.';return}
 const{m,s}=cur;SG=SG.filter(x=>x.id!==s.id);SG.push({id:s.id,m:m.m,ep:s.ep,t:clock(s.s),k:k||'autre',n:$('sgt').value.trim(),off,c:sync[s.ep]||0,b:bd(),d:day()});put('signal',SG);$('sgm').textContent='Noté. '+(off?'La scène ne reviendra plus. ':'')+'Tu pourras copier tes signalements pour Claude dans « Réglages ».'},
 copsig:async()=>{const c='SIGNALEMENTS\n'+SG.map(x=>`${x.id} | ${title(x.ep)}, ${x.t} | ${TYPES[x.k]}${x.c?` | recalé de ${x.c} s`:''}${x.b?.some(Boolean)?` | début ${x.b[0]} s, fin ${x.b[1]} s (positif : allongé)`:''}${x.off?' | écartée':''}${x.n?' | '+x.n:''}`).join('\n');try{await navigator.clipboard.writeText(c);$('sgc').textContent='Copié. Colle-le dans la conversation avec Claude.'}catch{$('sgc').innerHTML='<textarea rows="5" readonly></textarea>';$('sgc').firstChild.value=c}},
-early:()=>shift(.5),late:()=>shift(-.5),zero:()=>{delete bords[cur.s.id];put('bords',bords);shift(-(sync[ep]||0))},deb:()=>allonge(0,.2),deb2:()=>allonge(0,-.2),fin:()=>allonge(1,.2),fin2:()=>allonge(1,-.2)};
+early:()=>shift(.5),late:()=>shift(-.5),zero:()=>{delete bords[cur.s.id];put('bords',bords);shift(-(sync[ep]||0))},maj:()=>location.reload(),deb:()=>allonge(0,.2),deb2:()=>allonge(0,-.2),fin:()=>allonge(1,.2),fin2:()=>allonge(1,-.2)};
 document.addEventListener('change',e=>{if(e.target.name==='sg')$('dec').hidden=e.target.value!=='cale'});
 const bout=(t,deb)=>{const w=t.split(' ');return w.length<6?t:deb?w.slice(0,4).join(' ')+'…':'…'+w.slice(-4).join(' ')};
 const dit=()=>{const o=sync[cur.s.ep]||0;return(o?`Épisode décalé de ${Math.abs(o).toLocaleString('fr-FR')} s vers ${o>0?'la suite':'le début'}.`:"Réglage d'origine.")+" Il vaut pour tout l'épisode."+(bd()[0]?` Début ${bd()[0]>0?'allongé':'raccourci'} de ${Math.abs(bd()[0]).toLocaleString('fr-FR')} s.`:'')+(bd()[1]?` Fin ${bd()[1]>0?'allongée':'raccourcie'} de ${Math.abs(bd()[1]).toLocaleString('fr-FR')} s.`:'')};
@@ -238,6 +238,12 @@ function show(x){empile(x==='home'?0:x==='scene'&&libre?2:1);for(const i of['hom
 function go(x){fail('');if(x==='home')return home();show(x);x==='mots'?mots():x==='films'?films():regl()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
+/* Nouvelle version de la page : date du fichier en ligne comparée à celle du fichier ouvert. À l'accueil, installation immédiate ; ailleurs, un bouton. */
+const ici=Date.parse(document.lastModified);let vuA=0;
+async function neuve(){if(Date.now()-vuA<30000)return;vuA=Date.now();try{const r=await fetch('./',{cache:'reload'}),d=Date.parse(r.headers.get('last-modified'));if(!r.ok||!(d>ici+1500))return;
+let deja;try{deja=sessionStorage.getItem('or_maj');sessionStorage.setItem('or_maj',d)}catch{deja=String(d)}
+if(!$('home').hidden&&deja!==String(d)&&!document.activeElement?.matches('input'))location.reload();else $('maj').hidden=false}catch{}}
+addEventListener('visibilitychange',()=>{if(!document.hidden)neuve()});setInterval(()=>{if(!document.hidden)neuve()},120000);neuve();
 // Le service worker de VocabEN garde la dernière page ouverte sous /vocaben/ comme page hors ligne : on lui rend la sienne.
 async function tidy(){if(!('caches'in window))return;for(const n of await caches.keys()){if(!n.startsWith('vocaben-'))continue;const k=await caches.open(n),r=await fetch('../index.html',{cache:'no-cache'});if(r.ok)await k.put(new URL('../index.html',location.href).href,r)}}
 (async()=>{try{const S0=await load('scenes');W=S0?.mots||[];lotV=S0?.version||0;dirs=await load('dirs')||[];vids=await load('vids2')||{};
