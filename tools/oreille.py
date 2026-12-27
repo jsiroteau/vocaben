@@ -26,14 +26,21 @@ def unites(cues):
         else:c=dict(a=x['a'],z=x['z'],t=t)
         if re.search(r'[.!?♪*]["”\']?$',t) and (not t.endswith('...') or len(c['t'])>90):out.append(c);c=None
     return out+([c] if c else [])
+# Bornes, d'après le sondage du 27 décembre (121 répliques jugées à l'oreille). Répliques enchaînées (moins de 0,6 s) : la fin dépend de la série.
+FIN={'landman':-.1,'the-split':-.1,'the-diplomat':-.1,'pride-and-prejudice':-.1,'the-big-short':-.2,'the-good-wife':.1,'big-little-lies':-.3}
+DEBUT={'landman':.4,'the-split':.35,'the-diplomat':.1,'big-little-lies':.1}
 def fins(D,s):
-    """Ajoute fz et fe : secondes à jouer après z (réplique) et e (scène). Sous-titres enchaînés (moins de 0,1 s) : 0,4 s, car la voix déborde ;
-    sinon jusqu'au sous-titre suivant, entre 0,2 et 0,6 s, pour ne pas entendre la phrase d'après."""
-    c=D.get(s['ep']+'-perso') or D[s['ep']];c=c['cues'] if isinstance(c,dict) else c
+    """Pose fz et fe (secondes à jouer après z, réplique, et après e, scène) et avance ou retarde a : la page joue à partir de a-0,2 et de s-0,3.
+    À appeler une seule fois, sur des temps de sous-titres bruts. Une scène jugée par Jennifer porte j=1 : ne pas la recalculer."""
+    if s.get('j'):return s
+    c=D.get(s['ep']+'-perso') or D[s['ep']];c=c['cues'] if isinstance(c,dict) else c;g=re.sub(r'-s\d+e\d+$','',s['ep']);n=len(c)
+    Z=[x['z']+decal(s['ep'],x['a']) for x in c];A=[x['a']+decal(s['ep'],x['a']) for x in c]
     for k,f,d in(('z','fz',0),('e','fe',.15)):
-        i=min(range(len(c)),key=lambda i:abs(c[i]['z']+decal(s['ep'],c[i]['a'])-s[k]+d));z=c[i]['z']+decal(s['ep'],c[i]['a'])
-        g=c[i+1]['a']-c[i]['z'] if i+1<len(c) else 9
-        s[f]=.4 if abs(z-s[k]+d)>.5 else round(max(0,z+(.4 if g<.1 else min(.6,max(.2,g+.03)))-s[k]),2)
+        i=min(range(n),key=lambda i:abs(Z[i]-s[k]+d));v=A[i+1]-Z[i] if i+1<n else 9
+        s[f]=.1 if abs(Z[i]-s[k]+d)>.5 else round(Z[i]+(.4 if v>=.6 else FIN.get(g,-.1)+max(0,v)/2)-s[k],2)
+    i=min(range(n),key=lambda i:abs(A[i]-s['a']));v=A[i]-Z[i-1] if i else 9
+    s['a']=round(s['a']+.2-(.5 if v>=1 else .3 if v>=.3 else DEBUT.get(g,.2)),2)
+    if not s['av']:s['s']=round(s['a']+.1,2)
     return s
 def scene(D,ep,i0,t0,t1,i1,w,fr,ex,son,id):
     """Scène des unités i0 à i1, réplique t0 à t1, fr : une traduction par unité."""
@@ -52,7 +59,7 @@ def publier(S):
     for m in S['mots']:
         assert m['m'] and m['k'] and m['l'] and m['sc'],m
         for s in m['sc']:
-            assert s['s']-.01<=s['a']<s['z']<=s['e']+.3,s['id'];assert any(s['w'].lower() in e.lower() for e,_ in s['li']),s['id'];assert all(e and f for e,f in s['av']+s['li']+s['ap']),s['id']
+            assert s['s']-.11<=s['a']<s['z']<=s['e']+.3,s['id'];assert s['z']+s['fz']>s['a']+.4,s['id'];assert any(s['w'].lower() in e.lower() for e,_ in s['li']),s['id'];assert all(e and f for e,f in s['av']+s['li']+s['ap']),s['id']
             if s['e']-s['s']>27:print('longue',s['id'],round(s['e']-s['s']))
     p=O+'/index.html';h=open(p,encoding='utf8').read();n=int(re.search(r'const LOT=(\d+)',h)[1])+1;S['version']=n;iv=os.urandom(12)
     d=aes().encrypt(iv,json.dumps(S,ensure_ascii=False,separators=(',',':')).encode(),None)

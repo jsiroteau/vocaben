@@ -4,10 +4,10 @@
    Nouveau tour (vérification après correction) : augmenter TOUR, ajuster PLAN, et au besoin remplir CIBLES (identifiants à faire entendre d'abord).
    Aucune réplique ici : les textes viennent des scènes installées sur l'appareil. */
 window.SONDE=(O=>{
-const TOUR=1,CIBLES=[];
+const TOUR=2,CIBLES=[];
 // Épisodes déjà recalés à la main : deux répliques au moins, à des endroits différents
-const RECALES=['the-good-wife-s1e4','the-good-wife-s1e18','big-little-lies-s1e1'];
-const PLAN={'landman':[20,30],'the-split':[12,15],'the-diplomat':[12,20],'pride-and-prejudice':[10,18],'the-big-short':[8,15],'the-good-wife':[8,15],'big-little-lies':[6,10]}; // [prévu, maximum], dans l'ordre d'écoute
+const RECALES=['the-good-wife-s1e6'];
+const PLAN={'landman':[5,8],'the-good-wife':[5,8],'big-little-lies':[5,8],'the-split':[5,8],'the-big-short':[5,8],'the-diplomat':[5,8],'pride-and-prejudice':[5,8]}; // [prévu, maximum], dans l'ordre d'écoute
 // Jugées à l'oreille avant le sondage (27 décembre) ; la première est déjà corrigée dans le lot 32 : écart par rapport au réglage d'avant
 const AVANT={'to-drop-out-of--2':[0,-.6],'a-challenge-1':[0,0]};
 const{$,esc,get,put,pl}=O,box=$('sonde'),r1=x=>Math.round(x*10)/10;
@@ -19,7 +19,7 @@ const sauve=()=>put('sondage',R);
 /* Ce qui peut distinguer une scène d'une autre. fz dit l'écart avec le sous-titre suivant (voir fins() dans tools/oreille.py). */
 function prepare(){const L=[],m={},v={};O.W().forEach(w=>w.sc.forEach(s=>{L.push(s);m[s.ep]=Math.max(m[s.ep]||0,s.a)}));
 const deb=s=>s.li.reduce((n,[e])=>n+e.length,0)/(s.z-s.a);for(const s of L)(v[serie(s)]??=[]).push(deb(s));for(const k in v)v[k].sort((a,b)=>a-b);
-A={};for(const s of L){const g=serie(s),q=v[g],p=Math.min(2,Math.floor(3*s.a/m[s.ep])),e=s.fz==null||s.fz===.4?'e':s.fz>.4?'s':'c',r=deb(s)<q[Math.floor(q.length/3)]?'l':deb(s)<q[Math.floor(2*q.length/3)]?'m':'r';
+A={};for(const s of L){const g=serie(s),q=v[g],p=Math.min(2,Math.floor(3*s.a/m[s.ep])),e=s.fz>=.39?'s':'e',r=deb(s)<q[Math.floor(q.length/3)]?'l':deb(s)<q[Math.floor(2*q.length/3)]?'m':'r';
 (A[g]??=[]).push({s,f:{ep:s.ep,pos:s.ep+p,tiers:'t'+p,gap:'g'+e,deb:'d'+r},c:e+r+p})}}
 const cle=s=>s.ep+Math.round(s.z);
 // Réponses utiles d'une série, avec les ajustements faits avant le sondage
@@ -27,7 +27,7 @@ function juges(g){const o=[];for(const x of A[g]||[]){const r=R[x.s.id];if(r){if
 if(TOUR>1)continue;const d=AVANT[x.s.id]||(O.regle(x.s).some(Boolean)?O.regle(x.s):null);if(d&&O.has(x.s))o.push({x,d,n:0})}return o.sort((a,b)=>a.n-b.n)}
 const grave=d=>d.some(v=>v>.05||v<=-.35),petit=d=>!grave(d)&&d.some(v=>Math.abs(v)>.05);
 function restants(g){const pris=new Set(Object.values(R).map(r=>r.ep+Math.round(r.z))),dej=new Set(juges(g).map(j=>j.x.s.id));
-return(A[g]||[]).filter(({s})=>O.has(s)&&!R[s.id]&&!dej.has(s.id)&&!pris.has(cle(s))&&s.z-s.a>=1&&s.z-s.a<=8)}
+return(A[g]||[]).filter(({s})=>O.has(s)&&!s.j&&!R[s.id]&&!dej.has(s.id)&&!pris.has(cle(s))&&s.z-s.a>=1&&s.z-s.a<=8)}
 function etat(g){const J=juges(g),n=J.length,[mi,ma]=PLAN[g],G=J.filter(j=>grave(j.d)).length,P=J.filter(j=>petit(j.d)).length,C=restants(g),e={g,n,G,P,C};
 if(!(A[g]||[]).some(x=>O.has(x.s)))return{...e,fin:'absente',reste:0};
 if(n>=mi&&!G&&P<2)return{...e,fin:'fiable',reste:0};
@@ -46,10 +46,10 @@ const suite=()=>{for(const g in PLAN){const e=etat(g);if(!e.fin){const s=choisit
 const DIT={fiable:'Coupures fiables',presque:'Quelques défauts seulement',faux:'À corriger',absente:'Vidéo absente du téléphone'};
 function duree(){const t=Object.values(R).map(r=>r.t).filter(t=>t>0).sort((a,b)=>a-b);return t.length<5?16:Math.max(8,Math.min(40,t.reduce((a,b)=>a+Math.min(b,60),0)/t.length))}
 const mn=n=>{const m=Math.ceil(n*duree()/60);return m<2?'environ 1 min':`environ ${m} min`};
-const fait=()=>Object.keys(R).length;
+const fait=()=>Object.values(R).filter(r=>r.tour===TOUR).length;
 function liste(){cur=null;prepare();O.stop();O.montre('sonde');const E=Object.keys(PLAN).map(etat),r=E.reduce((a,e)=>a+e.reste,0),nom=g=>O.SHOWS.find(s=>s[0]===g)[1],n=fait();
 box.innerHTML=`<button class="lnk" data-q="regl" style="margin-top:0">‹ Réglages</button><h1>Sondage des coupures</h1>`+
-(r?`<p>Écoute, puis dis si la réplique commence et finit au bon endroit. Tu peux arrêter quand tu veux, tout est gardé.</p><button class="go full" data-q="suite">${n?'Continuer':'Commencer'}</button><p class="dim" style="text-align:center;margin-inline:auto">Reste ${pl(r,'réplique')}, ${mn(r)}</p>`
+(r?`<p>${TOUR>1?'<b>Vérification des corrections</b>, sur des répliques nouvelles. ':''}Écoute, puis dis si la réplique commence et finit au bon endroit. Tu peux arrêter quand tu veux, tout est gardé.</p><button class="go full" data-q="suite">${n?'Continuer':'Commencer'}</button><p class="dim" style="text-align:center;margin-inline:auto">Reste ${pl(r,'réplique')}, ${mn(r)}</p>`
 :`<p>${n?'<b>C\'est fini, merci !</b> Copie tes réponses, puis colle-les dans la conversation avec Claude.':'Aucune réplique à écouter pour le moment.'}</p>`)+
 (n?`<button class="${r?'':'go '}full" data-q="copier">Copier pour Claude</button><div id="soc" role="status">${r?'<p class="dim">À faire à la fin, ou avant si tu veux.</p>':''}</div>`:'')+
 `<div style="margin-top:22px">${E.map(e=>`<div class="sig"><p><b>${esc(nom(e.g))}</b><br><span class="dim">${e.fin?DIT[e.fin]:e.plus?`${pl(e.reste,'réplique')} de plus pour comprendre, ${mn(e.reste)}`:`Reste ${pl(e.reste,'réplique')}, ${mn(e.reste)}`}</span></p>${e.n?`<span class="dim" style="flex:none">${e.n} faite${e.n>1?'s':''}</span>`:''}</div>`).join('')}</div>`}
@@ -58,7 +58,7 @@ box.innerHTML=`<button class="lnk" data-q="regl" style="margin-top:0">‹ Régla
 const joue=()=>cur&&O.play(cur.s.a-.2-cur.d[0],cur.s.z+(cur.s.fz??.4)+cur.d[1]);
 async function pose(g,s,d){cur={g,s,d:d||[...O.regle(s)],h:''};pas=0;sens='';t0=Date.now();O.stop();O.montre('sonde',true);dessine();const moi=cur,e=await O.ouvre(s);if(cur!==moi)return;if(e){liste();O.fail(e);return}const f=O.fichier();O.v.addEventListener('pause',()=>releve(s,f),{once:true});joue()}
 const dit=()=>{const f=(v,n,a)=>Math.abs(v)<.05?'':`${n} ${v>0?'allongé':'raccourci'}${a} de ${Math.abs(v).toLocaleString('fr-FR')} s. `;return f(cur.d[0],'Début','')+f(cur.d[1],'Fin','e')};
-function dessine(){const e=etat(cur.g),der=Object.values(R).some(r=>r.n);
+function dessine(){const e=etat(cur.g),der=fait()>0;
 box.innerHTML=`<div class="top"><button class="lnk" data-q="liste" style="margin-top:0">‹ Arrêter</button><span class="dim" style="padding-top:12px">${esc(O.SHOWS.find(s=>s[0]===cur.g)[1])}, reste ${e.reste||1}</span></div>
 ${cur.s.li.map(([t])=>`<p class="en" lang="en" style="margin-top:4px">${esc(t)}</p>`).join('')}<p class="dim" id="sod" role="status" style="min-height:1.5em">${dit()}</p>
 <button class="go full" data-q="juste">Juste</button><div class="row two" style="margin-top:8px"><button data-q="0+">Début coupé</button><button data-q="0-">Début trop long</button><button data-q="1+">Fin coupée</button><button data-q="1-">Fin trop longue</button></div>
@@ -70,7 +70,7 @@ const min=i?-(cur.s.z-cur.s.a)-(cur.s.fz??.4)+.4-Math.min(0,cur.d[0]):-(cur.s.z-
 function note(j){const s=cur.s,k=R[s.id]?.k||sons[s.id];R[s.id]={j,d:j==='J'?cur.d:[0,0],h:cur.h,o:O.off(s),t:Math.round((Date.now()-t0)/1000),n:1+Math.max(0,...Object.values(R).map(r=>r.n)),tour:TOUR,l:O.lot(),ep:s.ep,a:s.a,z:s.z,f:s.fz??.4,...(k&&{k})};sauve();
 if(j==='J')O.regler(s,cur.d);avance()}
 const avance=()=>{const x=suite();x?pose(x.g,x.s):liste()};
-function avant(){const[id,r]=Object.entries(R).sort((a,b)=>b[1].n-a[1].n)[0]||[];if(!r)return;const x=Object.entries(A).flatMap(([g,L])=>L.map(x=>[g,x.s])).find(([,s])=>s.id===id);if(r.k)sons[id]=r.k;delete R[id];sauve();if(x)O.regler(x[1],[0,0]);x?pose(x[0],x[1],[...r.d]):liste()}
+function avant(){const[id,r]=Object.entries(R).filter(e=>e[1].tour===TOUR).sort((a,b)=>b[1].n-a[1].n)[0]||[];if(!r)return;const x=Object.entries(A).flatMap(([g,L])=>L.map(x=>[g,x.s])).find(([,s])=>s.id===id);if(r.k)sons[id]=r.k;delete R[id];sauve();if(x)O.regler(x[1],[0,0]);x?pose(x[0],x[1],[...r.d]):liste()}
 
 /* Son autour des deux coupures, relevé en silence par un second lecteur pendant la réponse : volume de la bande de la voix, une valeur toutes les 50 ms.
    Début : de a-0,8 à a+0,6. Fin : de z-1,2 à z+1,4 (temps des sous-titres, plus le décalage d'épisode). Un relevé manqué n'empêche rien. */
@@ -89,7 +89,7 @@ return out.join('.')}
 const B='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'; // rang = décibels + 70
 
 /* Texte pour Claude */
-function texte(){const f=v=>v.toFixed(2).replace(/\.?0+$/,'')||'0',L=Object.entries(R).sort((a,b)=>a[1].n-b[1].n).map(([id,r])=>[id,r.ep,r.j,f(r.d[0]),f(r.d[1]),f(r.f),f(r.o),r.h,'t'+r.tour,'L'+r.l,r.k||''].join('|'));
+function texte(){const f=v=>v.toFixed(2).replace(/\.?0+$/,'')||'0',L=Object.entries(R).filter(e=>e[1].tour===TOUR).sort((a,b)=>a[1].n-b[1].n).map(([id,r])=>[id,r.ep,r.j,f(r.d[0]),f(r.d[1]),f(r.f),f(r.o),r.h,'t'+r.tour,'L'+r.l,r.k||''].join('|'));
 prepare();const D=Object.keys(A).flatMap(g=>A[g]).filter(x=>!R[x.s.id]&&O.regle(x.s).some(Boolean)).map(x=>[x.s.id,x.s.ep,'réglée avant',...O.regle(x.s).map(f),f(x.s.fz??.4),f(O.off(x.s))].join('|'));
 return['SONDAGE v1','scène|épisode|réponse|début|fin|fz|décalage épisode|appuis|tour|lot|son',...L,...D,'Séries : '+Object.keys(PLAN).map(g=>{const e=etat(g);return`${g} ${e.n} (${e.G} défauts) ${e.fin||'en cours'}`}).join(' ; '),'FIN'].join('\n')}
 async function copier(){const c=texte(),z=$('soc');try{await navigator.clipboard.writeText(c);z.innerHTML='<p><b>Copié.</b> Dans la conversation avec Claude, appuie longuement dans la zone de message, touche « Coller », puis envoie.</p>'}catch{z.innerHTML='<p>Copie ce texte et colle-le dans la conversation :</p><textarea rows="5" readonly></textarea>';z.lastChild.value=c;z.lastChild.select()}}

@@ -95,7 +95,7 @@ catch(e){back();fail(`La lecture du dossier a échoué (${e.name}). Envoie ce me
 $('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id&&!vids[id])vids[id]={h:f,d:-1}}e.target.value='';fail('');home()};
 /* Scènes : déposées chiffrées dans le dépôt (scenes-LOT.bin : 12 octets d'IV puis AES-GCM), lues avec la clé gardée sur l'appareil.
    Un nouveau lot = nouveau fichier et LOT augmenté ici : il s'installe seul à l'ouverture suivante. */
-const LOT=35;let lotV=0;
+const LOT=36;let lotV=0;
 const net=c=>c.toLowerCase().replace(/[^a-z0-9]/g,'');
 async function lire(cle){const r=await fetch(`scenes-${LOT}.bin`);if(!r.ok)throw Error('reseau');const b=new Uint8Array(await r.arrayBuffer());
 const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oreille:'+net(cle))),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
@@ -204,7 +204,7 @@ $('scene').innerHTML=head+cx(s.av)+s.li.map(([e,f])=>`<p class="en" lang="en">${
 const after=(t)=>{$('ans').innerHTML=`<p role="status">${t}</p>`+(libre?'<button class="go full" data-a="quit">Revenir à la liste</button>':'<button class="go full" data-a="next">Scène suivante</button><button class="full" data-a="stop" style="margin-top:8px">Arrêter là</button>');$('ans').scrollIntoView({block:'nearest'})};
 /* SONDAGE, temporaire : module chargé à la demande depuis Réglages (sondage.js) */
 async function sonde(){fail('');if(!W.length||!Object.keys(vids).length){fail("Installe d'abord les scènes et le dossier des vidéos, dans « Séance ».");scrollTo(0,0);return}
-if(typeof SONDE==='function'||!window.SONDE){try{await new Promise((ok,no)=>{const x=document.createElement('script');x.src='sondage.js?v=1';x.onload=ok;x.onerror=no;document.head.append(x)})}catch{fail("Le sondage n'a pas pu être chargé. Vérifie ta connexion et réessaie.");scrollTo(0,0);return}
+if(typeof SONDE==='function'||!window.SONDE){try{await new Promise((ok,no)=>{const x=document.createElement('script');x.src='sondage.js?v=2';x.onload=ok;x.onerror=no;document.head.append(x)})}catch{fail("Le sondage n'a pas pu être chargé. Vérifie ta connexion et réessaie.");scrollTo(0,0);return}
 window.SONDE=window.SONDE({$,v,esc,get,put,pl,mix,SHOWS,has,fail,play,W:()=>W,regle:bdDe,off:s=>sync[s.ep]||0,lot:()=>lotV,fichier:()=>fich,ouvre:async s=>await allowed(s.ep,true)?ouvreEp(s):"Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».",
 regler:(s,d)=>{if(d.some(Boolean))bords[s.id]=[...d,sig(s)];else delete bords[s.id];put('bords',bords)},stop:()=>{run++;end=null;rate=1;v.pause()},montre:(x,video)=>{show(x);$('scr').hidden=!video},regl:()=>go('regl'),liste:()=>SONDE.liste()})}SONDE.liste()}
 const start=()=>{const m=plan().next;if(!m){home();return}begin(m,pick(m),false)};
