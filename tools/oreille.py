@@ -8,8 +8,8 @@ SUBS.json : {épisode: [{a, z, t}]}, tiré de la base de la Revue. Dans un scrip
 import sys,os,re,json,glob,hashlib
 O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','oreille')
 ab=lambda e:e.replace('G','the-good-wife-s1').replace('B','big-little-lies-s1').replace('S','the-split-s1').replace('L','landman-s1').replace('P','pride-and-prejudice-s1').replace('D','the-diplomat-s1').replace('T','the-big-short-s1')
-# Décalages posés par Jennifer dans la Revue : (temps du texte, secondes à ajouter)
-PTS={'the-good-wife-s1e15':[(0,.5)],'the-good-wife-s1e7':[(0,-1.16)],'the-good-wife-s1e9':[(0,-1.38)],'the-good-wife-s1e4':[(391,.3),(2276,1.9)],'the-good-wife-s1e18':[(265,.5),(1260,1.86),(2274,-.99)]}
+# Décalages posés par Jennifer dans la Revue, puis E6 et E8 d'après le sondage (E6 : point de bascule supposé, entre 1 640 et 2 217 s) : (temps du texte, secondes à ajouter)
+PTS={'the-good-wife-s1e8':[(226,-1.4),(1672,-1.0)],'the-good-wife-s1e6':[(1980,-1.5),(1981,0)],'the-good-wife-s1e15':[(0,.5)],'the-good-wife-s1e7':[(0,-1.16)],'the-good-wife-s1e9':[(0,-1.38)],'the-good-wife-s1e4':[(391,.3),(2276,1.9)],'the-good-wife-s1e18':[(265,.5),(1260,1.86),(2274,-.99)]}
 def decal(ep,t):
     p=PTS.get(ep,[(0,0)])
     if t<=p[0][0]:return p[0][1]
@@ -26,8 +26,8 @@ def unites(cues):
         else:c=dict(a=x['a'],z=x['z'],t=t)
         if re.search(r'[.!?♪*]["”\']?$',t) and (not t.endswith('...') or len(c['t'])>90):out.append(c);c=None
     return out+([c] if c else [])
-# Bornes, d'après le sondage du 27 décembre (121 répliques jugées à l'oreille). Répliques enchaînées (moins de 0,6 s) : la fin dépend de la série.
-FIN={'landman':-.1,'the-split':-.1,'the-diplomat':-.1,'pride-and-prejudice':-.1,'the-big-short':-.2,'the-good-wife':.1,'big-little-lies':-.3}
+# Bornes, d'après les deux tours de sondage du 27 décembre (176 répliques jugées à l'oreille). Fin de lecture après z : répliques enchaînées (moins de 0,6 s), selon la série ; sinon z.
+FIN={'landman':-.2,'the-split':-.2,'the-diplomat':-.2,'pride-and-prejudice':-.1,'the-big-short':-.35,'the-good-wife':0,'big-little-lies':-.35}
 DEBUT={'landman':.4,'the-split':.35,'the-diplomat':.1,'big-little-lies':.1}
 def fins(D,s):
     """Pose fz et fe (secondes à jouer après z, réplique, et après e, scène) et avance ou retarde a : la page joue à partir de a-0,2 et de s-0,3.
@@ -37,7 +37,7 @@ def fins(D,s):
     Z=[x['z']+decal(s['ep'],x['a']) for x in c];A=[x['a']+decal(s['ep'],x['a']) for x in c]
     for k,f,d in(('z','fz',0),('e','fe',.15)):
         i=min(range(n),key=lambda i:abs(Z[i]-s[k]+d));v=A[i+1]-Z[i] if i+1<n else 9
-        s[f]=.1 if abs(Z[i]-s[k]+d)>.5 else round(Z[i]+(.4 if v>=.6 else FIN.get(g,-.1)+max(0,v)/2)-s[k],2)
+        s[f]=0 if abs(Z[i]-s[k]+d)>.5 else round(Z[i]+(0 if v>=.6 else FIN.get(g,-.2))-s[k],2)
     i=min(range(n),key=lambda i:abs(A[i]-s['a']));v=A[i]-Z[i-1] if i else 9
     s['a']=round(s['a']+.2-(.5 if v>=1 else .3 if v>=.3 else DEBUT.get(g,.2)),2)
     if not s['av']:s['s']=round(s['a']+.1,2)

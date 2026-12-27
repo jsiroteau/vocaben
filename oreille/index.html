@@ -95,7 +95,7 @@ catch(e){back();fail(`La lecture du dossier a échoué (${e.name}). Envoie ce me
 $('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id&&!vids[id])vids[id]={h:f,d:-1}}e.target.value='';fail('');home()};
 /* Scènes : déposées chiffrées dans le dépôt (scenes-LOT.bin : 12 octets d'IV puis AES-GCM), lues avec la clé gardée sur l'appareil.
    Un nouveau lot = nouveau fichier et LOT augmenté ici : il s'installe seul à l'ouverture suivante. */
-const LOT=36;let lotV=0;
+const LOT=37;let lotV=0;
 const net=c=>c.toLowerCase().replace(/[^a-z0-9]/g,'');
 async function lire(cle){const r=await fetch(`scenes-${LOT}.bin`);if(!r.ok)throw Error('reseau');const b=new Uint8Array(await r.arrayBuffer());
 const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oreille:'+net(cle))),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
@@ -153,7 +153,9 @@ function code(){const st=ve(),b=new Uint8Array(Math.ceil(ENT.k.length/8));ENT.k.
 
 /* Accueil */
 const GUIDE='<h2>Comment ça marche</h2><p><b>La séance</b> enchaîne les scènes, deux mots nouveaux pour un retour. Tu t\'arrêtes quand tu veux. Les mots que tu connais déjà dans VocabEN passent en premier.</p><p><b>« Entendu »</b> : le mot revient de plus en plus tard, après 4 jours, puis 2 semaines, 1 mois, 3 mois et 6 mois, dans une autre scène quand il y en a une.</p><p><b>« Pas entendu »</b> : la même scène revient le lendemain.</p><p><b>Par mot</b> et <b>Par film</b> servent à choisir toi-même. Ta réponse y compte aussi, mais tu peux écouter sans répondre.</p>';
-async function home(){show('home');const H=$('h'),aff=t=>$('aff').innerHTML=t,seen=W.filter(m=>P[m.m]).length;
+// Lot 37 : le décalage de -1,5 s posé sur cet épisode est désormais dans les scènes ; ne pas le compter deux fois
+function recale(){if(lotV<37||get('recale37',0))return;if(sync['the-good-wife-s1e6']){delete sync['the-good-wife-s1e6'];put('cale',sync)}put('recale37',1)}
+async function home(){recale();show('home');const H=$('h'),aff=t=>$('aff').innerHTML=t,seen=W.filter(m=>P[m.m]).length;
 aff('<p>Tes mots, dans la bouche de tes personnages.</p>');
 if(!W.length){H.innerHTML='<h3>1. Saisir la clé des scènes</h3><p>Une seule fois sur ce téléphone. Les scènes arrivent ensuite toutes seules.</p>'+CLE;return}
 if(!Object.keys(vids).length){H.innerHTML='<h3>2. Indiquer le dossier des vidéos</h3><p>Ouvre le dossier d\'une série, touche « Utiliser ce dossier », puis autorise l\'accès. Tu pourras ensuite ajouter les autres, un par un. Les vidéos restent où elles sont.</p><button class="go full" data-a="dir">Choisir le dossier</button>'+FB;return}
@@ -204,7 +206,7 @@ $('scene').innerHTML=head+cx(s.av)+s.li.map(([e,f])=>`<p class="en" lang="en">${
 const after=(t)=>{$('ans').innerHTML=`<p role="status">${t}</p>`+(libre?'<button class="go full" data-a="quit">Revenir à la liste</button>':'<button class="go full" data-a="next">Scène suivante</button><button class="full" data-a="stop" style="margin-top:8px">Arrêter là</button>');$('ans').scrollIntoView({block:'nearest'})};
 /* SONDAGE, temporaire : module chargé à la demande depuis Réglages (sondage.js) */
 async function sonde(){fail('');if(!W.length||!Object.keys(vids).length){fail("Installe d'abord les scènes et le dossier des vidéos, dans « Séance ».");scrollTo(0,0);return}
-if(typeof SONDE==='function'||!window.SONDE){try{await new Promise((ok,no)=>{const x=document.createElement('script');x.src='sondage.js?v=2';x.onload=ok;x.onerror=no;document.head.append(x)})}catch{fail("Le sondage n'a pas pu être chargé. Vérifie ta connexion et réessaie.");scrollTo(0,0);return}
+if(typeof SONDE==='function'||!window.SONDE){try{await new Promise((ok,no)=>{const x=document.createElement('script');x.src='sondage.js?v=3';x.onload=ok;x.onerror=no;document.head.append(x)})}catch{fail("Le sondage n'a pas pu être chargé. Vérifie ta connexion et réessaie.");scrollTo(0,0);return}
 window.SONDE=window.SONDE({$,v,esc,get,put,pl,mix,SHOWS,has,fail,play,W:()=>W,regle:bdDe,off:s=>sync[s.ep]||0,lot:()=>lotV,fichier:()=>fich,ouvre:async s=>await allowed(s.ep,true)?ouvreEp(s):"Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».",
 regler:(s,d)=>{if(d.some(Boolean))bords[s.id]=[...d,sig(s)];else delete bords[s.id];put('bords',bords)},stop:()=>{run++;end=null;rate=1;v.pause()},montre:(x,video)=>{show(x);$('scr').hidden=!video},regl:()=>go('regl'),liste:()=>SONDE.liste()})}SONDE.liste()}
 const start=()=>{const m=plan().next;if(!m){home();return}begin(m,pick(m),false)};
