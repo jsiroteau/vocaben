@@ -596,6 +596,14 @@ def lint(B):
             if getex(r) and not any(re.search(r'\b(' + grp.replace('/', '|') + r')\b', a[a.lower().find((m or '').lower()):], re.I)
                                     for a, m, _ in getex(r) if m):
                 w('construction', r, grp, 'préposition facultative jamais employée dans les exemples')
+        # 4 duodecies. tournure identique à la phrase, au mot à trouver près : la construction ne change pas, donc forme admise
+        for k, (x, m, _) in enumerate(getex(r)):
+            for v in (r[TOUR + k] or '').split('/'):
+                st = re.findall(r'\*([^*]+)\*', v)
+                i = x.lower().find((m or '').lower())
+                plat = lambda s: ' '.join(re.findall(r"[\w'-]+", s.replace('’', "'").lower()))
+                if st and m and i >= 0 and plat(v.replace('*', '')) == plat(x[:i] + st[0] + x[i + len(m):]):
+                    w('tournure', r, st[0], 'remplace le mot à trouver sans rien changer : à mettre dans Admis')
         # 4 undecies. verbe à particule sans sb/sth alors qu'un exemple intercale le complément (called the strike off)
         pm = re.match(r'to (\w+) (?:\([^)]*\) )?(up|out|off|down|over|back|away|round|around|through|aside|apart)\b', r[M] or '')
         if r[NAT] == 'verb' and pm and not re.search(OBJ + r'|\bsomeone\b|\bsomething\b', r[M]):
