@@ -194,6 +194,10 @@
   /* Review overlay */
   .result-item{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:8px}
   .result-item.ko{border-color:rgba(231,76,60,0.4)}
+  .result-item.near{border-color:rgba(245,166,35,0.45)}
+  .result-item .r-status{color:var(--success)}
+  .result-item.ko .r-status{color:var(--danger)}
+  .result-item.near .r-status{color:var(--gold);font-size:1.2rem;line-height:1}
   .result-item .r-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
   .result-item .r-head h3{font-size:0.9rem;font-weight:700}
   .result-item .r-status{font-size:0.85rem;font-weight:700}
@@ -2165,7 +2169,7 @@ function checkQCM(el,chosen,correct){
   document.querySelectorAll('.qcm-opt').forEach(o=>{o.disabled=true;if(o.textContent.trim()===correct)o.classList.add('correct-opt');});
   const ok=chosen===correct;
   if(!ok) el.classList.add('wrong-opt');
-  recordResult(ok, chosen); showFB(ok, correct, chosen);
+  recordResult(ok, chosen); showFB(ok, correct, chosen, nearNote(lastRecord));
   qcmLinkOptions();
 }
 
@@ -2271,7 +2275,7 @@ function checkOpen(){
   const correct=inp.dataset.correct;
   const ok=checkAnswer(ans,correct,inp.dataset.sentence==='1');
   testAnswered=true; inp.disabled=true;
-  recordResult(ok, ans); showFB(ok, correct, ans);
+  recordResult(ok, ans); showFB(ok, correct, ans, nearNote(lastRecord));
 }
 
 function checkOpenMulti(){
@@ -2433,6 +2437,7 @@ function checkFillAnswer(ans,correct){
   if(!a.length||a.length!==c.length) return false;
   return c.every((w,i)=>a[i]===w||(w.length>4&&lev(a[i],w)<=1));
 }
+const admForms=s=>String(s||'').split('/').map(f=>f.trim()).filter(Boolean);
 function checkFill(){
   if(testAnswered) return;
   const inp=document.getElementById('fill-inp');
@@ -2440,7 +2445,7 @@ function checkFill(){
   const correct=inp.dataset.correct;
   const ok=checkFillAnswer(ans,correct);
   // Tournure admise (synonyme qui convient dans cette phrase) : comptée fausse, pour réviser le mot attendu
-  const admitted=!ok&&(inp.dataset.adm||'').split('/').map(f=>f.trim()).filter(Boolean).some(f=>checkFillAnswer(ans,f));
+  const admitted=!ok&&admForms(inp.dataset.adm).some(f=>checkFillAnswer(ans,f));
   testAnswered=true; inp.disabled=true;
   const blank=document.getElementById('blank');
   if(blank){blank.textContent=correct;blank.className='blank-spot '+(ok?'blank-ok':'blank-ko');}
@@ -2776,12 +2781,40 @@ function renderSrsDashboard(){
 // ══════════════════════════════════
 //  TODAY'S RESULTS REVIEW
 // ══════════════════════════════════
+// Réponse comptée fausse (le mot attendu reste à réviser) mais correcte en elle-même :
+// - texte à trous, dictée : forme admise de l'exemple (colonnes Admis) ;
+// - traduction, QCM : FR → EN, synonyme de la ligne ; EN → FR, traduction d'une autre ligne de même Mot.
+// Un synonyme qui demande une autre construction (colonnes Tournure) reste une erreur : la phrase serait fautive.
+// Calculé à l'affichage, à partir de la base.
+const motBare=s=>s.replace(/\s*\([^()]*,[^()]*\)/g,'').trim();   // sans les formes irrégulières, données sur la première ligne seulement
+function isNear(r){
+  if(r.ok||!r.userAnswer||(r.keys||[]).length!==1) return false;
+  const m=(keyLine(r.keys[0])||{}).m; if(!m) return false;
+  const a=r.userAnswer, exs=m.exemples||[];
+  if(r.type==='fill'||r.type==='dict')
+    return exs.some(x=>x.ex===r.question&&x.mat===r.correct&&admForms(x.adm).some(f=>checkFillAnswer(a,f)));
+  if(r.type!=='open'&&r.type!=='qcm') return false;
+  if(r.dir==='fr2en'){
+    if(r.question===m.traduction) return splitList(m.synonymes).some(x=>checkAnswer(a,x));
+    const x=exs.find(x=>x.tr===r.question&&x.ex===r.correct);   // exemple à traduire
+    return !!(x&&x.mat)&&admForms(x.adm).some(f=>checkAnswer(a,x.ex.replace(x.mat,()=>f),true));
+  }
+  return r.question===m.mot&&vocab.some(e=>e.mots.some(x=>x!==m&&motBare(x.mot)===motBare(m.mot)&&checkAnswer(a,x.traduction)));
+}
+function nearNote(r){
+  if(!isNear(r)) return '';
+  return `<div class="fb-admitted">“${esc(r.userAnswer)}” is also correct, but this card is about <strong>${esc(r.correct)}</strong>.</div>`;
+}
+const RES_MARK={ok:'✓',ko:'✗',near:'~'};
+const resKind=r=>r.ok?'ok':isNear(r)?'near':'ko';
 function resultItemHTML(r){
-  return `<div class="result-item ${r.ok?'':'ko'}">
-    <div class="r-head"><h3>${esc(r.entree)}</h3><span class="r-status" style="color:${r.ok?'var(--success)':'var(--danger)'}">${r.ok?'✓':'✗'}${r.overridden?' (overridden)':''}</span></div>
+  const k=resKind(r);
+  return `<div class="result-item ${k}">
+    <div class="r-head"><h3>${esc(r.entree)}</h3><span class="r-status">${RES_MARK[k]}${r.overridden?' (overridden)':''}</span></div>
     <div class="r-label">${esc(r.label)}</div>
     <div class="r-q">${esc(r.question)}</div>
     ${r.ok?`<div class="r-ans">Your answer: <b>${esc(r.userAnswer)||'—'}</b></div>`
+          :k==='near'?`<div class="r-correct">Expected: <b>${esc(r.correct)}</b></div><div class="r-ans">Your answer: <b>${esc(r.userAnswer)}</b> (also correct)</div>`
           :`<div class="r-correct">Correct: <b>${esc(r.correct)}</b></div><div class="r-ans">Your answer: ${esc(r.userAnswer)||'—'}</div>`}
     <button class="see-fiche-btn" style="margin-top:8px" onclick="openDetailFromSession('${r.entryId}')">📖 See entry</button>
   </div>`;
@@ -2807,11 +2840,12 @@ function openTodayReview(){
   if(!recs.length){
     document.getElementById('review-body').innerHTML='<div class="empty-state">No exercises done today yet</div>';
   } else {
-    const wrong=recs.filter(r=>!r.ok);
+    const n={ok:0,ko:0,near:0}; recs.forEach(r=>n[resKind(r)]++);
     document.getElementById('review-body').innerHTML=
       `<div class="filter-chips">
         <div class="chip active" onclick="setReviewFilter(this,'all')">All (${recs.length})</div>
-        <div class="chip" onclick="setReviewFilter(this,'wrong')">Wrong only (${wrong.length})</div>
+        <div class="chip" onclick="setReviewFilter(this,'ko')">✗ Wrong (${n.ko})</div>
+        ${n.near?`<div class="chip" onclick="setReviewFilter(this,'near')">~ Also correct (${n.near})</div>`:''}
       </div>
       <div id="review-list">${recs.map(resultItemHTML).join('')}</div>`;
   }
@@ -2821,7 +2855,7 @@ function openTodayReview(){
 function setReviewFilter(el,f){
   document.querySelectorAll('#review-body .chip').forEach(c=>c.classList.remove('active'));
   el.classList.add('active');
-  const recs=us.todayResults.filter(r=>r.date===today()&&(f==='all'||!r.ok));
+  const recs=us.todayResults.filter(r=>r.date===today()&&(f==='all'||resKind(r)===f));
   document.getElementById('review-list').innerHTML=recs.length
     ?recs.map(resultItemHTML).join('')
     :'<div class="empty-state">Nothing to show</div>';
