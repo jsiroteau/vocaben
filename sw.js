@@ -1,4 +1,4 @@
-const CACHE = 'vocaben-v43';
+const CACHE = 'vocaben-v44';
 const APP_SHELL = './index.html';
 const ASSETS = [
   './',
@@ -44,16 +44,18 @@ self.addEventListener('fetch', e => {
   // toujours la dernière version (hors ligne, elle garde simplement la base de l'appareil)
   if (url.pathname.endsWith('/vocab.xlsx')) return;
 
-  // Page de l'application (/vocaben/, /vocaben/index.html, lancement depuis l'écran d'accueil) :
-  // réseau d'abord pour recevoir les mises à jour, copie en cache sinon (hors ligne ou réseau trop lent)
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+  // Pages : réseau d'abord pour recevoir les mises à jour, copie en cache sinon (hors ligne ou réseau trop lent).
+  // Chaque page a sa propre copie : /vocaben/ et /vocaben/index.html partagent celle de VocabEN ;
+  // /vocaben/oreille/ et /vocaben/cine/ gardent la leur, pour ne jamais s'afficher à la place de VocabEN.
+  const scope = new URL('./', self.location).pathname;
+  if (url.origin === self.location.origin && (req.mode === 'navigate' || /(\/|\.html|\.json)$/.test(url.pathname))) {
+    const key = url.pathname === scope || url.pathname === scope + 'index.html' ? APP_SHELL : url.origin + url.pathname;
+    const net = fetch(req).then(r => {
+      if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy))); }
+      return r;
+    });
     e.respondWith(
-      withTimeout(fetch(req), NETWORK_TIMEOUT_MS)
-        .then(r => {
-          if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(APP_SHELL, copy)); }
-          return r;
-        })
-        .catch(() => caches.match(APP_SHELL))
+      withTimeout(net, NETWORK_TIMEOUT_MS).catch(() => caches.match(key).then(hit => hit || net))
     );
     return;
   }

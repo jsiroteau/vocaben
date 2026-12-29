@@ -408,7 +408,7 @@
 <!-- DETAIL OVERLAY -->
 <div id="detail-overlay" class="overlay">
   <div class="overlay-header">
-    <button class="back-btn" onclick="closeOverlay('detail-overlay')">‹</button>
+    <button class="back-btn" onclick="closeDetail()">‹</button>
     <h2 id="detail-title"></h2>
     <button class="btn btn-secondary btn-sm" id="edit-toggle-btn" onclick="toggleEdit()">Edit</button>
   </div>
@@ -906,7 +906,7 @@ function showScreen(id){
   setScreen(id);
   if(id==='home') dropLayer('__screen'); else pushLayer('__screen');
 }
-function openOverlay(id){ document.getElementById(id).classList.add('open'); pushLayer(id); }
+function openOverlay(id){ if(id==='detail-overlay') fromOreille=false; document.getElementById(id).classList.add('open'); pushLayer(id); }
 function closeOverlay(id){ document.getElementById(id).classList.remove('open'); dropLayer(id); }
 
 // ── HOME ──
@@ -1018,6 +1018,23 @@ function showDetailEntry(id){
 function openDetail(id){
   detailTrail.length=0; searchHL={id:null,q:''};
   if(showDetailEntry(id)) openOverlay('detail-overlay');
+}
+// Fiche demandée par « À l'oreille » : /vocaben/#fiche=<id>&mot=<Mot>, ligne surlignée. Pas d'entrée d'historique pour la fiche :
+// le retour du téléphone ou la flèche ramènent directement à la scène.
+let fromOreille=false;
+function openFromHash(){
+  const p=new URLSearchParams(location.hash.slice(1)), id=p.get('fiche'), mot=p.get('mot');
+  if(!id) return;
+  const e=(byId(id)?.mots.some(m=>m.mot===mot)&&byId(id))||vocab.find(x=>x.mots.some(m=>m.mot===mot))||byId(id);
+  detailTrail.length=0; searchHL={id:null,q:''}; fromOreille=true;
+  if(!e||!showDetailEntry(e.id)){ fromOreille=false; toast('This word is no longer in your library'); return; }
+  document.getElementById('detail-overlay').classList.add('open');
+  const i=[...e.mots.filter(m=>m.type!=='association'),...e.mots.filter(m=>m.type==='association')].findIndex(m=>m.mot===mot);
+  const el=document.querySelectorAll('#detail-view .mot-block')[i];
+  if(el){ el.style.outline='2px solid var(--gold)'; el.style.outlineOffset='2px'; if(i) setTimeout(()=>el.scrollIntoView({block:'center'}),50); }
+}
+function closeDetail(){
+  if(fromOreille&&history.length>1) history.go(-1-navLayers.length); else closeOverlay('detail-overlay');
 }
 // Fiche ouverte depuis la recherche : toutes les occurrences du mot cherché surlignées, assez d'exemples affichés pour les voir
 let searchHL={id:null,q:''};
@@ -3792,6 +3809,7 @@ if('serviceWorker' in navigator){
 loadState();
 renderHome();
 rdInitEvents();
+openFromHash();
 syncPublished();
 </script>
 </body>
