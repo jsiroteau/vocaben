@@ -2,12 +2,12 @@
 """Outils de « À l'oreille ». La clé n'est jamais dans le dépôt : variable d'environnement OREILLE_CLE.
   oreille.py ouvrir SORTIE.json            déchiffre le lot publié
   oreille.py publier ENTREE.json           contrôle, chiffre en scenes-<LOT+1>.bin et augmente LOT dans index.html (commit à faire ensuite)
-  oreille.py montrer SUBS.json "Ge5:428"   répliques autour d'un temps (G, B, S = The Good Wife, Big Little Lies, The Split, L = Landman, P = Pride and Prejudice, D = The Diplomat, T = The Big Short, film rangé en Te1, C = Succession ; e5 = épisode 5)
+  oreille.py montrer SUBS.json "Ge5:428"   répliques autour d'un temps (G, B, S = The Good Wife, Big Little Lies, The Split, L = Landman, P = Pride and Prejudice, D = The Diplomat, T = The Big Short, film rangé en Te1, C = Succession, U = Suits ; e5 = épisode 5)
 SUBS.json : {épisode: [{a, z, t}]}, tiré de la base de la Revue. Dans un script : from oreille import scene, unites.
 """
 import sys,os,re,json,glob,hashlib
 O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','oreille')
-ab=lambda e:e.replace('G','the-good-wife-s1').replace('B','big-little-lies-s1').replace('S','the-split-s1').replace('L','landman-s1').replace('P','pride-and-prejudice-s1').replace('D','the-diplomat-s1').replace('T','the-big-short-s1').replace('C','succession-s1')
+ab=lambda e:e.replace('G','the-good-wife-s1').replace('B','big-little-lies-s1').replace('S','the-split-s1').replace('L','landman-s1').replace('P','pride-and-prejudice-s1').replace('D','the-diplomat-s1').replace('T','the-big-short-s1').replace('C','succession-s1').replace('U','suits-s1')
 # Décalages des sous-titres de The Good Wife, par blocs : analyse du son faite par le téléphone de Jennifer (27 décembre), ajustée sur 58 répliques jugées à l'oreille : (temps du texte, secondes à ajouter)
 PTS={'the-good-wife-s1e1':[(0,0.1),(777,0.1),(783,-1.05),(1257,-1.05),(1263,0.2)],
 'the-good-wife-s1e2':[(0,-0.4),(997,-0.4),(1003,-0.75),(1837,-0.75),(1843,-1.2)],
