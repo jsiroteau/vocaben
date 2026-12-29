@@ -242,6 +242,8 @@ class Base:
 # ── Avertissements (lint) : défauts probables, à revoir à la main ──────────
 # Chaque cas revu et jugé correct va dans LINT_OK (catégorie, Mot, cible) pour ne plus être signalé.
 LINT_OK = {
+    # 29 décembre 2026 : main, mot général (et basique), ne renvoie pas vers foremost
+    ('symétrie', 'foremost', 'main'),
     # 28 décembre 2026 : to impose, mot général (infliger, imposer, instaurer) ; to issue, remise plus officielle (délivrer)
     ('symétrie', 'to hand sth out', 'to impose sth'), ('symétrie', 'to issue sth (to sb)', 'to hand sth out'),
     # 23 décembre 2026 : to renounce (acte officiel), cas particulier de to give up ; to grift (US) renvoie au mot général to con
