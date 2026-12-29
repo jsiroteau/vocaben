@@ -94,7 +94,7 @@ catch(e){back();fail(`La lecture du dossier a échoué (${e.name}). Envoie ce me
 $('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id&&!vids[id])vids[id]={h:f,d:-1}}e.target.value='';fail('');home()};
 /* Scènes : déposées chiffrées dans le dépôt (scenes-LOT.bin : 12 octets d'IV puis AES-GCM), lues avec la clé gardée sur l'appareil.
    Un nouveau lot = nouveau fichier et LOT augmenté ici : il s'installe seul à l'ouverture suivante. */
-const LOT=39;let lotV=0;
+const LOT=40;let lotV=0;
 const net=c=>c.toLowerCase().replace(/[^a-z0-9]/g,'');
 async function lire(cle){const r=await fetch(`scenes-${LOT}.bin`);if(!r.ok)throw Error('reseau');const b=new Uint8Array(await r.arrayBuffer());
 const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oreille:'+net(cle))),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
@@ -157,7 +157,11 @@ const GUIDE='<h2>Comment ça marche</h2><p><b>La séance</b> enchaîne les scèn
 function recale(){if(lotV<37||get('recale37',0))return;if(sync['the-good-wife-s1e6']){delete sync['the-good-wife-s1e6'];put('cale',sync)}put('recale37',1)}
 // Restes du calage de The Good Wife (27 décembre) : volumes sonores et résultats devenus inutiles
 function menage(){try{indexedDB.deleteDatabase('oreille-son');for(const k of['sondage','analyse','affinage'])localStorage.removeItem('or_'+k)}catch{}}
-async function home(){recale();menage();show('home');const H=$('h'),aff=t=>$('aff').innerHTML=t,seen=W.filter(m=>P[m.m]).length;
+// Lot 40 : Mots renommés dans VocabEN le 29 décembre ; les réponses déjà données suivent le nouveau nom
+function renomme(){if(lotV<40||get('renomme40',0))return;const N={'to resent':'to resent sb (for sth)','to make up':'to make up (with)'},o=get('oublis',{});
+for(const a in N){const b=N[a];if(P[a]){P[b]??=P[a];delete P[a]}if(o[a]){o[b]=1;delete o[a]}SG.forEach(x=>{if(x.m===a)x.m=b})}
+put('mots',P);put('oublis',o);put('signal',SG);put('renomme40',1)}
+async function home(){recale();renomme();menage();show('home');const H=$('h'),aff=t=>$('aff').innerHTML=t,seen=W.filter(m=>P[m.m]).length;
 aff('<p>Tes mots, dans la bouche de tes personnages.</p>');
 if(!W.length){H.innerHTML='<h3>1. Saisir la clé des scènes</h3><p>Une seule fois sur ce téléphone. Les scènes arrivent ensuite toutes seules.</p>'+CLE;return}
 if(!Object.keys(vids).length){H.innerHTML='<h3>2. Indiquer le dossier des vidéos</h3><p>Ouvre le dossier d\'une série, touche « Utiliser ce dossier », puis autorise l\'accès. Tu pourras ensuite ajouter les autres, un par un. Les vidéos restent où elles sont.</p><button class="go full" data-a="dir">Choisir le dossier</button>'+FB;return}
