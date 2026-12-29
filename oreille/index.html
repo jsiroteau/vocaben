@@ -71,7 +71,7 @@ const kv=async(mode,f)=>{const d=await idb;return new Promise((ok,no)=>{const t=
 const load=k=>kv('readonly',s=>s.get(k)),store=(k,x)=>kv('readwrite',s=>s.put(x,k));
 
 let W=[],dirs=[],vids={},tab='home'; // dirs : dossiers choisis ; vids : épisode → {h: fichier, d: rang du dossier}
-const SHOWS=[['the-split','The Split',/the.?split/i],['the-good-wife','The Good Wife',/good.?wife/i],['big-little-lies','Big Little Lies',/big.?little/i],['landman','Landman',/land.?man/i],['pride-and-prejudice','Pride and Prejudice',/pride.{0,5}prejudice/i],['the-diplomat','The Diplomat',/the.?diplomat/i],['the-big-short','The Big Short',/big.?short/i],['succession','Succession',/succession/i],['suits','Suits',/\bsuits\b|suits[\s._-]*s?\d/i]];
+const SHOWS=[['the-split','The Split',/the.?split/i],['the-good-wife','The Good Wife',/good.?wife/i],['big-little-lies','Big Little Lies',/big.?little/i],['landman','Landman',/land.?man/i],['pride-and-prejudice','Pride and Prejudice',/pride.{0,5}prejudice/i],['the-diplomat','The Diplomat',/the.?diplomat/i],['the-big-short','The Big Short',/big.?short/i],['succession','Succession',/succession/i],['suits','Suits',/\bsuits\b|suits[\s._-]*s?\d/i],['breaking-bad','Breaking Bad',/breaking.?bad/i]];
 const FILMS=['the-big-short']; // films : rangés comme un épisode unique (-s1e1), affichés sans numéro
 const title=id=>{const m=id.match(/^(.*)-s(\d+)e(\d+)$/);return m?(SHOWS.find(s=>s[0]===m[1])?.[1]||m[1].replace(/-/g,' '))+(FILMS.includes(m[1])?'':', épisode '+m[3]):id};
 // Le nom du fichier suffit d'ordinaire ; sinon le nom du dossier donne la série
@@ -94,7 +94,7 @@ catch(e){back();fail(`La lecture du dossier a échoué (${e.name}). Envoie ce me
 $('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id&&!vids[id])vids[id]={h:f,d:-1}}e.target.value='';fail('');home()};
 /* Scènes : déposées chiffrées dans le dépôt (scenes-LOT.bin : 12 octets d'IV puis AES-GCM), lues avec la clé gardée sur l'appareil.
    Un nouveau lot = nouveau fichier et LOT augmenté ici : il s'installe seul à l'ouverture suivante. */
-const LOT=45;let lotV=0;
+const LOT=46;let lotV=0;
 const net=c=>c.toLowerCase().replace(/[^a-z0-9]/g,'');
 async function lire(cle){const r=await fetch(`scenes-${LOT}.bin`);if(!r.ok)throw Error('reseau');const b=new Uint8Array(await r.arrayBuffer());
 const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oreille:'+net(cle))),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
