@@ -2458,7 +2458,7 @@ function checkFill(){
   // Synonyme de même sens, mais qui demande une autre construction
   const trn=!ok&&!admitted&&ans?trnMatch(ans,inp.dataset.trn):null;
   showFB(ok, correct, ans, admitted?`<div class="fb-admitted">${msg}</div>`
-    :trn?`<div class="fb-admitted">“${esc(ans)}” has the right meaning, but the sentence would need another construction: ${trnHTML(trn)}</div>`:'');
+    :trn?`<div class="fb-admitted">“${esc(ans)}” has the right meaning, but the sentence would need another construction: ${trnHTML(trn)}</div>`:nearNote(lastRecord));
 }
 // Vrai si l'une des deux réponses s'obtient en retirant des mots de l'autre (même expression)
 function fillIsVariant(a,b){
@@ -2785,6 +2785,7 @@ function renderSrsDashboard(){
 // - texte à trous, dictée : forme admise de l'exemple (colonnes Admis) ;
 // - traduction, QCM : FR → EN, synonyme de la ligne ; EN → FR, traduction d'une autre ligne de même Mot.
 // - texte à trous, dictée : synonyme de même sens qui demande une autre construction (needsTrn, colonnes Tournure).
+// - texte à trous, dictée, traduction FR → EN : bon mot sous une autre forme, ou sans sa préposition finale (formSlip).
 // Calculé à l'affichage, à partir de la base.
 const motBare=s=>s.replace(/\s*\([^()]*,[^()]*\)/g,'').trim();   // sans les formes irrégulières, données sur la première ligne seulement
 const lineEx=(r,m)=>(m.exemples||[]).filter(x=>x.ex===r.question&&x.mat===r.correct);
@@ -2807,12 +2808,73 @@ function isNear(r){
   }
   return r.question===m.mot&&vocab.some(e=>e.mots.some(x=>x!==m&&motBare(x.mot)===motBare(m.mot)&&checkAnswer(a,x.traduction)));
 }
+// Formes de base possibles d'un mot fléchi. Sans verbal : seulement le pluriel (noms).
+const IRREG={}; `arise arose arisen|awake awoke awoken|be am is are was were been being|bear bore borne|beat beaten|become became|begin began begun|bend bent|bet|bid bade bidden|bind bound|bite bit bitten|bleed bled|blow blew blown|break broke broken|breed bred|bring brought|build built|burn burnt|buy bought|catch caught|choose chose chosen|cling clung|come came|creep crept|deal dealt|dig dug|do does did done|draw drew drawn|dream dreamt|drink drank drunk|drive drove driven|dwell dwelt|eat ate eaten|fall fell fallen|feed fed|feel felt|fight fought|find found|flee fled|fling flung|fly flew flown|forbid forbade forbidden|forget forgot forgotten|forgive forgave forgiven|forgo forwent forgone|freeze froze frozen|get got gotten|give gave given|go goes went gone|grind ground|grow grew grown|hang hung|have has had|hear heard|hide hid hidden|hold held|keep kept|kneel knelt|know knew known|lay laid|lead led|lean leant|leap leapt|learn learnt|leave left|lend lent|lie lay lain|light lit|lose lost|make made|mean meant|meet met|mistake mistook mistaken|overcome overcame|overtake overtook overtaken|pay paid|plead pled|ride rode ridden|ring rang rung|rise rose risen|run ran|say said|see saw seen|seek sought|sell sold|send sent|sew sewn|shake shook shaken|shine shone|shoot shot|show shown|shrink shrank shrunk|sing sang sung|sink sank sunk|sit sat|slay slew slain|sleep slept|slide slid|sling slung|smell smelt|sneak snuck|sow sown|speak spoke spoken|speed sped|spell spelt|spend spent|spill spilt|spin spun|spoil spoilt|spring sprang sprung|stand stood|steal stole stolen|stick stuck|sting stung|stink stank stunk|stride strode stridden|strike struck stricken|string strung|strive strove striven|swear swore sworn|sweep swept|swell swollen|swim swam swum|swing swung|take took taken|teach taught|tear tore torn|tell told|think thought|throw threw thrown|tread trod trodden|undergo underwent undergone|understand understood|undertake undertook undertaken|undo undid undone|uphold upheld|wake woke woken|wear wore worn|weave wove woven|weep wept|win won|wind wound|withdraw withdrew withdrawn|withhold withheld|withstand withstood|wreak wrought|wring wrung|write wrote written`
+  .split('|').forEach(l=>{ const w=l.split(' '); w.forEach(x=>(IRREG[x]=IRREG[x]||[]).push(w[0])); });
+const IRREG_PL={men:'man',women:'woman',children:'child',feet:'foot',teeth:'tooth',lives:'life',wives:'wife',knives:'knife',halves:'half',shelves:'shelf',thieves:'thief',loaves:'loaf',crises:'crisis',criteria:'criterion',phenomena:'phenomenon'};
+function wordBases(w,verbal){
+  const o=new Set([w]), stem=x=>{ if(x.length<2) return; o.add(x); o.add(x+'e'); if(/([^aeiou])\1$/.test(x)) o.add(x.slice(0,-1)); };
+  if(IRREG_PL[w]) o.add(IRREG_PL[w]);
+  if(/ies$/.test(w)) o.add(w.slice(0,-3)+'y');
+  if(/(s|x|z|ch|sh|o)es$/.test(w)) o.add(w.slice(0,-2));
+  if(/[^s]s$/.test(w)) o.add(w.slice(0,-1));
+  if(verbal){
+    (IRREG[w]||[]).forEach(b=>o.add(b));
+    if(/ied$/.test(w)) o.add(w.slice(0,-3)+'y');
+    if(/ying$/.test(w)) o.add(w.slice(0,-4)+'ie');
+    if(/ed$/.test(w)) stem(w.slice(0,-2));
+    if(/ing$/.test(w)) stem(w.slice(0,-3));
+  }
+  return o;
+}
+// Prépositions finales qu'on peut oublier sans changer de mot. Les premières ne sont jamais des particules ; les
+// autres comptent seulement si le Mot les fait suivre d'un complément ou les met entre parenthèses. Verbe très
+// courant suivi de la seule préposition (look into, call for) : c'est elle qui fait le sens, l'oubli reste une erreur.
+const PREP_SURE=/^(at|into|to|with|from|of|for|upon|against)$/, PREP_AMB=/^(on|over|about|by|in|as|through|around|across|behind|towards?|between)$/;
+const LIGHT_VERBS=new Set('look go get come take make give put call stand run turn set break bring keep fall hold cut blow hang hand knock usher tip see catch draw figure be'.split(' '));
+function dropPrep(words,m){
+  const p=words[words.length-1], verb=(m.natures||[]).includes('verb');
+  if(words.length<2) return null;
+  if(!PREP_SURE.test(p)){
+    if(!PREP_AMB.test(p)) return null;
+    const alt='(?:[a-z]+/)*'+p+'(?:/[a-z]+)*';
+    if(verb&&!new RegExp('\\('+alt+'\\b|\\b'+alt+' (?:\\(?doing\\)? ?)?(?:sb|sth|doing)\\b').test(m.mot)) return null;
+  }
+  if(verb&&words.length===2&&[...wordBases(words[0],true)].some(b=>LIGHT_VERBS.has(b))) return null;
+  return words.slice(0,-1);
+}
+// 'form' : mêmes mots, autre flexion ; 'prep' : préposition finale oubliée ; null sinon
+function formSlip(r){
+  if(r.ok||!r.userAnswer||(r.keys||[]).length!==1) return null;
+  const m=(keyLine(r.keys[0])||{}).m; if(!m) return null;
+  if(splitList(m.confus||'').some(c=>normalizeAnswer(c)===normalizeAnswer(r.userAnswer))) return null;   // customs / a custom : deux mots
+  let main, alts=[];
+  if(r.type==='fill'||r.type==='dict'){
+    const xs=lineEx(r,m); if(!xs.length) return null;
+    main=[fillNorm(r.correct)]; alts=xs.flatMap(x=>admForms(x.adm)).map(fillNorm);
+  } else if(r.type==='open'&&r.dir==='fr2en'&&r.question===m.traduction) main=answerForms(m.mot);
+  else return null;
+  const nat=m.natures||[], verb=nat.includes('verb'), adj=nat.includes('adjective')||/^to be /.test(m.mot);
+  const a=(r.type==='open'?normalizeAnswer(r.userAnswer):fillNorm(r.userAnswer)).split(' ');
+  const word=(x,y)=>{
+    if(x===y) return true;
+    if(adj&&(!verb||/(ed|ing)$/.test(x)&&/(ed|ing)$/.test(y))) return false;   // bored / boring : deux mots différents
+    const b=wordBases(y,verb); return [...wordBases(x,verb)].some(k=>b.has(k));
+  };
+  const same=w=>w.length===a.length&&w.every((y,i)=>word(a[i],y));
+  const split=l=>l.map(t=>t.split(' '));
+  if(split([...main,...alts]).some(same)) return 'form';
+  return split(main).map(w=>dropPrep(w,m)).some(w=>w&&same(w))?'prep':null;
+}
+const SLIP_TXT={form:'right word, wrong form',prep:'right word, missing preposition'};
 function nearNote(r){
+  const slip=isNear(r)?null:formSlip(r);
+  if(slip) return `<div class="fb-admitted">“${esc(r.userAnswer)}”: ${SLIP_TXT[slip]}.</div>`;
   if(!isNear(r)) return '';
   return `<div class="fb-admitted">“${esc(r.userAnswer)}” is also correct, but this card is about <strong>${esc(r.correct)}</strong>.</div>`;
 }
 const RES_MARK={ok:'✓',ko:'✗',near:'~'};
-const resKind=r=>r.ok?'ok':isNear(r)||needsTrn(r)?'near':'ko';
+const resKind=r=>r.ok?'ok':isNear(r)||needsTrn(r)||formSlip(r)?'near':'ko';
 function resultItemHTML(r){
   const k=resKind(r);
   return `<div class="result-item ${k}">
@@ -2820,7 +2882,7 @@ function resultItemHTML(r){
     <div class="r-label">${esc(r.label)}</div>
     <div class="r-q">${esc(r.question)}</div>
     ${r.ok?`<div class="r-ans">Your answer: <b>${esc(r.userAnswer)||'—'}</b></div>`
-          :k==='near'?`<div class="r-correct">Expected: <b>${esc(r.correct)}</b></div><div class="r-ans">Your answer: <b>${esc(r.userAnswer)}</b> (${isNear(r)?'also correct':'right meaning, needs another construction'})</div>`
+          :k==='near'?`<div class="r-correct">Expected: <b>${esc(r.correct)}</b></div><div class="r-ans">Your answer: <b>${esc(r.userAnswer)}</b> (${isNear(r)?'also correct':needsTrn(r)?'right meaning, needs another construction':SLIP_TXT[formSlip(r)]})</div>`
           :`<div class="r-correct">Correct: <b>${esc(r.correct)}</b></div><div class="r-ans">Your answer: ${esc(r.userAnswer)||'—'}</div>`}
     <button class="see-fiche-btn" style="margin-top:8px" onclick="openDetailFromSession('${r.entryId}')">📖 See entry</button>
   </div>`;
