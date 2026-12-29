@@ -30,10 +30,13 @@ ESS = 31              # Essentiels : nombre d'exemples montrés à l'apprentissa
 MAXEX = 8             # exemples 6 à 8 : colonnes ajoutées en fin de tableau (l'appli lit les colonnes par leur nom)
 TOUR = 44             # Tournure 1-8 : phrase (ou fragment) où un synonyme de même sens passe, avec la construction qu'il
                       # demande ; le synonyme est entre astérisques (« an *exciting* match »), plusieurs séparées par « / »
-NCOL = 52
+TPS = 52              # Temps 1-8 : mot à trouver à l'autre temps (présent / prétérit), compté juste quand rien dans la phrase
+                      # n'impose le temps ; calculé par tools/passe_temps.py
+NCOL = 60
 HEADER_ADM = [f'Admis {k}' for k in range(1, 6)]
 HEADER_EXT = ['Essentiels'] + [f'{n} {k}' for k in range(6, MAXEX + 1) for n in ('Exemple', 'Mot à trouver', 'Traduction')] \
-    + [f'Admis {k}' for k in range(6, MAXEX + 1)] + [f'Tournure {k}' for k in range(1, MAXEX + 1)]
+    + [f'Admis {k}' for k in range(6, MAXEX + 1)] + [f'Tournure {k}' for k in range(1, MAXEX + 1)] \
+    + [f'Temps {k}' for k in range(1, MAXEX + 1)]
 
 
 def exc(k):
@@ -97,10 +100,11 @@ def setex(r, ex):
     Sans 4e élément, un exemple inchangé (même phrase, même mot à trouver) garde ses formes admises."""
     assert len(ex) <= MAXEX, f'{MAXEX} exemples au plus'
     old = {(r[exc(k)[0]], r[exc(k)[1]]): r[admc(k)] for k in range(MAXEX) if r[exc(k)[0]]}
+    oldp = {(r[exc(k)[0]], r[exc(k)[1]]): r[TPS + k] for k in range(MAXEX) if r[exc(k)[0]]}
     oldt = {r[exc(k)[0]]: r[TOUR + k] for k in range(MAXEX) if r[exc(k)[0]]}   # tournure gardée si la phrase est inchangée
     for k in range(MAXEX):
         i, j, l = exc(k)
-        r[i] = r[j] = r[l] = r[admc(k)] = r[TOUR + k] = None
+        r[i] = r[j] = r[l] = r[admc(k)] = r[TOUR + k] = r[TPS + k] = None
     for k, x in enumerate(ex):
         a, b, c = x[:3]
         i, j, l = exc(k)
@@ -108,6 +112,7 @@ def setex(r, ex):
         v = (' / '.join(x[3]) if isinstance(x[3], (list, tuple)) else x[3]) if len(x) > 3 else old.get((a, b))
         r[admc(k)] = v or None
         r[TOUR + k] = oldt.get(a)
+        r[TPS + k] = oldp.get((a, b))
 
 
 class Base:
@@ -123,7 +128,7 @@ class Base:
         assert self.header[CONF] == 'Confus', 'colonne Confus attendue après Admis 5'
         if len(self.header) == CONF + 1 or self.header[ESS] is None:
             self.header = self.header[:CONF + 1] + HEADER_EXT
-        if len(self.header) == TOUR:   # base d'avant les colonnes Tournure
+        if len(self.header) in (TOUR, TPS):   # base d'avant les colonnes Tournure, puis Temps
             self.header = self.header[:ESS] + HEADER_EXT
         assert self.header[ESS:] == HEADER_EXT, 'colonnes Essentiels, Exemple 6-8, Admis 6-8 attendues après Confus'
         self.rows = [list(r)[:NCOL] + [None] * (NCOL - len(r)) for r in ws.iter_rows(min_row=2, values_only=True)]

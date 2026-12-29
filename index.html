@@ -1406,7 +1406,8 @@ function buildEditForm(){
 function saveEdit(){
   const e=currentEntry;
   e.entree=document.getElementById('eed-entree').value.trim();
-  e.mots=readMotBlocks('eed');
+  const before=e.mots;
+  e.mots=readMotBlocks('eed'); syncTps(e,before);
   if(e.source!=='manual') e.source='edited';
   e.editedAt=today();
   document.getElementById('detail-title').textContent=e.entree;
@@ -2420,7 +2421,7 @@ function renderFill(e,forcedMot){
       <div class="fill-sentence">${sentence}</div>
     </div>
     <input class="open-inp" id="fill-inp" type="text" placeholder="Missing word…" autocomplete="off"
-      onkeydown="if(event.key==='Enter')checkFill()" data-correct="${esc(target)}" data-adm="${esc(ex.adm||'')}" data-trn="${esc(ex.trn||'')}">
+      onkeydown="if(event.key==='Enter')checkFill()" data-correct="${esc(target)}" data-adm="${esc(ex.adm||'')}" data-trn="${esc(ex.trn||'')}" data-tps="${esc(ex.tps||'')}">
     <button class="btn btn-primary btn-full" onclick="checkFill()">Check</button>
     <div id="tfb" style="margin-top:14px"></div>
     <div id="tnav" style="display:none">
@@ -2443,7 +2444,9 @@ function checkFill(){
   const inp=document.getElementById('fill-inp');
   const ans=inp.value.trim();
   const correct=inp.dataset.correct;
-  const ok=checkFillAnswer(ans,correct);
+  // Autre temps (présent pour prétérit ou l'inverse) que rien dans la phrase n'exclut : compté juste.
+  // Pas en dictée, où le temps s'entend. Comparaison exacte, sans tolérance de frappe (binds / bind).
+  const ok=checkFillAnswer(ans,correct)||admForms(inp.dataset.tps).some(f=>fillNorm(ans)===fillNorm(f));
   // Tournure admise (synonyme qui convient dans cette phrase) : comptée fausse, pour réviser le mot attendu
   const admitted=!ok&&admForms(inp.dataset.adm).some(f=>checkFillAnswer(ans,f));
   testAnswered=true; inp.disabled=true;
@@ -2964,6 +2967,7 @@ function exportXlsx(){
       }
       for(let i=0;i<EX_MAX;i++) row[`Admis ${i+1}`] = ((m.exemples||[])[i]||{}).adm||'';
       for(let i=0;i<EX_MAX;i++) row[`Tournure ${i+1}`] = ((m.exemples||[])[i]||{}).trn||'';
+      for(let i=0;i<EX_MAX;i++) row[`Temps ${i+1}`] = ((m.exemples||[])[i]||{}).tps||'';
       row['Confus'] = m.confus||'';
       row['Essentiels'] = m.ess||'';
       // ── learning metadata ──
@@ -3059,6 +3063,7 @@ function parseVocabRows(rows){
         const o={ex, mat:(r[`Mot à trouver ${i}`]||'').trim(), tr:(r[`Traduction ${i}`]||'').trim()};
         const adm=String(r[`Admis ${i}`]||'').trim(); if(adm) o.adm=adm;   // formes admises (texte à trous)
         const trn=String(r[`Tournure ${i}`]||'').trim(); if(trn) o.trn=trn;   // synonyme avec une autre construction
+        const tps=String(r[`Temps ${i}`]||'').trim(); if(tps) o.tps=tps;      // mot à trouver à l'autre temps, si la phrase ne l'impose pas
         mot.exemples.push(o);
       }
     }
@@ -3188,7 +3193,16 @@ function pubState(){ try{ return JSON.parse(localStorage.getItem('ve_pub')||'{}'
 function savePubState(st){ localStorage.setItem('ve_pub',JSON.stringify(st)); }
 function hashStr(str){ let x=5381; for(let i=0;i<str.length;i++) x=((x*33)^str.charCodeAt(i))>>>0; return x.toString(36); }
 function hashBytes(buf){ const b=new Uint8Array(buf); let x=5381; for(let i=0;i<b.length;i++) x=((x*33)^b[i])>>>0; return b.length+'-'+x.toString(36); }
-function entryHash(entree,mots){ return hashStr(entree+'\n'+JSON.stringify(mots)); }
+// Suffixe à changer quand l'appli lit une nouvelle colonne : le fichier déjà appliqué par l'ancienne version est alors relu
+function pubSig(buf){ return hashBytes(buf)+'-t1'; }
+// Les formes à l'autre temps (tps), calculées par script, ne comptent pas : elles ne font pas écraser une fiche modifiée
+function entryHash(entree,mots){ return hashStr(entree+'\n'+JSON.stringify(mots,(k,v)=>k==='tps'?undefined:v)); }
+// Reprend les formes à l'autre temps de la version publiée, pour les exemples identiques
+function syncTps(old,mots){
+  const by={}; mots.forEach(m=>(m.exemples||[]).forEach(x=>{ by[x.ex+'\n'+x.mat]=x.tps; }));
+  old.mots.forEach(m=>(m.exemples||[]).forEach(x=>{ const t=by[x.ex+'\n'+x.mat]; if(t) x.tps=t; else delete x.tps; }));
+  return old;
+}
 
 function pruneOrphanProgress(){
   const valid=new Set(vocab.map(e=>e.id));
@@ -3214,8 +3228,8 @@ function applyPublished(map,order,sig){
     if(!old){ changed++; return {id:makeId(imp.entree)||Date.now().toString(36), entree:imp.entree, mots:imp.mots, source:''}; }
     const userVersion=old.source==='edited'||old.source==='manual';
     // Sans empreinte antérieure (première synchronisation), la version de l'utilisateur est présumée à jour
-    if(userVersion&&(!(key in prev)||prev[key]===h)) return old;
-    if(!userVersion&&entryHash(old.entree,old.mots)===h) return old;
+    if(userVersion&&(!(key in prev)||prev[key]===h)) return syncTps(old,imp.mots);
+    if(!userVersion&&entryHash(old.entree,old.mots)===h) return syncTps(old,imp.mots);
     changed++;
     remapLineKeys(old.id,old.mots,imp.mots);
     return {id:old.id, entree:imp.entree, mots:imp.mots, source:''};
@@ -3268,7 +3282,7 @@ async function syncPublished(){
     if(!r.ok) return;
     buf=await r.arrayBuffer();
   }catch(e){ return; }                     // hors ligne : on garde la base de l'appareil
-  const sig=hashBytes(buf), st=pubState();
+  const sig=pubSig(buf), st=pubState();
   if(sig===st.sig) return;
   // Juste après une publication, GitHub Pages sert encore quelques minutes l'ancien fichier
   if(sig===st.superseded&&Date.now()<(st.supersededUntil||0)) return;
@@ -3344,7 +3358,7 @@ async function publishVocab(input){
       body:JSON.stringify({message:`Vocabulary: ${order.length} entries (${today()})`,content:toBase64(buf),branch:'main',...(sha?{sha}:{})})});
     if(!res.ok) throw ghError(res.status);
     const previous=pubState().sig;
-    applyPublished(map,order,hashBytes(buf));
+    applyPublished(map,order,pubSig(buf));
     savePubState({...pubState(), superseded:previous, supersededUntil:Date.now()+15*60000});
     renderList(); renderHome();
     toast(`✓ Published: ${order.length} entries. Users get it at their next launch.`);
