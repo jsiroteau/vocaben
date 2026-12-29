@@ -2781,18 +2781,24 @@ function renderSrsDashboard(){
 // ══════════════════════════════════
 //  TODAY'S RESULTS REVIEW
 // ══════════════════════════════════
-// Réponse comptée fausse (le mot attendu reste à réviser) mais correcte en elle-même :
+// Réponse comptée fausse (le mot attendu reste à réviser) mais sans erreur de vocabulaire :
 // - texte à trous, dictée : forme admise de l'exemple (colonnes Admis) ;
 // - traduction, QCM : FR → EN, synonyme de la ligne ; EN → FR, traduction d'une autre ligne de même Mot.
-// Un synonyme qui demande une autre construction (colonnes Tournure) reste une erreur : la phrase serait fautive.
+// - texte à trous, dictée : synonyme de même sens qui demande une autre construction (needsTrn, colonnes Tournure).
 // Calculé à l'affichage, à partir de la base.
 const motBare=s=>s.replace(/\s*\([^()]*,[^()]*\)/g,'').trim();   // sans les formes irrégulières, données sur la première ligne seulement
+const lineEx=(r,m)=>(m.exemples||[]).filter(x=>x.ex===r.question&&x.mat===r.correct);
+function needsTrn(r){
+  if(r.ok||!r.userAnswer||(r.type!=='fill'&&r.type!=='dict')) return false;
+  const m=(keyLine((r.keys||[])[0]||'')||{}).m;
+  return !!m&&lineEx(r,m).some(x=>trnMatch(r.userAnswer,x.trn));
+}
 function isNear(r){
   if(r.ok||!r.userAnswer||(r.keys||[]).length!==1) return false;
   const m=(keyLine(r.keys[0])||{}).m; if(!m) return false;
   const a=r.userAnswer, exs=m.exemples||[];
   if(r.type==='fill'||r.type==='dict')
-    return exs.some(x=>x.ex===r.question&&x.mat===r.correct&&admForms(x.adm).some(f=>checkFillAnswer(a,f)));
+    return lineEx(r,m).some(x=>admForms(x.adm).some(f=>checkFillAnswer(a,f)));
   if(r.type!=='open'&&r.type!=='qcm') return false;
   if(r.dir==='fr2en'){
     if(r.question===m.traduction) return splitList(m.synonymes).some(x=>checkAnswer(a,x));
@@ -2806,7 +2812,7 @@ function nearNote(r){
   return `<div class="fb-admitted">“${esc(r.userAnswer)}” is also correct, but this card is about <strong>${esc(r.correct)}</strong>.</div>`;
 }
 const RES_MARK={ok:'✓',ko:'✗',near:'~'};
-const resKind=r=>r.ok?'ok':isNear(r)?'near':'ko';
+const resKind=r=>r.ok?'ok':isNear(r)||needsTrn(r)?'near':'ko';
 function resultItemHTML(r){
   const k=resKind(r);
   return `<div class="result-item ${k}">
@@ -2814,7 +2820,7 @@ function resultItemHTML(r){
     <div class="r-label">${esc(r.label)}</div>
     <div class="r-q">${esc(r.question)}</div>
     ${r.ok?`<div class="r-ans">Your answer: <b>${esc(r.userAnswer)||'—'}</b></div>`
-          :k==='near'?`<div class="r-correct">Expected: <b>${esc(r.correct)}</b></div><div class="r-ans">Your answer: <b>${esc(r.userAnswer)}</b> (also correct)</div>`
+          :k==='near'?`<div class="r-correct">Expected: <b>${esc(r.correct)}</b></div><div class="r-ans">Your answer: <b>${esc(r.userAnswer)}</b> (${isNear(r)?'also correct':'right meaning, needs another construction'})</div>`
           :`<div class="r-correct">Correct: <b>${esc(r.correct)}</b></div><div class="r-ans">Your answer: ${esc(r.userAnswer)||'—'}</div>`}
     <button class="see-fiche-btn" style="margin-top:8px" onclick="openDetailFromSession('${r.entryId}')">📖 See entry</button>
   </div>`;
@@ -2845,7 +2851,7 @@ function openTodayReview(){
       `<div class="filter-chips">
         <div class="chip active" onclick="setReviewFilter(this,'all')">All (${recs.length})</div>
         <div class="chip" onclick="setReviewFilter(this,'ko')">✗ Wrong (${n.ko})</div>
-        ${n.near?`<div class="chip" onclick="setReviewFilter(this,'near')">~ Also correct (${n.near})</div>`:''}
+        ${n.near?`<div class="chip" onclick="setReviewFilter(this,'near')">~ Right meaning (${n.near})</div>`:''}
       </div>
       <div id="review-list">${recs.map(resultItemHTML).join('')}</div>`;
   }

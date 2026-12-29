@@ -1,4 +1,4 @@
-const CACHE = 'vocaben-v40';
+const CACHE = 'vocaben-v41';
 const APP_SHELL = './index.html';
 const ASSETS = [
   './',
