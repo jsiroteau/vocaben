@@ -3,10 +3,11 @@
    Séries : objet SERIES ; un fichier de temps par série (unités de 0,05 s : début en écart avec le précédent, durée). Boutons dans Réglages : data-a="cal-<clé>".
    Pour le retirer : supprimer calage.js et temps-*.json et, dans index.html, tout ce qui porte le mot « sonde » (repéré par CALAGE). */
 window.SONDE=((O,CLE)=>{
-const SERIES={bb:['breaking-bad','Breaking Bad'],suits:['suits','Suits']},[G,NOM]=SERIES[CLE],TEMPS=`temps-${CLE}.json?v=1`;
+// Clé : [identifiant, nom, épisodes à traiter (tous si absent), clé des résultats, clé du premier passage (ses réponses servent de repères), répliques par épisode]
+const SERIES={bb:['breaking-bad','Breaking Bad',[1,2],'cal-bb2','cal-bb',4],suits:['suits','Suits',null,'cal-suits']},[G,NOM,QUE,STOCK,AVANT,NB]=SERIES[CLE],TEMPS=`temps-${CLE}.json?v=1`;
 const{$,esc,get,put,pl}=O,box=$('sonde'),r1=x=>Math.round(x*10)/10,num=e=>+e.split('e').pop();
-let D=get('cal-'+CLE,{}),R=D.r||{},J=D.j||{},T=null,enRoute=false,arret=false,etape='',verrou=null,cur=null,t0=0;const actif=()=>!box.hidden&&O.actif()===CLE,sauve=()=>put('cal-'+CLE,{r:R,j:J});
-const scenes=()=>O.W().flatMap(w=>w.sc).filter(s=>s.ep.startsWith(G)),eps=()=>[...new Set(scenes().map(s=>s.ep))].sort((a,b)=>num(a)-num(b)),dispo=()=>eps().filter(e=>O.has({id:'',ep:e}));
+let D=get(STOCK,{}),R=D.r||{},J=D.j||{},T=null,enRoute=false,arret=false,etape='',verrou=null,cur=null,t0=0;const actif=()=>!box.hidden&&O.actif()===CLE,sauve=()=>put(STOCK,{r:R,j:J});
+const scenes=()=>O.W().flatMap(w=>w.sc).filter(s=>s.ep.startsWith(G)&&(!QUE||QUE.includes(num(s.ep)))),eps=()=>[...new Set(scenes().map(s=>s.ep))].sort((a,b)=>num(a)-num(b)),dispo=()=>eps().filter(e=>O.has({id:'',ep:e}));
 
 /* Lecture d'un .mkv, morceau par morceau */
 const MERES=new Set([0x18538067,0x1F43B675,0xA0,0x1654AE6B,0xAE,0xE1,0x6D80,0x6240,0x5034,0x1549A966]);
@@ -89,16 +90,42 @@ return{seg,tot:Math.round(tot),zero:Math.round(zero),net:Math.round(10*tot/(a2+1
 // Vitesse choisie sur une version grossière, puis calcul fin
 function cherche(I,V){const g=gros(V,4);let vit=1,m=aligne(creneaux(I,PAS*4),g,PAS*4).tot*1.12;for(const v of VIT.slice(1)){const t=aligne(creneaux(I,PAS*4,v),g,PAS*4).tot;if(t>m){m=t;vit=v}}
 const r=aligne(creneaux(I,PAS,vit),V,PAS);r.vit=Math.round(vit*1e5)/1e5;r.seg=r.seg.map(([t,d])=>[Math.round(t/vit),d]);return r}
+/* Second passage : les sous-titres peuvent en plus dériver (diffusion télévisée accélérée). État = décalage et pente ; changer de pente ou sauter coûte.
+   sur = repères jugés à l'oreille [temps, décalage] ; non = décalages refusés à l'oreille. */
+const PENTES=Array.from({length:19},(_,i)=>(i-9)*.005);
+function derive(I,V,sur=[],non=[],o={}){const pas=.05,BL=20,K=Math.round((o.large||150)/pas),N=2*K+1,S=creneaux(I,pas),lb=BL/pas,nb=Math.ceil(S.length/lb),J=[];let mv=0;for(const x of V)mv+=x;mv/=V.length;
+for(let b=0;b<nb;b++){const c=new Float32Array(N),fin=Math.min(S.length,(b+1)*lb);for(let i=b*lb;i<fin;i++){const p=(S[i]-.6)*pas,j0=i-K,a=Math.max(0,-j0),z=Math.min(N,V.length-j0);for(let k=a;k<z;k++)c[k]+=p*(V[j0+k]-mv)}J.push(c)}
+const bl=t=>Math.min(nb-1,Math.floor(t/BL)),mid=b=>(b+.5)*BL;
+for(const[t,d]of sur){const c=J[bl(t)],k0=Math.round(d/pas)+K;for(let k=0;k<N;k++)if(Math.abs(k-k0)>12)c[k]-=60}
+for(const[t,d]of non){const c=J[bl(t)],k0=Math.round(d/pas)+K;for(let k=Math.max(0,k0-20);k<=Math.min(N-1,k0+20);k++)c[k]-=30}
+const P=PENTES.length,CP=o.cp??5,SAUT=o.saut??7,LOIN=o.loin??16,W=Math.round(8/pas);let p=PENTES.map(v=>J[0].map(x=>x-Math.abs(v)*20)),H=[];
+for(let b=1;b<nb;b++){const M=new Float32Array(N).fill(-1e9),A=new Int8Array(N);for(let s=0;s<P;s++)for(let k=0;k<N;k++)if(p[s][k]>M[k]){M[k]=p[s][k];A[k]=s}
+let m=0;for(let k=1;k<N;k++)if(M[k]>M[m])m=k;const f=[],X=new Int32Array(N);let t=0;for(let k=0,x=0;k<N;k++){while(x<N&&x<=k+W){while(f.length>t&&M[f[f.length-1]]<=M[x])f.pop();f.push(x++)}while(f[t]<k-W)t++;X[k]=f[t]}
+const q=[],h=[];for(let s=0;s<P;s++){const d=Math.round(PENTES[s]*BL/pas),Q=new Float32Array(N),G=new Int32Array(N);for(let k=0;k<N;k++){const k0=k-d;let v=-1e9,w=0;
+if(k0>=0&&k0<N){v=p[s][k0];w=s*N+k0;for(const e of[-1,1]){const y=k0+e;if(y>=0&&y<N&&p[s][y]-.25>v){v=p[s][y]-.25;w=s*N+y}}if(M[k0]-CP>v){v=M[k0]-CP;w=A[k0]*N+k0}const x=X[k0];
+if(p[s][x]-SAUT>v){v=p[s][x]-SAUT;w=s*N+x}if(M[x]-SAUT-CP>v){v=M[x]-SAUT-CP;w=A[x]*N+x}}
+if(p[s][m]-LOIN>v){v=p[s][m]-LOIN;w=s*N+m}if(M[m]-LOIN-CP>v){v=M[m]-LOIN-CP;w=A[m]*N+m}Q[k]=v+J[b][k];G[k]=w}q.push(Q);h.push(G)}H.push(h);p=q}
+let s=0,k=0;for(let i=0;i<P;i++)for(let j=0;j<N;j++)if(p[i][j]>p[s][k]){s=i;k=j}const tot=p[s][k],ch=[[s,k]];for(let b=nb-2;b>=0;b--){const w=H[b][s][k];s=Math.floor(w/N);k=w%N;ch.unshift([s,k])}
+return{tot:Math.round(tot),pts:ch.map(([s,k],b)=>[mid(b),Math.round((k-K)*pas*100)/100,PENTES[s]])}}
+const surPts=(P,t)=>{const b=Math.max(0,Math.min(P.length-1,Math.floor(t/20)));return P[b][1]+(t-P[b][0])*P[b][2]};
 const plage=(L,n)=>{const o=new Float32Array(n);for(const[a,z]of L)for(let i=Math.max(0,Math.round(a/PAS));i<Math.min(n,Math.round(z/PAS));i++)o[i]=1;return o};
-const segDe=(r,t)=>{let d=0;r.seg.forEach(([a],i)=>{if(t>=a)d=i});return d},ou=(r,t)=>t*(r.vit||1)+r.seg[segDe(r,t)][1];
+const segDe=(r,t)=>{if(r.pts)return Math.floor(t/600);let d=0;r.seg.forEach(([a],i)=>{if(t>=a)d=i});return d},ou=(r,t)=>r.pts?t+surPts(r.pts,t):t*(r.vit||1)+r.seg[segDe(r,t)][1];
 // Mesure retenue : sous-titres de la vidéo s'ils collent bien, sinon la voix la plus nette
-function meilleur(ep){const L=R[ep]?.r;if(!L)return null;const s=L.filter(([k])=>k[0]==='s').sort((a,b)=>b[1].tot-a[1].tot)[0],v=L.filter(([k])=>k[0]!=='s').sort((a,b)=>b[1].tot-a[1].tot)[0];return s&&(!v||s[1].tot>1.3*v[1].tot)?s:v}
+function meilleur(ep){const L=R[ep]?.r;if(!L)return null;const s=L.filter(([k])=>k[0]==='s').sort((a,b)=>b[1].tot-a[1].tot)[0],v=L.filter(([k])=>k[0]!=='s').sort((a,b)=>b[1].tot-a[1].tot)[0];const d=L.find(([k])=>k==='d');if(s&&(!v||s[1].tot>1.3*v[1].tot))return s;const c=L.find(([k])=>k==='c');return d&&(d[1].rep||!c||d[1].tot>1.25*c[1].tot+10)?d:L.filter(([k])=>k!=='d'&&k[0]!=='s').sort((a,b)=>b[1].tot-a[1].tot)[0]}
+// Repères tirés des réponses : sûrs (phrase entendue, avec la correction) et refusés (autre phrase)
+const anciens=()=>AVANT?Object.entries(get(AVANT,{}).j||{}):[];
+function reperes(ep){const L=[...anciens().map(x=>x[1]),...Object.values(J)].filter(j=>j.ep===ep);return[L.filter(j=>j.j==='J').map(j=>[j.a,j.o+(j.d[1]-j.d[0])/2]),L.filter(j=>j.j==='X').map(j=>[j.a,j.o])]}
+async function calcD(ep,C){const[sur,non]=reperes(ep),r=derive((await temps())[ep],voix(C[0]),sur,non);r.rep=sur.length+non.length;return r}
+async function recalcule(ep){const C=await volumes(ep);if(!C)return;const L=R[ep].r,d=['d',await calcD(ep,C)],i=L.findIndex(([k])=>k==='d');i<0?L.push(d):L[i]=d;sauve()}
 // Accord entre les mesures : part des scènes que deux mesures placent à 0,3 s près
 function accord(ep){const L=R[ep].r,m=meilleur(ep);const o=L.filter(x=>x!==m&&x[1].tot>40).sort((a,b)=>b[1].tot-a[1].tot)[0];if(!o)return null;const S=scenes().filter(s=>s.ep===ep);return Math.round(100*S.filter(s=>Math.abs(ou(m[1],s.a)-ou(o[1],s.a))<=.3).length/S.length)}
 async function temps(){if(!T){T=await(await fetch(TEMPS)).json();for(const e in T){let p=0;const L=T[e],o=[];for(let i=0;i<L.length;i+=2){p+=L[i];o.push([p/20,(p+L[i+1])/20])}T[e]=o}}return T}
-async function garde(ep,C){try{const d=await new Promise((ok,no)=>{const r=indexedDB.open('oreille-son2',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});await new Promise((ok,no)=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(C,ep);t.oncomplete=ok;t.onerror=()=>no(t.error)});d.close()}catch(e){console.warn('volume non gardé',e)}}
-async function analyse(ep){const f=await O.fichierDe(ep);if(!f)throw Error('vidéo introuvable');const d0=Date.now(),I=(await temps())[ep],{info,C,pt}=await ecoute(f,x=>{etape=`${O.titre(ep)} : ${Math.round(x*100)} %`;const z=$('soe');if(z)z.textContent=etape});
-await garde(ep,C);const r=[],souffle=()=>new Promise(r=>setTimeout(r));await souffle();r.push(['c',cherche(I,voix(C[0]))]);if(info.can>=6){await souffle();r.push(['g',cherche(I,voix(C[1]))])}
+const base=()=>new Promise((ok,no)=>{const r=indexedDB.open('oreille-son2',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function volumes(ep){try{const d=await base(),x=await new Promise((ok,no)=>{const q=d.transaction('v').objectStore('v').get(ep);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});d.close();return x}catch{return null}}
+async function garde(ep,C){try{const d=await base();await new Promise((ok,no)=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(C,ep);t.oncomplete=ok;t.onerror=()=>no(t.error)});d.close()}catch(e){console.warn('volume non gardé',e)}}
+async function analyse(ep){const C0=AVANT&&await volumes(ep),a0=AVANT&&get(AVANT,{}).r?.[ep];if(C0&&a0?.r){etape=O.titre(ep)+' : calcul';if($('soe'))$('soe').textContent=etape;await new Promise(r=>setTimeout(r,60));const d0=Date.now(),d=['d',await calcD(ep,C0)];return{info:{...a0.info,sec:Math.round((Date.now()-d0)/1000)},r:[...a0.r,d]}}
+const f=await O.fichierDe(ep);if(!f)throw Error('vidéo introuvable');const d0=Date.now(),I=(await temps())[ep],{info,C,pt}=await ecoute(f,x=>{etape=`${O.titre(ep)} : ${Math.round(x*100)} %`;const z=$('soe');if(z)z.textContent=etape});
+await garde(ep,C);const r=[],souffle=()=>new Promise(r=>setTimeout(r));await souffle();r.push(['c',cherche(I,voix(C[0]))]);await souffle();r.push(['d',await calcD(ep,C)]);if(info.can>=6){await souffle();r.push(['g',cherche(I,voix(C[1]))])}
 for(const[i,L]of pt.entries())if(L.length>50){await souffle();r.push(['s'+i,cherche(I,plage(L,Math.ceil((L[L.length-1][1]+10)/PAS)))])}
 return{info:{...info,go:Math.round(f.size/1e7)/100,sec:Math.round((Date.now()-d0)/1000)},r}}
 async function lance(){if(enRoute)return;enRoute=true;arret=false;try{verrou=await navigator.wakeLock?.request('screen')}catch{}
@@ -107,8 +134,8 @@ try{for(const ep of dispo()){if(arret)break;if(R[ep]?.r)continue;etape=O.titre(e
 /* Vérification à l'oreille : deux répliques par épisode, loin l'une de l'autre, trois si l'analyse a trouvé plusieurs parties. Un écart en appelle deux de plus dans le même épisode. */
 const faux=j=>j.j==='X'||j.j==='J'&&j.d[0]*j.d[1]<0&&Math.min(Math.abs(j.d[0]),Math.abs(j.d[1]))>=.5;
 const jug=ep=>Object.values(J).filter(j=>j.ep===ep);
-function prevu(ep){const m=meilleur(ep);if(!m)return 0;const L=jug(ep),S=m[1].seg,longs=S.filter(([t],i)=>(S[i+1]?.[0]??1e9)-t>=240).length;return Math.min(5,Math.min(3,Math.max(2,longs))+(L.some(faux)?2:0)+L.filter(j=>j.j==='?').length)}
-const cand=ep=>scenes().filter(s=>s.ep===ep&&!J[s.id]&&!jug(ep).some(j=>Math.abs(j.a-s.a)<3)&&s.z-s.a>=1.2&&s.z-s.a<=8);
+function prevu(ep){const m=meilleur(ep);if(!m)return 0;const L=jug(ep);if(NB)return Math.min(NB+4,NB+2*L.filter(faux).length+L.filter(j=>j.j==='?').length);if(m[1].pts)return Math.min(6,3+2*L.filter(faux).length);const S=m[1].seg,longs=S.filter(([t],i)=>(S[i+1]?.[0]??1e9)-t>=240).length;return Math.min(5,Math.min(3,Math.max(2,longs))+(L.some(faux)?2:0)+L.filter(j=>j.j==='?').length)}
+const cand=ep=>scenes().filter(s=>s.ep===ep&&!J[s.id]&&!anciens().some(([i,j])=>i===s.id&&j.j==='J')&&!jug(ep).some(j=>Math.abs(j.a-s.a)<3)&&s.z-s.a>=1.2&&s.z-s.a<=8);
 const reste=ep=>Math.min(cand(ep).length,Math.max(0,prevu(ep)-jug(ep).length));
 function suivante(){for(const ep of eps()){if(!reste(ep))continue;const L=jug(ep),C=cand(ep),r=meilleur(ep)[1],fin=Math.max(...scenes().filter(s=>s.ep===ep).map(s=>s.a)),vus=new Set(L.map(j=>segDe(r,j.a)));
 const v=s=>L.length?Math.min(...L.map(j=>Math.abs(j.a-s.a)))+(vus.has(segDe(r,s.a))?0:600):-Math.abs(s.a-fin*.15);return C.sort((a,b)=>v(b)-v(a))[0]}return null}
@@ -124,7 +151,7 @@ ${cur.s.li.map(([t])=>`<p class="en" lang="en" style="margin-top:4px">${esc(t)}<
 <p class="dim">Chaque correction rejoue l'extrait. Touche « Juste » dès que tu entends la phrase entière, puis la suivante démarre.</p>`}
 function glisse(s){const v=s==='+'?.5:-.5;cur.d=[r1(cur.d[0]+v),r1(cur.d[1]-v)];cur.h+='2'+s;cur.sens='';$('sod').textContent=dit();joue()}
 function corrige(i,s){const c=i+s;cur.pas=cur.sens===c?Math.min(.4,cur.pas+.1):cur.sens===i+(s==='+'?'-':'+')?Math.max(.1,Math.floor(cur.pas*5)/10):.2;cur.sens=c;const lg=cur.s.z-cur.s.a+cur.d[1-i],x=cur.d[i]+(s==='+'?cur.pas:-cur.pas);cur.d[i]=r1(Math.max(.4-lg,Math.min(4,x)));cur.h+=c;$('sod').textContent=dit();joue()}
-function note(j){const s=cur.s;J[s.id]={j,d:j==='J'?cur.d:[0,0],h:cur.h,ep:s.ep,a:s.a,z:s.z,f:s.fz??0,o:Math.round(100*(ou(meilleur(s.ep)[1],s.a)-s.a))/100,n:1+Math.max(0,...Object.values(J).map(x=>x.n)),t:Math.round((Date.now()-t0)/1000)};sauve();avance()}
+function note(j){const s=cur.s;J[s.id]={j,d:j==='J'?cur.d:[0,0],h:cur.h,ep:s.ep,a:s.a,z:s.z,f:s.fz??0,o:Math.round(100*(ou(meilleur(s.ep)[1],s.a)-s.a))/100,n:1+Math.max(0,...Object.values(J).map(x=>x.n)),t:Math.round((Date.now()-t0)/1000)};sauve();const ep=s.ep;if(faux(J[s.id])&&R[ep].r.some(([k])=>k==='d')){O.stop();box.innerHTML='<h2>Je recale l\'épisode…</h2><p role="status">Ta réponse sert à refaire le calcul, quelques secondes.</p>';setTimeout(()=>recalcule(ep).catch(console.warn).then(()=>{if(actif())avance()}),60);return}avance()}
 const avance=()=>{const s=suivante();s?pose(s):liste()};
 function avant(){const[id,j]=Object.entries(J).sort((a,b)=>b[1].n-a[1].n)[0]||[];if(!j)return;delete J[id];sauve();const s=scenes().find(x=>x.id===id);s?pose(s,[...j.d]):liste()}
 
@@ -132,16 +159,19 @@ function avant(){const[id,j]=Object.entries(J).sort((a,b)=>b[1].n-a[1].n)[0]||[]
 function liste(){cur=null;O.stop();O.montre('sonde');const E=dispo(),fait=E.filter(e=>R[e]?.r),rat=E.filter(e=>R[e]?.err),abs=eps().filter(e=>!E.includes(e)),aff=E.length-fait.length-rat.length,nr=fait.reduce((a,e)=>a+reste(e),0),nj=Object.keys(J).length;
 const el=!E.length?`<p>Je ne trouve pas les vidéos de ${NOM} dans tes dossiers.</p><button class="go full" data-q="dir">Ajouter leur dossier</button>`
 :enRoute?`<h2>1. Le son</h2><p><b id="soe" role="status">${esc(etape)}</b></p><p class="dim">${fait.length} sur ${E.length} faits. Laisse cette page ouverte et l'écran allumé.</p><button class="full" data-q="stop">Mettre en pause</button>`
-:aff||rat.length&&!fait.length?`<h2>1. Le son</h2><p>Rien à écouter : ton téléphone compare la voix et les sous-titres. Compte environ 1 min par épisode, page ouverte et écran allumé.</p><button class="go full" data-q="lance">${fait.length?'Continuer':rat.length?'Réessayer':'Lancer l\'analyse'}</button>`
+:aff||rat.length&&!fait.length?`<h2>1. Le son</h2><p>Rien à écouter : ton téléphone compare la voix et les sous-titres. ${AVANT?'Le son des épisodes '+QUE.join(' et ')+' est déjà relevé : compte quelques secondes.':'Compte environ 1 min par épisode, page ouverte et écran allumé.'}</p><button class="go full" data-q="lance">${fait.length?'Continuer':rat.length?'Réessayer':'Lancer l\'analyse'}</button>`
 :nr?`<h2>2. L'oreille</h2><p>${pl(fait.length,'épisode')} analysé${fait.length>1?'s':''}. Écoute ${pl(nr,'réplique')}, déjà recalée${nr>1?'s':''}, pour confirmer. Tu peux t'arrêter quand tu veux.</p><button class="go full" data-q="suite">${nj?'Continuer':'Commencer'}</button>`
 :`<h2>3. C'est fini</h2><p>Copie le résultat, puis colle-le dans la conversation avec Claude.</p>`;
 box.innerHTML=`<button class="lnk" data-q="regl" style="margin-top:0">‹ Réglages</button><h1>Caler ${NOM}</h1>${el}`+
 (!enRoute&&(fait.length||rat.length)?`<button class="${aff||nr?'':'go '}full" data-q="copier" style="margin-top:8px">Copier pour Claude</button><div id="soc" role="status"></div>`:'')+
-(E.length?`<div style="margin-top:22px">${eps().map(e=>{const m=meilleur(e),k=jug(e).length,ac=m&&accord(e);return`<div class="sig"><p><b>Épisode ${num(e)}</b><br><span class="dim">${abs.includes(e)?'Vidéo absente du téléphone':R[e]?.err?'Non analysé : '+esc(R[e].err):!m?'À analyser':(()=>{const D=m[1].seg.map(x=>x[1]),a=Math.min(...D),b=Math.max(...D),t=x=>(x>0?'+':x<0?'-':'')+fr(r1(x));return(m[1].vit!==1?'Vitesse différente, recalée. ':'')+(b-a<.35?`Décalage ${t(D[0])} s`:`Décalages de ${t(a)} à ${t(b)} s`)})()+(ac!=null?`, deux mesures d'accord à ${ac} %`:'')+(k?`<br>${pl(k,'réplique')} écoutée${k>1?'s':''}`:'')}</span></p></div>`}).join('')}</div>`:'')+(rat.length&&!enRoute?'<button class="lnk" data-q="lance">Réessayer les épisodes non analysés</button>':'')}
-const seg=a=>a.seg.map(([t,d])=>t+':'+d).join(' ');
-function texte(){const f=v=>v.toFixed(2).replace(/\.?0+$/,'')||'0';return['CALAGE v2 '+G+' lot '+O.lot(),...eps().filter(e=>R[e]).map(e=>R[e].err?`E${num(e)}|échec : ${R[e].err}`:[`E${num(e)}`,R[e].info.pistes,`st ${R[e].info.st}`,`${R[e].info.duree}s ${R[e].info.go}Go ${R[e].info.sec}s`,`retenu ${meilleur(e)[0]} accord ${accord(e)??'-'}`,...R[e].r.map(([k,a])=>`${k} ${a.tot}/${a.zero} net${a.net} v${a.vit} ${seg(a)}`)].join('|')),
-'scène|ép|réponse|début|fin|a|fz|décalage analysé|appuis',...Object.entries(J).sort((a,b)=>a[1].n-b[1].n).map(([id,j])=>[id,'E'+num(j.ep),j.j,f(j.d[0]),f(j.d[1]),f(j.a),f(j.f),f(j.o),j.h].join('|')),'FIN'].join('\n')}
-async function copier(){const c=texte(),z=$('soc');try{await navigator.clipboard.writeText(c);z.innerHTML='<p><b>Copié.</b> Dans la conversation avec Claude, appuie longuement dans la zone de message, touche « Coller », puis envoie.</p>'}catch{z.innerHTML='<p>Copie ce texte et colle-le dans la conversation :</p><textarea rows="5" readonly></textarea>';z.lastChild.value=c;z.lastChild.select()}}
+(E.length?`<div style="margin-top:22px">${eps().map(e=>{const m=meilleur(e),k=jug(e).length,ac=m&&accord(e);return`<div class="sig"><p><b>Épisode ${num(e)}</b><br><span class="dim">${abs.includes(e)?'Vidéo absente du téléphone':R[e]?.err?'Non analysé : '+esc(R[e].err):!m?'À analyser':(()=>{const D=(m[1].pts||m[1].seg).map(x=>x[1]),a=Math.min(...D),b=Math.max(...D),t=x=>(x>0?'+':x<0?'-':'')+fr(r1(x));return(m[1].vit&&m[1].vit!==1?'Vitesse différente, recalée. ':'')+(b-a<.35?`Décalage ${t(D[0])} s`:`Décalages de ${t(a)} à ${t(b)} s`)})()+(ac!=null?`, deux mesures d'accord à ${ac} %`:'')+(k?`<br>${pl(k,'réplique')} écoutée${k>1?'s':''}`:'')}</span></p></div>`}).join('')}</div>`:'')+(rat.length&&!enRoute?'<button class="lnk" data-q="lance">Réessayer les épisodes non analysés</button>':'')}
+const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+// Volume de la voix, 0 à 3 toutes les 0,15 s, trois valeurs par caractère : seulement pour un épisode qui reste douteux
+async function releveSon(ep){const C=await volumes(ep);if(!C)return'';const g=gros(voix(C[0]),3);let o='';for(let i=0;i<g.length;i+=3){let v=0;for(let j=0;j<3;j++)v=v*4+Math.min(3,Math.floor((g[i+j]||0)*4));o+=B64[v]}return o}
+const seg=a=>a.pts?a.pts.filter(([t,d,p],i)=>!i||Math.abs(a.pts[i-1][1]+20*a.pts[i-1][2]-d)>.04||p!==a.pts[i-1][2]).map(x=>x.join(':')).join(' '):a.seg.map(([t,d])=>t+':'+d).join(' ');
+async function texte(){const S=[];if(AVANT)for(const e of eps())if(R[e]?.r&&jug(e).slice().sort((a,b)=>b.n-a.n).slice(0,3).some(faux))S.push(`SON E${num(e)} ${await releveSon(e)}`);const f=v=>v.toFixed(2).replace(/\.?0+$/,'')||'0';return['CALAGE v2 '+G+' lot '+O.lot(),...eps().filter(e=>R[e]).map(e=>R[e].err?`E${num(e)}|échec : ${R[e].err}`:[`E${num(e)}`,R[e].info.pistes,`st ${R[e].info.st}`,`${R[e].info.duree}s ${R[e].info.go}Go ${R[e].info.sec}s`,`retenu ${meilleur(e)[0]} accord ${accord(e)??'-'}`,...R[e].r.map(([k,a])=>`${k} ${a.tot}/${a.zero??'-'} net${a.net??'-'} v${a.vit??'-'} ${seg(a)}`)].join('|')),
+'scène|ép|réponse|début|fin|a|fz|décalage analysé|appuis',...Object.entries(J).sort((a,b)=>a[1].n-b[1].n).map(([id,j])=>[id,'E'+num(j.ep),j.j,f(j.d[0]),f(j.d[1]),f(j.a),f(j.f),f(j.o),j.h].join('|')),...S,'FIN'].join('\n')}
+async function copier(){const c=await texte(),z=$('soc');try{await navigator.clipboard.writeText(c);z.innerHTML='<p><b>Copié.</b> Dans la conversation avec Claude, appuie longuement dans la zone de message, touche « Coller », puis envoie.</p>'}catch{z.innerHTML='<p>Copie ce texte et colle-le dans la conversation :</p><textarea rows="5" readonly></textarea>';z.lastChild.value=c;z.lastChild.select()}}
 box.addEventListener('click',e=>{if(!actif())return;const q=e.target.closest('[data-q]')?.dataset.q;if(!q)return;if(q==='regl')O.regl();else if(q==='dir')O.dir();else if(q==='lance'){for(const e in R)if(R[e].err)delete R[e];lance()}else if(q==='stop'){arret=true;$('soe').textContent='Pause…'}else if(q==='copier')copier();else if(q==='suite')avance();else if(q==='liste')liste();
 else if(!cur)return;else if(q==='juste')note('J');else if(q==='nsp')note('?');else if(q==='autre')note('X');else if(q==='rejoue')joue();else if(q==='avant')avant();else if(q[0]==='2')glisse(q[1]);else corrige(+q[0],q[1])});
 return{liste,joue,enCours:()=>!!cur,quitte(){cur=null}}});
