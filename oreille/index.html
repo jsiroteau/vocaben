@@ -95,7 +95,7 @@ catch(e){back();fail(`La lecture du dossier a échoué (${e.name}). Envoie ce me
 $('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id&&!vids[id])vids[id]={h:f,d:-1}}e.target.value='';fail('');home()};
 /* Scènes : déposées chiffrées dans le dépôt (scenes-LOT.bin : 12 octets d'IV puis AES-GCM), lues avec la clé gardée sur l'appareil.
    Un nouveau lot = nouveau fichier et LOT augmenté ici : il s'installe seul à l'ouverture suivante. */
-const LOT=54;let lotV=0;
+const LOT=55;let lotV=0;
 const net=c=>c.toLowerCase().replace(/[^a-z0-9]/g,'');
 async function lire(cle){const r=await fetch(`scenes-${LOT}.bin`);if(!r.ok)throw Error('reseau');const b=new Uint8Array(await r.arrayBuffer());
 const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oreille:'+net(cle))),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
@@ -221,7 +221,7 @@ const after=(t)=>{$('ans').innerHTML=`<p role="status">${t}</p>`+(libre?'<button
 const start=()=>{const m=plan().next;if(!m){home();return}begin(m,pick(m),false)};
 /* CALAGE, temporaire : module chargé à la demande depuis Réglages (calage.js). play y reçoit des temps de la vidéo, sans le décalage d'épisode */
 const FAB={};let serieCal='';async function sonde(cle){fail('');if(!W.length){fail("Installe d'abord les scènes, dans « Séance ».");scrollTo(0,0);return}
-if(!FAB.f){try{await new Promise((ok,no)=>{const x=document.createElement('script');x.src='calage.js?v=3';x.onload=ok;x.onerror=no;document.head.append(x)})}catch{fail("Le module n'a pas pu être chargé. Vérifie ta connexion et réessaie.");scrollTo(0,0);return}
+if(!FAB.f){try{await new Promise((ok,no)=>{const x=document.createElement('script');x.src='calage.js?v=4';x.onload=ok;x.onerror=no;document.head.append(x)})}catch{fail("Le module n'a pas pu être chargé. Vérifie ta connexion et réessaie.");scrollTo(0,0);return}
 FAB.f=window.SONDE}
 serieCal=cle;window.SONDE=FAB[cle]??=FAB.f({$,esc,get,put,pl,has,fail,W:()=>W,lot:()=>lotV,titre:title,dir:choose,play:(s,a,z)=>{cur={m:null,s};rate=1;const o=sync[s.ep]||0;return play(a-o,z-o)},fichierDe:async ep=>await allowed(ep,true)?fileOf(ep):null,ouvre:async s=>await allowed(s.ep,true)?ouvreEp(s):"Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».",
 stop:()=>{run++;end=null;rate=1;v.pause()},montre:(x,video)=>{show(x);$('scr').hidden=!video},regl:()=>go('regl'),actif:()=>serieCal},cle);SONDE.liste()}
