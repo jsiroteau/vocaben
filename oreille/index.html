@@ -54,6 +54,7 @@ nav button{flex:1;max-width:200px;background:none;border:0;color:var(--dim);padd
 <section id="mots" hidden></section>
 <section id="films" hidden></section>
 <section id="regl" hidden></section>
+<section id="sonde" hidden></section><!-- CALAGE, temporaire -->
 <input type="file" id="fv" accept="video/*" multiple hidden>
 </main>
 <nav role="tablist" aria-label="Rubriques"><button role="tab" data-v="home">Séance</button><button role="tab" data-v="mots">Par mot</button><button role="tab" data-v="films">Par film</button><button role="tab" data-v="regl">Réglages</button></nav>
@@ -172,7 +173,7 @@ H.innerHTML=(q.next?`<button class="go full" data-a="start">${d.n?'Continuer la 
 +`<div class="bil"><p><b>${vu}</b> sur ${pl(tot,lim?'mot appris':'mot',lim?'mots appris':undefined)} déjà entendus</p><div class="bar" role="img" aria-label="${pc} %"><i style="width:${pc}%"></i></div></div>`}
 const FB='<div id="fb" hidden><p class="dim">En attendant, tu peux choisir les vidéos pour cette fois seulement.</p><button data-a="files">Choisir des vidéos</button></div>';
 function regl(){const no=need().filter(e=>!vids[e]);$('regl').innerHTML=`<h1>Réglages</h1><h2>Vidéos</h2>${dirs.length?`<p>${dirs.length>1?'Dossiers ouverts':'Dossier ouvert'} : ${esc(dirs.map(d=>d.name).join(', '))}.</p>`:'<p>Aucun dossier ouvert.</p>'}${no.length?`<p>Il manque : ${esc(series(no))}.</p>`:W.length?'<p class="dim">Tous les épisodes utiles sont là.</p>':''}<button data-a="dir">Ajouter un dossier</button>${FB}
-<h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}.`:'Aucune scène installée.'} ${avecCle?'Les nouveaux lots arrivent tout seuls.':'Saisis la clé pour recevoir tous les lots.'}</p>${avecCle?'':CLE}<p class="dim">Lot ${lotV}. Page du ${new Date(document.lastModified).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}.</p><h2>VocabEN</h2><div id="rv"></div><h2>Signalements</h2>${SG.length?`<p class="dim">Supprime une ligne quand le problème est réglé. Une scène écartée revient alors dans tes séances.</p>${SG.map(x=>`<div class="sig"><p><b lang="en">${esc(x.m)}</b>, ${esc(title(x.ep))}, à ${x.t}<br><span class="dim">${TYPES[x.k]}${x.off?', scène écartée':''}${x.n?'. '+esc(x.n):''}</span></p><button data-x="${esc(x.id)}" aria-label="Supprimer le signalement de ${esc(x.m)}">Supprimer</button></div>`).join('')}`:'<p>Aucun signalement. Le lien « Signaler un problème » se trouve sous chaque phrase.</p>'}${ajustes().length?`<p>${pl(ajustes().length,'scène ajustée','scènes ajustées')} au début ou à la fin.</p>`:''}${SG.length||ajustes().length?'<button class="go" data-a="copsig" style="margin-top:12px">Copier pour Claude</button><div id="sgc" role="status"></div>':''}${GUIDE}`;avancement()}
+<h2>Calage des sous-titres</h2><div class="row two"><button class="go" data-a="cal-gw">Caler The Good Wife</button></div><h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}.`:'Aucune scène installée.'} ${avecCle?'Les nouveaux lots arrivent tout seuls.':'Saisis la clé pour recevoir tous les lots.'}</p>${avecCle?'':CLE}<p class="dim">Lot ${lotV}. Page du ${new Date(document.lastModified).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}.</p><h2>VocabEN</h2><div id="rv"></div><h2>Signalements</h2>${SG.length?`<p class="dim">Supprime une ligne quand le problème est réglé. Une scène écartée revient alors dans tes séances.</p>${SG.map(x=>`<div class="sig"><p><b lang="en">${esc(x.m)}</b>, ${esc(title(x.ep))}, à ${x.t}<br><span class="dim">${TYPES[x.k]}${x.off?', scène écartée':''}${x.n?'. '+esc(x.n):''}</span></p><button data-x="${esc(x.id)}" aria-label="Supprimer le signalement de ${esc(x.m)}">Supprimer</button></div>`).join('')}`:'<p>Aucun signalement. Le lien « Signaler un problème » se trouve sous chaque phrase.</p>'}${ajustes().length?`<p>${pl(ajustes().length,'scène ajustée','scènes ajustées')} au début ou à la fin.</p>`:''}${SG.length||ajustes().length?'<button class="go" data-a="copsig" style="margin-top:12px">Copier pour Claude</button><div id="sgc" role="status"></div>':''}${GUIDE}`;avancement()}
 /* Scène */
 let cur=null,q=[],libre=false,open=false,rate=1,end=null,run=0,url=null,ep=null,sync=get('cale',{});
 const off=()=>sync[ep]||0;
@@ -204,7 +205,7 @@ try{await v.play()}catch(e){if(n===run&&e.name!=='AbortError')fail("La lecture n
 const watch=()=>{if(end!=null&&v.currentTime>=end){end=null;v.pause()}requestAnimationFrame(watch)};requestAnimationFrame(watch);
 v.addEventListener('timeupdate',()=>{if(end!=null&&v.currentTime>=end){end=null;v.pause()}});
 v.addEventListener('error',()=>{if(v.getAttribute('src'))fail(`Ton téléphone n'a pas pu lire « ${title(ep)} » (erreur ${v.error?.code??'inconnue'}). Envoie ce message à Claude.`)});
-v.onclick=()=>v.paused?scene():(end=null,v.pause());
+v.onclick=()=>v.paused?($('sonde').hidden?scene():SONDE.joue()):(end=null,v.pause());
 const hl=(t,w)=>{const L=t.toLowerCase(),x=w.toLowerCase();let o='',i=0,p;while((p=L.indexOf(x,i))>=0){o+=esc(t.slice(i,p))+'<mark>'+esc(t.slice(p,p+w.length))+'</mark>';i=p+w.length}return o+esc(t.slice(i))};
 const cx=L=>(L||[]).map(([e,f])=>`<p class="en cx" lang="en">${esc(e)}</p><p class="fr cx">${esc(f)}</p>`).join('');
 const sound=()=>`<div class="row two"><button class="${open?'':'go'}" data-a="all">Toute la scène</button><button data-a="line">La réplique</button><button data-a="slow" aria-pressed="${rate<1}">${rate<1?'Vitesse normale':'Plus lentement'}</button></div>`;
@@ -218,7 +219,13 @@ $('scene').innerHTML=head+cx(s.av)+s.li.map(([e,f])=>`<p class="en" lang="en">${
 <textarea id="sgt" rows="2" aria-label="Précision" placeholder="Une précision, si tu veux"></textarea><label class="ch"><input type="checkbox" id="sgo"> Ne plus me montrer cette scène</label><button class="full" data-a="signaler">Enregistrer le signalement</button><p id="sgm" role="status"></p></details>`}
 const after=(t)=>{$('ans').innerHTML=`<p role="status">${t}</p>`+(libre?'<button class="go full" data-a="quit">Revenir à la liste</button>':'<button class="go full" data-a="next">Scène suivante</button><button class="full" data-a="stop" style="margin-top:8px">Arrêter là</button>');$('ans').scrollIntoView({block:'nearest'})};
 const start=()=>{const m=plan().next;if(!m){home();return}begin(m,pick(m),false)};
-const A={dir:choose,files:()=>$('fv').click(),start,next:start,stop:()=>go('home'),quit:()=>{const y=cur.y||0;go(cur.from||'mots');scrollTo(0,y)},
+/* CALAGE, temporaire : module chargé à la demande depuis Réglages (calage.js). play y reçoit des temps de la vidéo, sans le décalage d'épisode */
+const FAB={};let serieCal='';async function sonde(cle){fail('');if(!W.length){fail("Installe d'abord les scènes, dans « Séance ».");scrollTo(0,0);return}
+if(!FAB.f){try{await new Promise((ok,no)=>{const x=document.createElement('script');x.src='calage.js?v=7';x.onload=ok;x.onerror=no;document.head.append(x)})}catch{fail("Le module n'a pas pu être chargé. Vérifie ta connexion et réessaie.");scrollTo(0,0);return}
+FAB.f=window.SONDE}
+serieCal=cle;window.SONDE=FAB[cle]??=FAB.f({$,esc,get,put,pl,has,fail,W:()=>W,lot:()=>lotV,titre:title,dir:choose,play:(s,a,z)=>{cur={m:null,s};rate=1;const o=sync[s.ep]||0;return play(a-o,z-o)},fichierDe:async ep=>await allowed(ep,true)?fileOf(ep):null,ouvre:async s=>await allowed(s.ep,true)?ouvreEp(s):"Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».",
+stop:()=>{run++;end=null;rate=1;v.pause()},montre:(x,video)=>{show(x);$('scr').hidden=!video},regl:()=>go('regl'),actif:()=>serieCal},cle);SONDE.liste()}
+const A={'cal-gw':()=>sonde('gw'),dir:choose,files:()=>$('fv').click(),start,next:start,stop:()=>go('home'),quit:()=>{const y=cur.y||0;go(cur.from||'mots');scrollTo(0,y)},
 all:()=>scene(),line:()=>replique(),slow:()=>{rate=rate<1?1:.75;const b=document.querySelector('[data-a=slow]');b.textContent=rate<1?'Vitesse normale':'Plus lentement';b.setAttribute('aria-pressed',rate<1);v.playbackRate=rate},
 open:()=>{cur.mine=$('mine').value.trim();open=true;draw();replique()},
 yes:()=>{const p=result(cur.m,true,cur.s);after(`Il revient ${quand(p.due)}, ${scenesOf(cur.m).length>1?'dans une autre scène':'dans cette même scène'}.`)},
@@ -263,8 +270,8 @@ $('films').innerHTML=!W.length?empty('Par film'):'<h1>Par film</h1>'+Object.keys
 /* Touche « Retour » du téléphone : scène → liste → accueil, puis sortie. prof = nombre d'écrans ouverts au-dessus de l'accueil */
 history.scrollRestoration='manual';let prof=history.state?.d||0;
 function empile(t){if(t<prof)history.go(t-prof);while(prof<t)history.pushState({d:++prof},'');prof=t}
-addEventListener('popstate',e=>{const d=e.state?.d||0;if(d===prof)return;const plus=d>prof;prof=d;if(plus)return;if(d&&!$('scene').hidden&&libre)A.quit();else go('home')});
-function show(x){empile(x==='home'?0:x==='scene'&&libre?2:1);for(const i of['home','scene','mots','films','regl'])$(i).hidden=i!==x;$('scr').hidden=x!=='scene';if(x!=='scene'){run++;end=null;v.pause()}if(x!=='scene'){tab=x;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===x))}scrollTo(0,0)}
+addEventListener('popstate',e=>{const d=e.state?.d||0;if(d===prof)return;const plus=d>prof;prof=d;if(plus)return;if(!$('sonde').hidden){SONDE.enCours()?SONDE.liste():go('regl');return}if(d&&!$('scene').hidden&&libre)A.quit();else go('home')});
+function show(x){empile(x==='home'?0:x==='scene'&&libre||x==='sonde'?2:1);for(const i of['home','scene','mots','films','regl','sonde'])$(i).hidden=i!==x;if(x!=='sonde'&&serieCal)window.SONDE.quitte();$('scr').hidden=x!=='scene';if(x!=='scene'){run++;end=null;v.pause()}if(x!=='scene'&&x!=='sonde'){tab=x;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===x))}scrollTo(0,0)}
 function go(x){fail('');if(x==='home')return home();show(x);x==='mots'?mots():x==='films'?films():regl()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
