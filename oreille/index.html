@@ -5,7 +5,7 @@
      Aucun texte de scène ici : les scènes viennent d'un fichier que l'utilisatrice installe et qui reste sur l'appareil. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#3a0b19;--pan:#541428;--line:#7d2c44;--ink:#fff3f3;--dim:#e3b9c3;--hi:#9adcff;--on:#12222c}
+:root{color-scheme:dark;--bg:#3a0b19;--pan:#541428;--line:#7d2c44;--ink:#fff3f3;--dim:#e3b9c3;--hi:#9adcff;--on:#12222c;--or:#f0c050}
 *{box-sizing:border-box;min-width:0}html{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
 main{max-width:720px;margin:auto;padding:16px}
@@ -22,14 +22,14 @@ textarea{display:block;width:100%;background:#2c0712}textarea::placeholder{color
 .seats{height:26px;background:radial-gradient(circle at 50% 100%,#3a0b19 0 17px,transparent 18px) 0 0/42px 26px repeat-x}
 #scr{position:sticky;top:0;z-index:2;padding-top:14px}
 #scr video{display:block;width:88%;max-width:660px;margin:auto;aspect-ratio:16/9;max-height:40vh;object-fit:contain;background:#16040a}#scr .seats{margin-top:3px}
-#home .stage{margin:-16px -16px 18px;padding-top:26px}
+#home .stage{margin:0 -16px 18px;padding-top:26px}
 .white{width:82%;margin:auto;background:#fbf7f8;color:#2a0a14;border-radius:4px;text-align:center;padding:22px 14px 18px}.white p{margin:6px auto 0;color:#6b3a48}
 .pl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0 4px}.pl i{width:34px;height:30px;border-radius:12px 12px 5px 5px;border:2px solid #a01b3d}.pl .on{background:#a01b3d}
 #home .seats{margin-top:14px;height:34px;background-size:46px 34px}
 .card{background:var(--pan);border-radius:12px;margin:16px 0;overflow:hidden}.card>summary{list-style:none;cursor:pointer;padding:14px 16px 12px}.card>summary p{margin:.25em 0 0}#lm .card{margin:10px 0}.card>summary::-webkit-details-marker,.epi>summary::-webkit-details-marker{display:none}
 .epi>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:8px 16px;border-top:1px solid var(--line)}.epi>summary span{color:var(--dim);font-size:15px}.epi[open]>summary{background:#2c0712}.epi>summary::before{content:"+";font-weight:700;color:var(--hi);margin-right:12px}.epi>summary b{flex:1}.epi[open]>summary::before{content:"−"}
 input{font:inherit;color:inherit;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#2c0712;padding:9px 14px;margin:14px 0 4px}input::placeholder{color:#c08d9a}
-select{font:inherit;color:inherit;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#2c0712;padding:9px 12px;margin:4px 0 8px}#fm .row{margin:10px 0}#h [aria-pressed=true],#fm [aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:var(--on)}
+select{font:inherit;color:inherit;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#2c0712;padding:9px 12px;margin:4px 0 8px}#fm .row{margin:10px 0}#regl [aria-pressed=true],#fm [aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:var(--on)}
 .bar{height:10px;border-radius:5px;background:#2c0712;overflow:hidden}.bar i{display:block;height:100%;background:var(--hi)}#regl h2{margin-top:30px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.top h2{font-size:23px;padding-top:3px}
 .tag{flex:none;font-size:14px;font-weight:600;border:1px solid var(--dim);color:var(--ink);border-radius:20px;padding:2px 10px;white-space:nowrap}.tag.cours{border-color:var(--hi);color:var(--hi)}.tag.fini{background:var(--hi);border-color:var(--hi);color:var(--on)}
@@ -45,18 +45,35 @@ mark{background:var(--hi);color:var(--on);border-radius:3px;padding:0 3px}
 #err{border-left:4px solid #ffb3a0;padding-left:12px;overflow-wrap:anywhere}
 nav{position:fixed;inset:auto 0 0;background:#2c0712;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
 nav button{flex:1;max-width:200px;background:none;border:0;color:var(--dim);padding:8px 2px;font-size:15px}nav [aria-selected=true]{color:var(--on);background:var(--hi)}
+
+.haut{display:flex;justify-content:flex-end;margin:-16px -16px 0;padding:2px 6px}.ico{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--dim);font-size:15px;padding:8px 10px}.ico svg{width:20px;height:20px}
+#home .white h1{font-size:19px;color:#a01b3d}#home .white h2{font-size:30px;margin-top:8px}#home .white .bar{background:#ead9dd;margin:14px auto 0;max-width:260px}#home .white .bar i{background:#a01b3d}
+.ctr{text-align:center;margin-inline:auto}.go.gros{min-height:60px;font-size:20px}
+.choix{margin-top:30px}.choix label{font-weight:600}
+.rang{display:flex;flex-wrap:wrap;gap:4px 2px;padding:10px 8px 12px}.tro{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;border-radius:10px;padding:8px 2px;font-size:15px;color:var(--dim)}.tro svg{width:34px;height:48px}.tro.gagne{color:var(--or)}.tro.ici{background:#2c0712;color:var(--ink)}
+.or{fill:var(--or)}.or2{fill:#a8741a}.creux{fill:none;stroke:#b0677b;stroke-width:2.4;stroke-linejoin:round}
+.scn{position:relative;margin:-16px -16px 20px;padding:36px 0 0;text-align:center}.scn svg{position:relative;width:130px;height:186px;display:block;margin:auto}.scn::after{content:"";position:absolute;left:50%;top:14px;width:78%;height:86%;transform:translateX(-50%);background:linear-gradient(#ffe9b833,#ffe9b80a);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.scn.fete svg{animation:monte .9s cubic-bezier(.2,.8,.3,1) both}@keyframes monte{from{transform:translateY(70px);opacity:0}}}
+.exp{border-top:1px solid var(--line);padding:14px 0}.exp h3{margin:0;font-size:20px}.exp .en{font-size:18px}
+#act{position:fixed;inset:auto 0 0;z-index:5;background:#2c0712;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));max-height:52vh;overflow:auto}#act>div{max-width:688px;margin:auto}#act p{margin:0 0 8px}#act .row{margin:0}#act b.q{display:block;margin-bottom:8px}.empil{display:grid;gap:8px}
+.row.trois{flex-wrap:nowrap}.row.trois button{flex:1 1 0;padding:8px 4px;font-size:16px;line-height:1.2}
+.pb{border-top:1px solid var(--line);margin-top:28px;padding-top:6px}.pb summary{color:var(--dim)}
+#regl section{border-top:1px solid var(--line);padding:4px 0 18px;margin-top:18px}
 </style></head><body>
 <div id="scr" class="stage" hidden><video id="v" playsinline preload="auto"></video><div class="seats"></div></div>
 <main>
 <button class="go full" id="maj" data-a="maj" hidden style="margin-bottom:12px">Nouvelle version : toucher pour l'installer</button><p id="err" role="alert" hidden></p>
-<section id="home"><div class="stage"><div class="white"><h1>À l'oreille</h1><div id="aff"></div></div><div class="seats"></div></div><div id="h"></div></section>
+<section id="home"><div class="haut"><button class="ico" data-a="regl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9m6 0h3M3 17h3m6 0h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>Réglages</button></div><div class="stage"><div class="white"><h1>À l'oreille</h1><div id="aff"></div></div><div class="seats"></div></div><div id="h"></div></section>
 <section id="scene" hidden></section>
+<section id="tro" hidden></section>
+<section id="prix" hidden></section>
 <section id="mots" hidden></section>
 <section id="films" hidden></section>
 <section id="regl" hidden></section>
 <input type="file" id="fv" accept="video/*" multiple hidden>
 </main>
-<nav role="tablist" aria-label="Rubriques"><button role="tab" data-v="home">Séance</button><button role="tab" data-v="mots">Par mot</button><button role="tab" data-v="films">Par film</button><button role="tab" data-v="regl">Réglages</button></nav>
+<div id="act" hidden><div id="ans"></div></div>
+<nav role="tablist" aria-label="Rubriques"><button role="tab" data-v="home">Séance</button><button role="tab" data-v="tro">Trophées</button><button role="tab" data-v="mots">Par mot</button><button role="tab" data-v="films">Par film</button></nav>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),v=$('v');
@@ -87,7 +104,7 @@ async function allowed(id,ask){const x=vids[id];if(!x)return false;const dir=dir
 async function choose(){fail('');if(!window.showDirectoryPicker){fail("Ce navigateur ne sait pas garder l'accès à un dossier. Vérifie que Chrome est à jour, ou choisis les vidéos pour cette fois.");$('fb').hidden=false;return}
 let h;try{h=await showDirectoryPicker({id:'films',mode:'read',startIn:'videos'})}catch(e){if(e.name!=='AbortError')fail(`Le dossier n'a pas pu être ouvert (${e.name}). Envoie ce message à Claude.`);$('fb').hidden=false;return}
 const back=()=>tab==='regl'?go('regl'):home();
-try{const f=await scan(h);if(!Object.keys(f).length){back();fail(`Je n'ai trouvé aucun épisode ni film connu dans « ${h.name} ». Choisis le dossier qui contient tes vidéos.`);return}
+try{const f=await scan(h);if(!Object.keys(f).length){back();fail(`Je n'ai trouvé aucun épisode ni film connu dans « ${h.name} ». Choisis le dossier qui contient tes vidéos.`);return}
 let d=-1;for(let k=0;k<dirs.length;k++)if(await dirs[k].isSameEntry(h))d=k;if(d<0)d=dirs.push(h)-1;else dirs[d]=h;
 for(const id in vids)if(vids[id].d===d)delete vids[id];for(const id in f)vids[id]={h:f[id],d};navigator.storage?.persist?.().catch(()=>{});try{await store('dirs',dirs);await store('vids2',vids)}catch(e){fail(`Les vidéos sont trouvées, mais Chrome n'a pas pu retenir le dossier (${e.name}). Envoie ce message à Claude.`)}back()}
 catch(e){back();fail(`La lecture du dossier a échoué (${e.name}). Envoie ce message à Claude.`)}}
@@ -96,10 +113,9 @@ $('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id
    Un nouveau lot = nouveau fichier et LOT augmenté ici : il s'installe seul à l'ouverture suivante. */
 const LOT=61;let lotV=0;
 const net=c=>c.toLowerCase().replace(/[^a-z0-9]/g,'');
-async function lire(cle){const r=await fetch(`scenes-${LOT}.bin`);if(!r.ok)throw Error('reseau');const b=new Uint8Array(await r.arrayBuffer());
-const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oreille:'+net(cle))),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
-let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))}catch{throw Error('cle')}
-const j=JSON.parse(new TextDecoder().decode(t));await store('scenes',j);await store('cle',cle);avecCle=true;W=j.mots;lotV=j.version}
+async function dechiffre(cle,b){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oreille:'+net(cle))),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
+let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))}catch{throw Error('cle')}return JSON.parse(new TextDecoder().decode(t))}
+async function lire(cle){const r=await fetch(`scenes-${LOT}.bin`);if(!r.ok)throw Error('reseau');const j=await dechiffre(cle,new Uint8Array(await r.arrayBuffer()));await store('scenes',j);await store('cle',cle);avecCle=true;chargeFiches(cle);W=j.mots;lotV=j.version}
 async function ouvrir(cle){try{await lire(cle);fail('');return true}catch(e){fail(e.message==='cle'?"Cette clé n'ouvre pas les scènes. Vérifie chaque caractère.":"Les scènes n'ont pas pu être chargées. Vérifie ta connexion et réessaie.");return false}}
 const CLE='<form id="fc"><input id="cl" placeholder="xxxxx-xxxxx-xxxxx-xxxxx" aria-label="Clé" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"><button class="go full" style="margin-top:10px">Ouvrir les scènes</button></form>';
 addEventListener('hashchange',()=>{if(/cle=/.test(location.hash))location.reload()});
@@ -123,14 +139,28 @@ const PAS=[4,14,30,90,180];let P=get('mots',{});const st1=m=>P[m.m]||{n:0};
 let SG=get('signal',[]);const ecartee=s=>SG.some(x=>x.id===s.id&&x.off);
 const TYPES={cale:"L'extrait est décalé",mot:'Le mot ou le sens est faux',trad:'La traduction ou le commentaire ne va pas',autre:'Autre chose'};
 const has=s=>!!vids[s.ep]&&!ecartee(s),scenesOf=m=>m.sc.filter(has);
-// Première version : i = rang de la prochaine scène, n = 2 pour « acquis »
+// Première version : i = rang de la prochaine scène, n = 2 pour « acquis »
 for(const m in P){const p=P[m];if('i'in p){p.old=p.i;delete p.i;p.last??=p.end||day();if(p.end&&!p.due)p.due=day(14);delete p.end}}
 // Avant le lot 17, seul le dernier jour était retenu
 for(const m in P){const p=P[m];if(!p.j&&p.last)p.j=[p.last]}
-function pick(m){const p=st1(m),L=scenesOf(m),k=L.findIndex(s=>s.id===p.sc);if(p.miss&&k>=0)return L[k];if(p.old!=null&&!p.sc)return L[p.old%L.length];return L.find(s=>!(p.vu||[]).includes(s.id))||L[(k+1)%L.length]}
+// Avant les trophées, « entendu au moins une fois » n'était pas noté : déduit du nombre de réussites
+for(const m in P){const p=P[m];if(!p.ok&&p.n>0)p.ok=p.last||day()}
+/* Trophées. Un épisode est gagné quand chacun de ses mots a été « Entendu » une fois, où que ce soit ; un mot mis de côté (en attente dans VocabEN) ne bloque pas, il passe en tête de la fiche.
+   Ils se gagnent dans l'ordre des épisodes présents sur le téléphone. or_tro : épisode → jour ; or_fete : trophées pas encore montrés ; or_serie : série en cours, '' pour toutes. */
+let tro=get('tro',{}),fete=get('fete',[]);
+const serieDe=ep=>ep.replace(/-s\d+e\d+$/,''),numDe=ep=>+ep.match(/s(\d+)e\d+$/)[1]*1000+ +ep.match(/e(\d+)$/)[1];
+let epW=null,epI={};const parEp=()=>{if(epW!==W){epW=W;epI={};W.forEach(m=>m.sc.forEach(s=>{const L=epI[s.ep]??=[];let x=L.find(y=>y.m===m);if(!x)L.push(x={m,sc:[]});x.sc.push(s)}))}return epI};
+const etat=(ep,st=ve(),ob=get('oublis',{}))=>{const L=(parEp()[ep]||[]).filter(x=>!x.sc.every(ecartee)),ok=L.filter(x=>P[x.m.m]?.ok).length,att=L.filter(x=>!P[x.m.m]?.ok&&attend(x.m,st,ob)).length;return{tot:L.length,ok,att,reste:L.length-ok-att}};
+const eps=t=>Object.keys(parEp()).filter(e=>serieDe(e)===t&&(vids[e]||tro[e])).sort((a,b)=>numDe(a)-numDe(b));
+const titres=()=>[...new Set(Object.keys(parEp()).filter(e=>vids[e]||tro[e]).map(serieDe))].sort((a,b)=>nomS(a)<nomS(b)?-1:1),nomS=t=>SHOWS.find(s=>s[0]===t)?.[1]||t.replace(/-/g,' ');
+const prochain=t=>eps(t).find(e=>!tro[e]&&vids[e]);
+function remet(){const st=ve(),ob=get('oublis',{});let n=0;for(const t of titres())for(const e of eps(t)){if(tro[e])continue;const x=etat(e,st,ob);if(x.reste||!x.ok)break;tro[e]=day();fete.push(e);n++}if(n){put('tro',tro);put('fete',fete)}}
+// Série en cours : celle choisie, sinon la plus avancée parmi celles qui restent à finir
+function serie(){const c=get('serie',null),T=titres();if(c===''||T.includes(c))return c;const st=ve(),ob=get('oublis',{}),r=t=>{const e=prochain(t);if(!e)return-1;const x=etat(e,st,ob);return x.ok/x.tot};return T.sort((a,b)=>r(b)-r(a))[0]||''}
+function pick(m){const p=st1(m),L=scenesOf(m),k=L.findIndex(s=>s.id===p.sc);if(p.miss&&k>=0)return L[k];const cible=serie()&&prochain(serie()),c=cible&&!p.ok&&L.find(s=>s.ep===cible&&!(p.vu||[]).includes(s.id));if(c)return c;if(p.old!=null&&!p.sc)return L[p.old%L.length];return L.find(s=>!(p.vu||[]).includes(s.id))||L[(k+1)%L.length]}
 function result(m,ok,s){const p={...st1(m)},neuf=!P[m.m],dû=!p.due||p.due<=day();
-if(ok){if(p.miss){p.n=Math.max(1,p.n);delete p.miss}else if(dû)p.n++;p.due=day(PAS[Math.min(p.n,PAS.length)-1])}else{p.miss=true;p.n=Math.max(0,p.n-1);p.due=day(1)}
-p.last=day();p.j=[...new Set([...(p.j||[]),p.last])];p.t=Date.now();p.sc=s.id;delete p.old;p.vu=[...new Set([...(p.vu||[]),s.id])];P[m.m]=p;put('mots',P);
+if(ok){p.ok??=day();if(p.miss){p.n=Math.max(1,p.n);delete p.miss}else if(dû)p.n++;p.due=day(PAS[Math.min(p.n,PAS.length)-1])}else{p.miss=true;p.n=Math.max(0,p.n-1);p.due=day(1)}
+p.last=day();p.j=[...new Set([...(p.j||[]),p.last])];p.t=Date.now();p.sc=s.id;delete p.old;p.vu=[...new Set([...(p.vu||[]),s.id])];P[m.m]=p;put('mots',P);remet();
 const d=today();d.n++;d[neuf?'neuf':'ret']++;put('jour',d);return p}
 const today=()=>{const d=get('jour',{});return d.d===day()?{neuf:0,ret:0,...d}:{d:day(),n:0,neuf:0,ret:0}};
 // Ordre stable mais mêlé, pour que les séries alternent
@@ -138,7 +168,9 @@ const mix=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))%9973;return h};
 // appris : la séance se limite aux mots réussis au moins deux fois dans VocabEN. attend : mot oublié ou pas encore appris, mis de côté jusque-là
 let appris=get('appris',false);const attend=(m,st,ob)=>!!ob[m.m]&&!known(m,st);
 function plan(){const st=ve(),ob=get('oublis',{}),o=W.filter(m=>scenesOf(m).length&&!attend(m,st,ob)&&!(appris&&st&&!known(m,st)));
-const neuf=o.filter(m=>!P[m.m]).sort((a,b)=>known(b,st)-known(a,st)||mix(a.m)-mix(b.m)),ret=o.filter(m=>P[m.m]&&st1(m).due<=day()).sort((a,b)=>st1(a).due<st1(b).due?-1:1);
+// La série en cours passe d'abord, épisode après épisode ; ses mots manqués aussi
+const ord={},t=serie();if(t)eps(t).filter(e=>!tro[e]&&vids[e]).forEach((e,i)=>parEp()[e].forEach(x=>ord[x.m.m]??=i));const rg=m=>ord[m.m]??999,rr=m=>P[m.m].ok?999:rg(m);
+const neuf=o.filter(m=>!P[m.m]).sort((a,b)=>rg(a)-rg(b)||known(b,st)-known(a,st)||mix(a.m)-mix(b.m)),ret=o.filter(m=>P[m.m]&&st1(m).due<=day()).sort((a,b)=>rr(a)-rr(b)||(st1(a).due<st1(b).due?-1:1));
 const anc=o.filter(m=>P[m.m]&&st1(m).due>day()).sort((a,b)=>(st1(a).t||0)-(st1(b).t||0));
 // Deux mots nouveaux pour un retour ; quand il n'y a plus ni l'un ni l'autre, les plus anciens
 const d=today(),r=ret.length&&(!neuf.length||d.neuf>=2*(d.ret+1));return{neuf,ret,anc,next:r?ret[0]:neuf[0]||anc[0]}}
@@ -152,7 +184,7 @@ const mot=k=>k.slice(k.indexOf('|')+1).replace(/#\d+$/,''),su=ENT.k.filter(k=>(s
 z.innerHTML=`<p>Rien à régler ni à envoyer : ta progression est relue toute seule à chaque séance. Tu as réussi au moins deux fois <b>${pl(n.size,'mot')}</b> parmi les ${new Set(ENT.k.map(mot)).size.toLocaleString('fr-FR')} repérés dans tes séries. ${q?pl(q,'a','ont')+' déjà':'Aucun n\'a encore'} ses scènes.</p>`.replace(/(ont déjà) ses/,'$1 leurs')}
 
 /* Accueil */
-const GUIDE='<h2>Comment ça marche</h2><p><b>La séance</b> enchaîne les scènes, deux mots nouveaux pour un retour. Tu t\'arrêtes quand tu veux. Les mots appris passent en premier : ceux que tu as réussis au moins deux fois dans VocabEN. Tu peux aussi limiter la séance à ces mots.</p><p><b>« Entendu »</b> : le mot revient de plus en plus tard, après 4 jours, puis 2 semaines, 1 mois, 3 mois et 6 mois, dans une autre scène quand il y en a une.</p><p><b>« Pas entendu »</b> : la même scène revient le lendemain. Si tu avais oublié le mot, ou ne l\'as pas encore appris, elle attend que tu l\'aies réussi deux fois dans VocabEN.</p><p><b>Par mot</b> et <b>Par film</b> servent à choisir toi-même. Ta réponse y compte aussi, mais tu peux écouter sans répondre.</p>';
+const GUIDE='<p><b>La séance</b> avance dans la série que tu as choisie, un épisode après l\'autre, avec un mot déjà vu pour deux nouveaux. Tu t\'arrêtes quand tu veux.</p><p><b>« Entendu »</b> : le mot revient de plus en plus tard, après 4 jours, puis 2 semaines, 1 mois, 3 mois et 6 mois, dans une autre scène quand il y en a une.</p><p><b>« Pas entendu »</b> : la même scène revient le lendemain. Si tu avais oublié le mot, ou ne l\'as pas encore appris, elle attend que tu l\'aies réussi deux fois dans VocabEN.</p><p><b>Le trophée</b> d\'un épisode se gagne quand tu as entendu chacun de ses mots une fois, dans cet épisode ou ailleurs. Les mots en attente dans VocabEN ne le bloquent pas. Les trophées d\'une série arrivent dans l\'ordre. Chacun ouvre la fiche de l\'épisode, à lire avant de le regarder en entier.</p><p><b>Par mot</b> et <b>Par film</b> servent à choisir une scène toi-même. Ta réponse y compte aussi, mais tu peux écouter sans répondre.</p>';
 // Lot 37 : le décalage de -1,5 s posé sur cet épisode est désormais dans les scènes ; ne pas le compter deux fois
 function recale(){if(lotV<37||get('recale37',0))return;if(sync['the-good-wife-s1e6']){delete sync['the-good-wife-s1e6'];put('cale',sync)}put('recale37',1)}
 // Restes des calages (27 et 30 décembre) : volumes sonores et résultats devenus inutiles
@@ -162,17 +194,44 @@ function renomme(){if(lotV<40||get('renomme40',0))return;const N={'to resent':'t
 for(const a in N){const b=N[a];if(P[a]){P[b]??=P[a];delete P[a]}if(o[a]){o[b]=1;delete o[a]}SG.forEach(x=>{if(x.m===a)x.m=b})}
 put('mots',P);put('oublis',o);put('signal',SG);put('renomme40',1)}
 async function home(){recale();renomme();menage();show('home');const H=$('h'),aff=t=>$('aff').innerHTML=t,seen=W.filter(m=>P[m.m]).length;
-aff('<p>Tes mots, dans la bouche de tes personnages.</p>');
+aff('<p>Tes mots, dans la bouche de tes personnages.</p>');remet();
 if(!W.length){H.innerHTML='<h3>1. Saisir la clé des scènes</h3><p>Une seule fois sur ce téléphone. Les scènes arrivent ensuite toutes seules.</p>'+CLE;return}
-if(!Object.keys(vids).length){H.innerHTML='<h3>2. Indiquer le dossier des vidéos</h3><p>Ouvre le dossier d\'une série, touche « Utiliser ce dossier », puis autorise l\'accès. Tu pourras ensuite ajouter les autres, un par un. Les vidéos restent où elles sont.</p><button class="go full" data-a="dir">Choisir le dossier</button>'+FB;return}
-const q=plan(),d=today(),st=ve(),su=W.filter(m=>known(m,st)),lim=appris&&st,tot=lim?su.length:W.length,vu=lim?su.filter(m=>P[m.m]).length:seen,pc=tot?Math.round(100*vu/tot):0;
-if(d.n)aff(`<div class="pl" aria-hidden="true">${'<i class="on"></i>'.repeat(Math.min(d.n,10))}</div><p>${pl(d.n,'scène écoutée','scènes écoutées')} aujourd'hui</p>`);
-H.innerHTML=(q.next?`<button class="go full" data-a="start">${d.n?'Continuer la séance':'Commencer la séance'}</button><p class="dim" style="text-align:center;margin-inline:auto">${[q.neuf.length?pl(q.neuf.length,'mot')+' à découvrir':'',q.ret.length?pl(q.ret.length,'mot')+' à réentendre':''].filter(Boolean).join(', ')||'Tout est à jour. La séance reprend tes plus anciennes scènes.'}</p>`:lim?'<p>Aucune scène disponible parmi tes mots appris. Choisis « Tous les mots », ou ajoute des vidéos dans « Réglages ».</p>':'<p>Aucune scène disponible. Ajoute tes vidéos dans « Réglages ».</p>')
-+(st?`<div class="row two" role="group" aria-label="Mots de la séance"><button data-a="tous" aria-pressed="${!appris}">Tous les mots (${W.length})</button><button data-a="appris" aria-pressed="${appris}">Mots appris (${su.length})</button></div>`:'')
-+`<div class="bil"><p><b>${vu}</b> sur ${pl(tot,lim?'mot appris':'mot',lim?'mots appris':undefined)} déjà entendus</p><div class="bar" role="img" aria-label="${pc} %"><i style="width:${pc}%"></i></div></div>`}
+if(!Object.keys(vids).length){H.innerHTML='<h3>2. Indiquer le dossier des vidéos</h3><p>Ouvre le dossier qui contient toutes tes séries, touche « Utiliser ce dossier », puis autorise l\'accès. Les vidéos restent où elles sont.</p><button class="go full" data-a="dir">Choisir le dossier</button>'+FB;return}
+const q=plan(),d=today(),st=ve(),t=serie(),T=titres(),e=t&&prochain(t),film=x=>FILMS.includes(serieDe(x)),x=e&&etat(e,st);
+aff(e?`<h2>${esc(nomS(t))}${film(e)?'':`<br>épisode ${numDe(e)%1000}`}</h2><div class="bar" role="img" aria-label="${x.ok} mots entendus sur ${x.tot}"><i style="width:${100*x.ok/x.tot}%"></i></div><p>${x.ok} sur ${pl(x.tot,'mot')} avant le trophée${x.att?`, ${x.att} en attente dans VocabEN`:''}</p>`:t?`<h2>${esc(nomS(t))}</h2><p>${film(eps(t)[0])?'Trophée gagné.':'Tous les trophées sont gagnés.'} Choisis une autre série.</p>`:'<p>Toutes tes séries mêlées.</p>');
+H.innerHTML=(fete.length?`<button class="go full gros" data-a="fete">Recevoir ${fete.length>1?`tes ${fete.length} trophées`:'ton trophée'}</button>`:'')
++(q.next?`<button class="${fete.length?'':'go gros '}full" data-a="start"${fete.length?' style="margin-top:8px"':''}>${d.n?'Continuer la séance':'Commencer la séance'}</button><p class="dim ctr">${d.n?pl(d.n,'scène écoutée','scènes écoutées')+' aujourd\'hui':q.ret.length?pl(q.ret.length,'mot')+' à réentendre':'Que des mots à découvrir'}</p>`:`<p>Aucune scène disponible${appris&&st?' parmi tes mots appris. Choisis « Tous les mots » dans « Réglages ».':'. Ajoute tes vidéos dans « Réglages ».'}</p>`)
++(appris&&st&&e&&x.reste&&!parEp()[e].some(y=>!P[y.m.m]?.ok&&known(y.m,st))?`<p>Il reste ${pl(x.reste,'mot')} de cet épisode, pas encore appris dans VocabEN. Pour finir l'épisode, choisis « Tous les mots » dans « Réglages ».</p>`:'')
++`<div class="choix"><label for="se">Série en cours</label><select id="se">${T.map(n=>{const E=eps(n),g=E.filter(z=>tro[z]).length;return`<option value="${n}"${n===t?' selected':''}>${esc(nomS(n))}${g?` (${pl(g,'trophée')} sur ${E.length})`:''}</option>`}).join('')}<option value=""${t?'':' selected'}>Toutes, mêlées</option></select></div>`;
+$('se').onchange=z=>{put('serie',z.target.value);home()}}
 const FB='<div id="fb" hidden><p class="dim">En attendant, tu peux choisir les vidéos pour cette fois seulement.</p><button data-a="files">Choisir des vidéos</button></div>';
-function regl(){const no=need().filter(e=>!vids[e]);$('regl').innerHTML=`<h1>Réglages</h1><h2>Vidéos</h2>${dirs.length?`<p>${dirs.length>1?'Dossiers ouverts':'Dossier ouvert'} : ${esc(dirs.map(d=>d.name).join(', '))}.</p>`:'<p>Aucun dossier ouvert.</p>'}${no.length?`<p>Il manque : ${esc(series(no))}.</p>`:W.length?'<p class="dim">Tous les épisodes utiles sont là.</p>':''}<button data-a="dir">Ajouter un dossier</button>${FB}
-<h2>Scènes</h2><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}.`:'Aucune scène installée.'} ${avecCle?'Les nouveaux lots arrivent tout seuls.':'Saisis la clé pour recevoir tous les lots.'}</p>${avecCle?'':CLE}<p class="dim">Lot ${lotV}. Page du ${new Date(document.lastModified).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}.</p><h2>VocabEN</h2><div id="rv"></div><h2>Signalements</h2>${SG.length?`<p class="dim">Supprime une ligne quand le problème est réglé. Une scène écartée revient alors dans tes séances.</p>${SG.map(x=>`<div class="sig"><p><b lang="en">${esc(x.m)}</b>, ${esc(title(x.ep))}, à ${x.t}<br><span class="dim">${TYPES[x.k]}${x.off?', scène écartée':''}${x.n?'. '+esc(x.n):''}</span></p><button data-x="${esc(x.id)}" aria-label="Supprimer le signalement de ${esc(x.m)}">Supprimer</button></div>`).join('')}`:'<p>Aucun signalement. Le lien « Signaler un problème » se trouve sous chaque phrase.</p>'}${SG.length?'<button class="go" data-a="copsig" style="margin-top:12px">Copier pour Claude</button><div id="sgc" role="status"></div>':''}${GUIDE}`;avancement()}
+// L'Oreille d'or : dessin original
+const SVG=g=>g?'<svg viewBox="0 0 70 100" aria-hidden="true"><path class="or" d="M35 4C19 4 9 16 9 31c0 6 3 9 3 14 0 9 8 11 11 18 2 5 5 9 11 9 8 0 13-6 13-13 0-8 14-13 14-29C61 14 50 4 35 4Z"/><path d="M20 32c0-10 6-17 15-17s15 6 15 15c0 11-13 13-13 24 0 4-2 6-5 6M29 34c0-5 3-8 7-8s6 3 6 6c0 5-7 6-9 11" fill="none" stroke="#8a5a10" stroke-width="3.6" stroke-linecap="round"/><path class="or2" d="M31 71h9v10h-9z"/><path class="or" d="M20 81h31l4 8H16z"/><path class="or2" d="M13 89h45v8H13z"/></svg>'
+:'<svg viewBox="0 0 70 100" aria-hidden="true"><path class="creux" d="M35 4C19 4 9 16 9 31c0 6 3 9 3 14 0 9 8 11 11 18 2 5 5 9 11 9 8 0 13-6 13-13 0-8 14-13 14-29C61 14 50 4 35 4ZM31 72v9m9-9v9M20 81h31l4 8H16zM13 89h45v8H13z"/></svg>';
+function trophees(){const T=titres(),t=serie(),n=Object.keys(tro).length,vu=W.filter(m=>P[m.m]?.ok).length;
+$('tro').innerHTML=!T.length?empty('Trophées'):`<h1>Trophées</h1><p>${n?`<b>${pl(n,'Oreille')} d'or</b>, ${pl(vu,'mot')} ${vu>1?'entendus':'entendu'} sur ${W.length.toLocaleString('fr-FR')}.`:`Entends une fois chaque mot d'un épisode, et tu gagnes son Oreille d'or : la fiche de l'épisode, puis le plaisir de le regarder en entier.`}</p>`
++[...T].sort((a,b)=>(b===t)-(a===t)).map(s=>{const E=eps(s),g=E.filter(e=>tro[e]).length,p=prochain(s);return`<article class="card"><div class="marq"><h2>${esc(nomS(s))}</h2></div><p class="ep">${g} sur ${E.length}${p?(x=>`. ${FILMS.includes(s)?'':`Épisode ${numDe(p)%1000} : `}${x.ok} sur ${pl(x.tot,'mot')}`)(etat(p)):''}</p><div class="rang">${E.map(e=>`<button class="tro${tro[e]?' gagne':e===p?' ici':''}" data-t="${e}"${tro[e]||e===p?'':' disabled'} aria-label="${esc(title(e))}, ${tro[e]?'trophée gagné':'trophée à gagner'}">${SVG(tro[e])}${FILMS.includes(s)?'Film':numDe(e)%1000}</button>`).join('')}</div></article>`}).join('')}
+/* Fiche d'un épisode gagné : mots en attente, expressions hors VocabEN (fiches-N.bin, chiffré comme les scènes, voir tools/fiches.py), mots de l'épisode */
+let FI={},prixEp=null;const FICHES=1;
+async function chargeFiches(cle){try{const o=await load('fiches');if(o){FI=o.eps;if(o.n===FICHES)return}const r=await fetch(`fiches-${FICHES}.bin`);if(!r.ok)return;const j=await dechiffre(cle,new Uint8Array(await r.arrayBuffer()));j.n=FICHES;await store('fiches',j);FI=j.eps}catch(e){console.warn(e)}}
+function prix(e,neuf){prixEp=e;const st=ve(),L=(parEp()[e]||[]).map(x=>({...x,t:x.sc[0].s})).sort((a,b)=>a.t-b.t),rev=L.filter(x=>!P[x.m.m]?.ok||P[x.m.m].miss),f=FI[e],lig=x=>`<div class="exp"><h3 lang="en">${esc(x.m.m)}</h3><p>${esc(x.m.l)} <span class="dim">(${clock(x.t)})</span></p></div>`;
+show('prix');$('prix').innerHTML=`<div class="stage scn${neuf?' fete':''}">${SVG(1)}<div class="seats"></div></div><h1 class="ctr">${esc(title(e))}</h1><p class="ctr">${neuf?'Oreille d\'or ! Tu as entendu les mots de cet épisode. ':`Oreille d'or gagnée le ${dm(tro[e])}. `}Lis la fiche, puis regarde-le en entier.</p>
+${rev.length?`<h2 style="margin-top:28px">À revoir avant</h2>${rev.map(lig).join('')}`:''}
+<h2 style="margin-top:28px">Au-delà de VocabEN</h2>${f?f.map(x=>`<div class="exp"><h3 lang="en">${esc(x.x)}</h3><p>${esc(x.l)} <span class="dim">(${clock(x.t)})</span></p><p class="en cx" lang="en">${hl(x.en,x.w||x.x)}</p><p class="fr cx">${esc(x.fr)}</p>${x.n?`<p>${esc(x.n)}</p>`:''}</div>`).join(''):'<p>Les expressions de cet épisode ne sont pas encore prêtes. Elles s\'ajouteront ici toutes seules.</p>'}
+<details style="margin-top:20px"><summary class="lnk">Les ${L.length} mots de VocabEN dans l'épisode</summary>${L.map(lig).join('')}</details>`;
+barre(vids[e]?'<button class="go full" data-a="voir">Regarder l\'épisode</button>':'<p>La vidéo n\'est plus sur ce téléphone.</p>')}
+const barre=x=>{$('ans').innerHTML=x;$('act').hidden=!x};
+new ResizeObserver(()=>{document.body.style.paddingBottom=$('act').hidden?'':$('act').offsetHeight+20+'px'}).observe($('act'));
+// Épisode entier : reprend là où on s'était arrêté (or_pos)
+let film=false;async function voir(){const e=prixEp;if(!await allowed(e,true)){fail("Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».");return}const er=await ouvreEp({ep:e});if(er){fail(er);return}
+if($('prix').hidden)return;run++;end=null;film=true;v.controls=true;v.playbackRate=1;$('scr').hidden=false;$('prix').querySelector('.scn').hidden=true;scrollTo(0,0);const p=get('pos',{})[e]||0;v.currentTime=p<v.duration-60?p:0;barre('<button class="full" data-a="plein">Plein écran</button>');v.play().catch(()=>{});A.plein()}
+let posA=0;v.addEventListener('timeupdate',()=>{if(film&&Math.abs(v.currentTime-posA)>5){posA=v.currentTime;const p=get('pos',{});p[ep]=Math.floor(posA);put('pos',p)}});
+function regl(){const no=need().filter(e=>!vids[e]);const st=ve();$('regl').innerHTML=`<button class="lnk" data-a="stop">‹ Revenir à la séance</button><h1>Réglages</h1>
+${st?`<h2 style="margin-top:20px">Mots de la séance</h2><div class="row two" role="group" aria-label="Mots de la séance"><button data-a="tous" aria-pressed="${!appris}">Tous les mots</button><button data-a="appris" aria-pressed="${appris}">Mots appris</button></div><p class="dim">« Mots appris » : seulement ceux que tu as réussis au moins deux fois dans VocabEN (${W.filter(m=>known(m,st)).length} sur ${W.length}).</p>`:''}
+<section><h2>Vidéos</h2>${dirs.length?`<p>${dirs.length>1?'Dossiers ouverts':'Dossier ouvert'} : ${esc(dirs.map(d=>d.name).join(', '))}.</p>`:'<p>Aucun dossier ouvert.</p>'}<button data-a="dir">Ajouter ou relire un dossier</button>${FB}${no.length?`<details><summary class="lnk">${pl(no.length,'épisode manquant','épisodes manquants')}</summary><p>${esc(series(no))}.</p></details>`:''}</section>
+<section><h2>Comment ça marche</h2><details><summary class="lnk">Lire le mode d'emploi</summary>${GUIDE}</details></section>
+<section><h2>Signalements</h2>${SG.length?`<p class="dim">Supprime une ligne quand le problème est réglé. Une scène écartée revient alors dans tes séances.</p>${SG.map(x=>`<div class="sig"><p><b lang="en">${esc(x.m)}</b>, ${esc(title(x.ep))}, à ${x.t}<br><span class="dim">${TYPES[x.k]}${x.off?', scène écartée':''}${x.n?'. '+esc(x.n):''}</span></p><button data-x="${esc(x.id)}" aria-label="Supprimer le signalement de ${esc(x.m)}">Supprimer</button></div>`).join('')}`:'<p>Aucun signalement. Pour en faire un, touche « Un problème avec cette scène ? », en bas de la scène.</p>'}${SG.length?'<button class="go" data-a="copsig" style="margin-top:12px">Copier pour Claude</button><div id="sgc" role="status"></div>':''}</section>
+<section><h2>Technique</h2><details${avecCle?'':' open'}><summary class="lnk">Version, scènes et lien avec VocabEN</summary><p>${W.length?`${pl(W.length,'mot')}, ${pl(W.reduce((a,m)=>a+m.sc.length,0),'scène')}.`:'Aucune scène installée.'} ${avecCle?'Les nouveaux lots arrivent tout seuls.':'Saisis la clé pour recevoir tous les lots.'}</p>${avecCle?'':CLE}<p class="dim">Lot ${lotV}. Page du ${new Date(document.lastModified).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}.</p><div id="rv"></div></details></section>`;avancement()}
 /* Scène */
 let cur=null,q=[],libre=false,open=false,rate=1,end=null,run=0,url=null,ep=null,sync=get('cale',{});
 const off=()=>sync[ep]||0;
@@ -190,46 +249,48 @@ function allonge(i,d){const b=[...bd()];b[portee+i]=+(b[portee+i]+d).toFixed(1);
 // Ajustements encore en vigueur, avec leur mot et leur scène
 const ajustes=()=>W.flatMap(m=>m.sc.map(s=>({m,s,b:bords[s.id]}))).filter(x=>x.b&&(x.b[0]||x.b[1]||x.b[3]||x.b[4])&&(!x.b[2]||x.b[2]===sig(x.s)))
 // Charge la vidéo de la scène ; renvoie le message d'erreur, ou rien
-let fich=null;async function ouvreEp(s){if(ep===s.ep)return'';let f;try{f=await fileOf(s.ep)}catch(e){return`« ${title(s.ep)} » n'a pas pu être ouvert (${e.name}). Envoie ce message à Claude.`}if(!f)return`Je ne trouve plus « ${title(s.ep)} ». Ajoute à nouveau son dossier.`;
+let fich=null;async function ouvreEp(s){if(ep===s.ep)return'';let f;try{f=await fileOf(s.ep)}catch(e){return`« ${title(s.ep)} » n'a pas pu être ouvert (${e.name}). Envoie ce message à Claude.`}if(!f)return`Je ne trouve plus « ${title(s.ep)} ». Ajoute à nouveau son dossier.`;
 if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);fich=f;ep=s.ep;v.src=url;await new Promise(r=>{v.addEventListener('loadedmetadata',r,{once:true});v.addEventListener('error',r,{once:true})});return''}
-async function begin(m,s,free,y=0){libre=free;if(!await allowed(s.ep,true)){home();fail("Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».");return}
-cur={m,s,mine:'',from:tab,y};open=false;rate=1;end=null;v.pause();show('scene');draw();
+async function begin(m,s,free,y=0){libre=free;if(!await allowed(s.ep,true)){home();fail("Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».");return}
+cur={m,s,mine:'',from:tab,y};film=false;v.controls=false;open=false;rate=1;end=null;v.pause();show('scene');draw();
 const er=await ouvreEp(s);if(er){home();fail(er);return}
 if(cur.s===s&&!$('scene').hidden)scene()}
 async function play(a,z){const n=++run;fail('');end=null;v.pause();
-if(ep!==cur.s.ep){const s=cur.s;if(!await allowed(s.ep,true)){fail("Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».");return}const er=await ouvreEp(s);if(er){fail(er);return}if(n!==run)return}
+if(ep!==cur.s.ep){const s=cur.s;if(!await allowed(s.ep,true)){fail("Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».");return}const er=await ouvreEp(s);if(er){fail(er);return}if(n!==run)return}
 v.playbackRate=rate;a+=off();z+=off();
 await new Promise(r=>{const t=setTimeout(r,8000);v.addEventListener('seeked',()=>{clearTimeout(t);r()},{once:true});v.currentTime=Math.max(0,a)});if(n!==run)return;end=z;
-try{await v.play()}catch(e){if(n===run&&e.name!=='AbortError')fail("La lecture n'a pas démarré. Touche « Toute la scène ».")}}
+try{await v.play()}catch(e){if(n===run&&e.name!=='AbortError')fail("La lecture n'a pas démarré. Touche « Toute la scène ».")}}
 const watch=()=>{if(end!=null&&v.currentTime>=end){end=null;v.pause()}requestAnimationFrame(watch)};requestAnimationFrame(watch);
 v.addEventListener('timeupdate',()=>{if(end!=null&&v.currentTime>=end){end=null;v.pause()}});
-v.addEventListener('error',()=>{if(v.getAttribute('src'))fail(`Ton téléphone n'a pas pu lire « ${title(ep)} » (erreur ${v.error?.code??'inconnue'}). Envoie ce message à Claude.`)});
-v.onclick=()=>v.paused?scene():(end=null,v.pause());
+v.addEventListener('error',()=>{if(v.getAttribute('src'))fail(`Ton téléphone n'a pas pu lire « ${title(ep)} » (erreur ${v.error?.code??'inconnue'}). Envoie ce message à Claude.`)});
+v.onclick=()=>film?0:v.paused?scene():(end=null,v.pause());
 const hl=(t,w)=>{const L=t.toLowerCase(),x=w.toLowerCase();let o='',i=0,p;while((p=L.indexOf(x,i))>=0){o+=esc(t.slice(i,p))+'<mark>'+esc(t.slice(p,p+w.length))+'</mark>';i=p+w.length}return o+esc(t.slice(i))};
 const cx=L=>(L||[]).map(([e,f])=>`<p class="en cx" lang="en">${esc(e)}</p><p class="fr cx">${esc(f)}</p>`).join('');
-const sound=()=>`<div class="row two"><button class="${open?'':'go'}" data-a="all">Toute la scène</button><button data-a="line">La réplique</button><button data-a="slow" aria-pressed="${rate<1}">${rate<1?'Vitesse normale':'Plus lentement'}</button></div>`;
+const sound=()=>`<div class="row trois"><button data-a="all">Toute la scène</button><button data-a="line">La réplique</button><button data-a="slow" aria-pressed="${rate<1}">${rate<1?'Vitesse normale':'Plus lentement'}</button></div>`;
 function draw(){portee=0;const{m,s,mine}=cur,head=`<button class="lnk" data-a="${libre?'quit':'stop'}" style="margin-top:0">‹ ${libre?'Revenir à la liste':'Arrêter la séance'}</button><p class="dim" style="margin-top:0">${esc(title(s.ep))}, à ${clock(s.s+(sync[s.ep]||0))}</p>`;
-if(!open){$('scene').innerHTML=head+`<h2>Écoute, puis répète la réplique à voix haute</h2>`+sound()+`<details><summary class="lnk">Écrire la réplique plutôt</summary><textarea id="mine" rows="3" lang="en" aria-label="La réplique, comme tu l'entends" placeholder="Ce que tu entends" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></details><button class="go full" data-a="open" style="margin-top:14px">Afficher la phrase</button>`;return}
-$('scene').innerHTML=head+cx(s.av)+s.li.map(([e,f])=>`<p class="en" lang="en">${hl(e,s.w)}</p><p class="fr">${esc(f)}</p>`).join('')+cx(s.ap)+(mine?`<p><b>Tu as écrit :</b> <span lang="en">${esc(mine)}</span></p>`:'')+sound()+
-`<h3 lang="en">${esc(m.m)}</h3><p>${esc(m.l)}${m.x?`<br><span class="dim">${esc(m.x)}</span>`:''}</p><button data-a="fiche">Voir la fiche dans VocabEN</button>${s.ex?`<h3>Le clin d'œil</h3><p>${esc(s.ex)}</p>`:''}${s.son?`<h3>À l'oreille</h3><p>${esc(s.son)}</p>`:''}<div id="ans" style="margin-top:22px"><h3>As-tu entendu « ${esc(s.w)} » ?</h3><div class="row two"><button class="go" data-a="yes">Entendu</button><button data-a="no">Pas entendu</button></div>${libre?'<button class="lnk" data-a="quit">Fermer sans répondre</button>':''}</div>
+if(!open){$('scene').innerHTML=head+`<h2>Écoute, puis répète la réplique à voix haute</h2>`+sound()+`<details><summary class="lnk">Écrire la réplique plutôt</summary><textarea id="mine" rows="3" lang="en" aria-label="La réplique, comme tu l'entends" placeholder="Ce que tu entends" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></details>`;barre('<button class="go full" data-a="open">Afficher la phrase</button>');return}
+$('scene').innerHTML=head+sound()+cx(s.av)+s.li.map(([e,f])=>`<p class="en" lang="en">${hl(e,s.w)}</p><p class="fr">${esc(f)}</p>`).join('')+cx(s.ap)+(mine?`<p><b>Tu as écrit :</b> <span lang="en">${esc(mine)}</span></p>`:'')+
+`<h2 lang="en" style="margin-top:24px">${esc(m.m)}</h2><p>${esc(m.l)}${m.x?`<br><span class="dim">${esc(m.x)}</span>`:''}</p>${s.ex?`<h3>Le clin d'œil</h3><p>${esc(s.ex)}</p>`:''}${s.son?`<h3>À l'oreille</h3><p>${esc(s.son)}</p>`:''}<button class="lnk" data-a="fiche">Voir la fiche dans VocabEN ›</button>
+<details class="pb"><summary class="lnk">Un problème avec cette scène ?</summary>
 <details id="aj"><summary class="lnk">Ajuster le début ou la fin</summary><div role="group" aria-label="Que veux-tu ajuster ?"><label class="ch"><input type="radio" name="pt" value="0" checked> La réplique</label><label class="ch"><input type="radio" name="pt" value="2"> La scène entière</label></div><p class="dim" id="pa">${ditP()}</p><div class="row two"><button data-a="deb">Début coupé</button><button data-a="deb2">Début trop long</button><button data-a="fin">Fin coupée</button><button data-a="fin2">Fin trop longue</button></div><p class="dim" id="db" role="status">${ditB()}</p><button class="lnk" data-a="zeroB">Annuler l'ajustement</button></details>
 <details id="sg"><summary class="lnk">Signaler un problème</summary><div role="group" aria-label="Problème">${Object.entries(TYPES).map(([k,t])=>`<label class="ch"><input type="radio" name="sg" value="${k}"> ${t}</label>`).join('')}</div>
-<div id="dec" hidden><p>La réplique va de <b lang="en">« ${esc(bout(s.li[0][0],1))} »</b> à <b lang="en">« ${esc(bout(s.li.at(-1)[0],0))} »</b>. Règle jusqu'à entendre ces mots, sans rien de coupé.</p><div class="row two"><button data-a="early">Il commence trop tôt</button><button data-a="late">Il commence trop tard</button></div><p class="dim" id="dv" role="status">${dit()}</p><button class="lnk" data-a="zero">Revenir au réglage d'origine</button></div>
-<textarea id="sgt" rows="2" aria-label="Précision" placeholder="Une précision, si tu veux"></textarea><label class="ch"><input type="checkbox" id="sgo"> Ne plus me montrer cette scène</label><button class="full" data-a="signaler">Enregistrer le signalement</button><p id="sgm" role="status"></p></details>`}
-const after=(t)=>{$('ans').innerHTML=`<p role="status">${t}</p>`+(libre?'<button class="go full" data-a="quit">Revenir à la liste</button>':'<button class="go full" data-a="next">Scène suivante</button><button class="full" data-a="stop" style="margin-top:8px">Arrêter là</button>');$('ans').scrollIntoView({block:'nearest'})};
+<div id="dec" hidden><p>La réplique va de <b lang="en">« ${esc(bout(s.li[0][0],1))} »</b> à <b lang="en">« ${esc(bout(s.li.at(-1)[0],0))} »</b>. Règle jusqu'à entendre ces mots, sans rien de coupé.</p><div class="row two"><button data-a="early">Il commence trop tôt</button><button data-a="late">Il commence trop tard</button></div><p class="dim" id="dv" role="status">${dit()}</p><button class="lnk" data-a="zero">Revenir au réglage d'origine</button></div>
+<textarea id="sgt" rows="2" aria-label="Précision" placeholder="Une précision, si tu veux"></textarea><label class="ch"><input type="checkbox" id="sgo"> Ne plus me montrer cette scène</label><button class="full" data-a="signaler">Enregistrer le signalement</button><p id="sgm" role="status"></p></details></details>`;barre(`<b class="q">As-tu entendu « <span lang="en">${esc(s.w)}</span> » ?</b><div class="row two"><button class="go" data-a="yes">Entendu</button><button data-a="no">Pas entendu</button></div>`)}
+const after=t=>barre(`<p role="status">${t}</p>`+(fete.length?'<button class="go full" data-a="fete">Recevoir ton trophée</button>':libre?'<button class="go full" data-a="quit">Revenir à la liste</button>':'<button class="go full" data-a="next">Scène suivante</button>'));
 const start=()=>{const m=plan().next;if(!m){home();return}begin(m,pick(m),false)};
 const A={dir:choose,files:()=>$('fv').click(),start,next:start,stop:()=>go('home'),quit:()=>{const y=cur.y||0;go(cur.from||'mots');scrollTo(0,y)},
 all:()=>scene(),line:()=>replique(),slow:()=>{rate=rate<1?1:.75;const b=document.querySelector('[data-a=slow]');b.textContent=rate<1?'Vitesse normale':'Plus lentement';b.setAttribute('aria-pressed',rate<1);v.playbackRate=rate},
 open:()=>{cur.mine=$('mine').value.trim();open=true;draw();replique()},
 yes:()=>{const p=result(cur.m,true,cur.s);after(`Il revient ${quand(p.due)}, ${scenesOf(cur.m).length>1?'dans une autre scène':'dans cette même scène'}.`)},
-no:()=>{$('ans').innerHTML='<h3>Que s\'est-il passé ?</h3><div class="row two"><button data-a="deaf">Je le connais, je ne l\'ai pas entendu</button><button data-a="lost">J\'avais oublié ce mot</button><button data-a="neuf">Je ne l\'ai pas encore appris</button></div>'},
+no:()=>{barre('<b class="q">Que s\'est-il passé ?</b><div class="empil"><button data-a="deaf">Je le connais, je ne l\'ai pas entendu</button><button data-a="lost">J\'avais oublié ce mot</button><button data-a="neuf">Je ne l\'ai pas encore appris</button></div>')},
 deaf:()=>{result(cur.m,false,cur.s);after('Cette scène revient demain. VocabEN ne change pas.')},
-tous:()=>{appris=false;put('appris',appris);home()},appris:()=>{appris=true;put('appris',appris);home()},
-neuf:()=>{const su=known(cur.m,ve());result(cur.m,false,cur.s);if(!su){const o=get('oublis',{});o[cur.m.m]=1;put('oublis',o)}after(su?'Noté. VocabEN le compte comme appris (réussi au moins deux fois), donc la scène revient demain.':'Ce mot ne reviendra dans tes séances que lorsque tu l\'auras réussi deux fois dans VocabEN. Tu peux toujours le réécouter dans « Par mot ».')},
-lost:()=>{const k=keyOf(cur.m,ve()),y=k&&forget(k);result(cur.m,false,cur.s);if(y){const p=get('forgot',{});p[k]=utc();put('forgot',p);const o=get('oublis',{});o[cur.m.m]=1;put('oublis',o)}
+tous:()=>{appris=false;put('appris',appris);regl()},appris:()=>{appris=true;put('appris',appris);regl()},regl:()=>go('regl'),
+fete:()=>{const e=fete.shift();put('fete',fete);e?prix(e,true):home()},voir,plein:()=>{v.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})},
+neuf:()=>{const su=known(cur.m,ve());result(cur.m,false,cur.s);if(!su){const o=get('oublis',{});o[cur.m.m]=1;put('oublis',o);remet()}after(su?'Noté. VocabEN le compte comme appris (réussi au moins deux fois), donc la scène revient demain.':'Ce mot ne reviendra dans tes séances que lorsque tu l\'auras réussi deux fois dans VocabEN. Tu peux toujours le réécouter dans « Par mot ».')},
+lost:()=>{const k=keyOf(cur.m,ve()),y=k&&forget(k);result(cur.m,false,cur.s);if(y){const p=get('forgot',{});p[k]=utc();put('forgot',p);const o=get('oublis',{});o[cur.m.m]=1;put('oublis',o);remet()}
 after(y?'Il revient demain dans tes révisions VocabEN. La scène se rouvrira quand tu l\'auras de nouveau réussi deux fois.':"Ce mot n'est pas encore dans tes révisions VocabEN. La scène revient demain.")},
 signaler:()=>{const k=document.querySelector('[name=sg]:checked')?.value,off=$('sgo').checked;if(!k&&!off&&!$('sgt').value.trim()){$('sgm').textContent='Choisis d\'abord le problème.';return}
-const{m,s}=cur;SG=SG.filter(x=>x.id!==s.id);SG.push({id:s.id,m:m.m,ep:s.ep,t:clock(s.s),k:k||'autre',n:$('sgt').value.trim(),off,c:sync[s.ep]||0,d:day()});put('signal',SG);$('sgm').textContent='Noté. '+(off?'La scène ne reviendra plus. ':'')+'Tu pourras copier tes signalements pour Claude dans « Réglages ».'},
+const{m,s}=cur;SG=SG.filter(x=>x.id!==s.id);SG.push({id:s.id,m:m.m,ep:s.ep,t:clock(s.s),k:k||'autre',n:$('sgt').value.trim(),off,c:sync[s.ep]||0,d:day()});put('signal',SG);$('sgm').textContent='Noté. '+(off?'La scène ne reviendra plus. ':'')+'Tu pourras copier tes signalements pour Claude dans « Réglages ».'},
 // Fiche du mot dans VocabEN. La scène est notée pour être rouverte au retour, si le téléphone n'a pas gardé la page
 fiche:()=>{v.pause();end=null;run++;try{sessionStorage.setItem('or_retour',JSON.stringify({id:cur.s.id,mine:cur.mine,from:cur.from,y:cur.y,libre,ans:$('ans').innerHTML,h:scrollY}))}catch{}
 location.href='../#'+new URLSearchParams({fiche:cur.m.k[0],mot:cur.m.m})},
@@ -241,31 +302,31 @@ const dit=()=>{const o=sync[cur.s.ep]||0;return(o?`Épisode décalé de ${Math.a
 const ditP=()=>portee?'Chaque appui change 0,2 s et rejoue les 4 premières ou les 4 dernières secondes de la scène.':'Chaque appui change 0,2 s et rejoue la réplique.';
 const ditB=()=>{const b=bd(),f=(n,i)=>{const t=[b[i]&&`début ${b[i]>0?'allongé':'raccourci'} de ${Math.abs(b[i]).toLocaleString('fr-FR')} s`,b[i+1]&&`fin ${b[i+1]>0?'allongée':'raccourcie'} de ${Math.abs(b[i+1]).toLocaleString('fr-FR')} s`].filter(Boolean).join(', ');return t&&`${n} : ${t}.`};return[f('Réplique',0),f('Scène',2)].filter(Boolean).join(' ')};
 function shift(d){sync[ep]=+((sync[ep]||0)+d).toFixed(1);put('cale',sync);$('dv').textContent=dit();replique()}
-document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){SG=SG.filter(y=>y.id!==x.dataset.x);put('signal',SG);go('regl');return}const a=e.target.closest('[data-a]'),s=e.target.closest('[data-s]');if(a)A[a.dataset.a]();else if(s){const[i,k]=s.dataset.s.split('.');begin(W[i],W[i].sc[k],true,scrollY)}});
+document.addEventListener('click',e=>{const tr=e.target.closest('[data-t]');if(tr){const t=tr.dataset.t;if(tro[t])prix(t);else{put('serie',serieDe(t));go('home')}return}const x=e.target.closest('[data-x]');if(x){SG=SG.filter(y=>y.id!==x.dataset.x);put('signal',SG);go('regl');return}const a=e.target.closest('[data-a]'),s=e.target.closest('[data-s]');if(a)A[a.dataset.a]();else if(s){const[i,k]=s.dataset.s.split('.');begin(W[i],W[i].sc[k],true,scrollY)}});
 
 /* Par mot, par film */
 const li=(i,k,b,t,en)=>{const s=W[i].sc[k];return`<button class="it" data-s="${i}.${k}"${has(s)?'':' disabled'}><span><b${en?' lang="en"':''}>${esc(b)}</b><span class="dim">${esc(t)}${has(s)?'':ecartee(s)?', écartée':', vidéo manquante'}</span></span></button>`};
-const empty=t=>`<h1>${t}</h1><p>Installe d'abord les scènes et le dossier des vidéos, dans « Séance ».</p>`;
+const empty=t=>`<h1>${t}</h1><p>Installe d'abord les scènes et le dossier des vidéos, dans « Séance ».</p>`;
 const tag=(m,at)=>at?'<span class="tag">en attente dans VocabEN</span>':`<span class="tag ${P[m.m]?st1(m).due<=day()?'fini':'cours':''}">${sayState(m)}</span>`,abc=t=>t.toLowerCase().replace(/^(to be|to|an?|the) /,'');
 let ouverts=new Set();const card=(id,head,body)=>`<details class="card" data-c="${esc(id)}"${ouverts.has(id)?' open':''}><summary>${head}</summary>${body}</details>`;
 document.addEventListener('toggle',e=>{const c=e.target.dataset?.c;if(c)ouverts[e.target.open?'add':'delete'](c)},true);
-// Choix de « Par mot » : tous les mots, ou ceux déjà vus (une réponse donnée), au besoin à une date
+// Choix de « Par mot » : tous les mots, ou ceux déjà vus (une réponse donnée), au besoin à une date
 let vus=false,jour='';const jours=m=>P[m.m]?.j||[];
 const long=d=>{const t=new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',...(d.slice(0,4)!==day().slice(0,4)&&{year:'numeric'})});return d===day()?"Aujourd'hui, "+t:d===day(-1)?'Hier, '+t:t[0].toUpperCase()+t.slice(1)};
 function choix(){const c={};let n=0;W.forEach(m=>{if(P[m.m])n++;jours(m).forEach(d=>c[d]=(c[d]||0)+1)});if(jour&&!c[jour])jour='';
 $('fm').innerHTML=`<div class="row two" role="group" aria-label="Mots à afficher"><button data-v2="0" aria-pressed="${!vus}">Tous (${W.length})</button><button data-v2="1" aria-pressed="${vus}">Déjà vus (${n})</button></div>${vus&&n?`<label for="dj">Vus à quelle date ?</label><select id="dj"><option value="">Toutes les dates</option>${Object.keys(c).sort().reverse().map(d=>`<option value="${d}"${d===jour?' selected':''}>${long(d)} (${c[d]})</option>`).join('')}</select>`:''}`;
 $('fm').querySelectorAll('[data-v2]').forEach(b=>b.onclick=()=>{vus=b.dataset.v2==='1';choix();$('fm').querySelector(`[data-v2="${+vus}"]`).focus();words(cherche)});if($('dj'))$('dj').onchange=e=>{jour=e.target.value;words(cherche)}}
 function words(q){const st=ve(),ob=get('oublis',{}),n=q.trim().toLowerCase(),L=W.map((m,i)=>[m,i]).filter(([m])=>!vus||P[m.m]&&(!jour||jours(m).includes(jour))).filter(([m])=>!n||(m.m+' '+m.l).toLowerCase().includes(n)).sort((a,b)=>abc(a[0].m)<abc(b[0].m)?-1:1);
-$('lm').innerHTML=L.map(([m,i])=>card('m:'+m.m,`<div class="top"><h2 lang="en">${esc(m.m)}</h2>${tag(m,attend(m,st,ob))}</div><p>${esc(m.l)}</p>`,(st&&!known(m,st)?'<p class="ep">Pas encore réussi deux fois dans VocabEN</p>':'')+(vus&&jours(m).length?`<p class="ep">Vu ${jours(m).slice().reverse().map(d=>'le '+dm(d)).join(', ')}</p>`:'')+m.sc.map((s,k)=>li(i,k,title(s.ep),'à '+clock(s.s)+((st1(m).vu||[]).includes(s.id)?', déjà écoutée':''))).join(''))).join('')||(vus&&!W.some(m=>P[m.m])?'<p>Aucun mot vu pour l\'instant. Un mot entre dans cette liste dès que tu réponds « Entendu » ou « Pas entendu ».</p>':'<p>Aucun mot ne correspond.</p>')}
+$('lm').innerHTML=L.map(([m,i])=>card('m:'+m.m,`<div class="top"><h2 lang="en">${esc(m.m)}</h2>${tag(m,attend(m,st,ob))}</div><p>${esc(m.l)}</p>`,(st&&!known(m,st)?'<p class="ep">Pas encore réussi deux fois dans VocabEN</p>':'')+(vus&&jours(m).length?`<p class="ep">Vu ${jours(m).slice().reverse().map(d=>'le '+dm(d)).join(', ')}</p>`:'')+m.sc.map((s,k)=>li(i,k,title(s.ep),'à '+clock(s.s)+((st1(m).vu||[]).includes(s.id)?', déjà écoutée':''))).join(''))).join('')||(vus&&!W.some(m=>P[m.m])?'<p>Aucun mot vu pour l\'instant. Un mot entre dans cette liste dès que tu réponds « Entendu » ou « Pas entendu ».</p>':'<p>Aucun mot ne correspond.</p>')}
 let cherche='';function mots(){if(!W.length){$('mots').innerHTML=empty('Par mot');return}$('mots').innerHTML='<h1>Par mot</h1><input id="qm" type="search" placeholder="Chercher en anglais ou en français" aria-label="Chercher un mot" autocomplete="off"><div id="fm"></div><div id="lm"></div>';$('qm').value=cherche;$('qm').oninput=e=>words(cherche=e.target.value);choix();words(cherche)}
 function films(){const g={};W.forEach((m,i)=>m.sc.forEach((s,k)=>{const[t,n]=title(s.ep).split(', épisode ');((g[t]??={})[n||0]??=[]).push([s.s,i,k])}));
 $('films').innerHTML=!W.length?empty('Par film'):'<h1>Par film</h1>'+Object.keys(g).sort().map(t=>`<article class="card"><div class="marq"><h2>${esc(t)}</h2></div>${Object.entries(g[t]).sort((a,b)=>a[0]-b[0]).map(([n,L])=>`<details class="epi" data-c="f:${esc(t+n)}"${ouverts.has('f:'+t+n)?' open':''}><summary><b>${+n?'Épisode '+esc(n):'Le film'}</b><span>${pl(L.length,'scène')}</span></summary>`+L.sort((a,b)=>a[0]-b[0]).map(([x,i,k])=>li(i,k,W[i].m,`${W[i].l}, à ${clock(x)}`,true)).join('')+'</details>').join('')}</article>`).join('')}
-/* Touche « Retour » du téléphone : scène → liste → accueil, puis sortie. prof = nombre d'écrans ouverts au-dessus de l'accueil */
+/* Touche « Retour » du téléphone : scène → liste → accueil, puis sortie. prof = nombre d'écrans ouverts au-dessus de l'accueil */
 history.scrollRestoration='manual';let prof=history.state?.d||0;
 function empile(t){if(t<prof)history.go(t-prof);while(prof<t)history.pushState({d:++prof},'');prof=t}
-addEventListener('popstate',e=>{const d=e.state?.d||0;if(d===prof)return;const plus=d>prof;prof=d;if(plus)return;if(d&&!$('scene').hidden&&libre)A.quit();else go('home')});
-function show(x){empile(x==='home'?0:x==='scene'&&libre?2:1);for(const i of['home','scene','mots','films','regl'])$(i).hidden=i!==x;$('scr').hidden=x!=='scene';if(x!=='scene'){run++;end=null;v.pause()}if(x!=='scene'){tab=x;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===x))}scrollTo(0,0)}
-function go(x){fail('');if(x==='home')return home();show(x);x==='mots'?mots():x==='films'?films():regl()}
+addEventListener('popstate',e=>{const d=e.state?.d||0;if(d===prof)return;const plus=d>prof;prof=d;if(plus)return;if(d&&!$('prix').hidden)go('tro');else if(d&&!$('scene').hidden&&libre)A.quit();else go('home')});
+function show(x){empile(x==='home'?0:x==='scene'&&libre||x==='prix'?2:1);film=false;v.controls=false;const plein=x==='scene'||x==='prix';document.querySelector('nav').hidden=plein;if(!plein)barre('');for(const i of['home','scene','tro','prix','mots','films','regl'])$(i).hidden=i!==x;$('scr').hidden=x!=='scene';if(x!=='scene'){run++;end=null;v.pause()}if(!plein){tab=x;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===x))}scrollTo(0,0)}
+function go(x){fail('');if(x==='home')return home();show(x);x==='tro'?trophees():x==='mots'?mots():x==='films'?films():regl()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
 // Retour de VocabEN après rechargement de la page : même scène, phrase affichée, même endroit
@@ -287,6 +348,6 @@ async function tidy(){if(!('caches'in window))return;for(const n of await caches
 // Première version : un seul dossier
 if(!dirs.length){const d=await load('dir'),f=await load('vids')||{};if(d){dirs=[d];for(const id in f)vids[id]={h:f[id],d:0};await store('dirs',dirs);await store('vids2',vids)}}}catch(e){console.warn(e);fail(`La mémoire de l'appli n'a pas pu être lue (${e.name}). Envoie ce message à Claude.`)}resend();
 const lien=location.hash.match(/cle=([\w-]+)/)?.[1];if(lien)history.replaceState(null,'',location.pathname);
-let cle=await load('cle').catch(()=>null);if(!retour())home();if(lien&&lien!==cle&&await ouvrir(lien)){cle=lien;home()}else if(cle&&lotV<LOT&&await ouvrir(cle))home();avecCle=!!cle;setTimeout(()=>tidy().catch(()=>{}),3000)})();
+let cle=await load('cle').catch(()=>null);if(!retour())home();if(lien&&lien!==cle&&await ouvrir(lien)){cle=lien;home()}else if(cle&&lotV<LOT&&await ouvrir(cle))home();avecCle=!!cle;if(cle)chargeFiches(cle);setTimeout(()=>tidy().catch(()=>{}),3000)})();
 }
 </script></body></html>
