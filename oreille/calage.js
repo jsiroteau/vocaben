@@ -4,7 +4,7 @@
    Pour le retirer : supprimer calage.js et temps-*.json et, dans index.html, tout ce qui porte le mot « sonde » (repéré par CALAGE). */
 window.SONDE=((O,CLE)=>{
 // Clé : [identifiant, nom, épisodes à traiter (tous si absent), clé des résultats, clé du premier passage (ses réponses servent de repères), répliques par épisode]
-const SERIES={bb:['breaking-bad','Breaking Bad',[1,2],'cal-bb2','cal-bb',4],suits:['suits','Suits',null,'cal-suits']},[G,NOM,QUE,STOCK,AVANT,NB]=SERIES[CLE],TEMPS=`temps-${CLE}.json?v=1`;
+const SERIES={bb:['breaking-bad','Breaking Bad',[1,2],'cal-bb2','cal-bb',4],suits:['suits','Suits',null,'cal-suits'],succ:['succession','Succession',null,'cal-succ']},[G,NOM,QUE,STOCK,AVANT,NB]=SERIES[CLE],TEMPS=`temps-${CLE}.json?v=1`;
 const{$,esc,get,put,pl}=O,box=$('sonde'),r1=x=>Math.round(x*10)/10,num=e=>+e.split('e').pop();
 let D=get(STOCK,{}),R=D.r||{},J=D.j||{},T=null,enRoute=false,arret=false,etape='',verrou=null,cur=null,t0=0;const actif=()=>!box.hidden&&O.actif()===CLE,sauve=()=>put(STOCK,{r:R,j:J});
 const scenes=()=>O.W().flatMap(w=>w.sc).filter(s=>s.ep.startsWith(G)&&(!QUE||QUE.includes(num(s.ep)))),eps=()=>[...new Set(scenes().map(s=>s.ep))].sort((a,b)=>num(a)-num(b)),dispo=()=>eps().filter(e=>O.has({id:'',ep:e}));
