@@ -89,3 +89,30 @@ def ouvre(zips):
                 R.append((t,np.concatenate(X)))
             D[ep]=(i,R)
     return D
+def scene(P,s,marge=5):
+    """Situe la scène s (réplique et contexte) dans les passages P d'un épisode. Renvoie les bornes proposées et leurs notes, ou None."""
+    for t0,x in P:
+        if t0<=s['s']+.05 and s['e']<=t0+len(x)/HZ+.1:break
+    else:return None
+    u=max(0,int((s['s']-marge-t0)*HZ));b=t0+u/HZ;L=probas(x[u:int((s['e']+marge-t0)*HZ)])
+    A=sum([mots(l[0]) for l in s['av']],[]);W=mots(' '.join(l[0] for l in s['li']));B=sum([mots(l[0]) for l in s['ap']],[])
+    r=aligne(L,A+W+B)
+    if not r:return None
+    R=[(p+b,q+b,c) for p,q,c in r[0]];g=L.argmax(1);em=[b+i*PAS for i in range(len(g)) if g[i]!=BLK] # instants où une syllabe est reconnue
+    li=R[len(A):len(A)+len(W)]
+    def deb(a):
+        v=[t for t in em if t<a-.03];return max(a-.3,min(a-.08,(v[-1] if v else -9)+.16))
+    def fin(z):
+        v=[t for t in em if t>z+.03];return min(z+.2,max(z-.12,(v[0] if v else 1e9)-.2))
+    G=[(R[i+1][0]-R[i][1],R[i][1],R[i+1][0]) for i in range(len(R)-1) if not any(R[i][1]+.3<t<R[i+1][0]-.3 for t in em)] # vrais silences
+    return dict(A=li[0][0],Z=li[-1][1],a=deb(li[0][0])+.2,fin=fin(li[-1][1]),s=deb(R[0][0])+.3,e=fin(R[-1][1]),q=float(np.mean([x[2] for x in li])),qt=float(np.mean([x[2] for x in R])),n=len(li),mots=list(zip(W,[round(x[2],1) for x in li],[round(x[0],2) for x in li])),lu=lu(L),trou=max(G,default=(0,0,0)),
+        avant=b)
+
+def recale(s,o):
+    """Applique à la scène s les bornes o trouvées par scene(). Les scènes réglées à l'oreille (j) et celles que la reconnaissance n'a pas trouvées gardent les leurs."""
+    if not o or s.get('j') or o['q']<-6:return False
+    r=lambda x:round(x,2)
+    s['a']=r(o['a']);s['z']=r(max(o['Z'],o['a']+.3));s['fz']=r(o['fin']-s['z']);s['s']=r(min(o['s'],o['a']+.1));s['e']=r(max(o['Z'],o['e']-.2)) if s['ap'] else r(s['z']);s['fe']=r(max(o['e'],o['fin'])-s['e']);s.pop('x',None);s['p']=1
+    g,a,b=o['trou']
+    if g>=4:s['x']=[r(a+.7),r(b-.9)]
+    return True
