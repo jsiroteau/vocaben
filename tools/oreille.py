@@ -111,7 +111,7 @@ def publier(S):
     for m in S['mots']:
         assert m['m'] and m['k'] and m['l'] and m['sc'],m
         for s in m['sc']:
-            assert s['s']-.11<=s['a']<s['z']<=s['e']+.3,s['id'];assert s['z']+s['fz']>s['a']+.4,s['id'];assert any(s['w'].lower() in e.lower() for e,_ in s['li']),s['id'];assert all(e and f for e,f in s['av']+s['li']+s['ap']),s['id']
+            assert s['s']-.11<=s['a']<s['z']<=s['e']+.3,s['id'];assert s['z']+s['fz']>s['a']+(.2 if s.get('j') else .4),s['id'];assert any(s['w'].lower() in e.lower() for e,_ in s['li']),s['id'];assert all(e and f for e,f in s['av']+s['li']+s['ap']),s['id']
             if s['e']-s['s']>27:print('longue',s['id'],round(s['e']-s['s']))
     p=O+'/index.html';h=open(p,encoding='utf8').read();n=int(re.search(r'const LOT=(\d+)',h)[1])+1;S['version']=n;iv=os.urandom(12)
     d=aes().encrypt(iv,json.dumps(S,ensure_ascii=False,separators=(',',':')).encode(),None)
