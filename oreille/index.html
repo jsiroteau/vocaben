@@ -206,11 +206,13 @@ const GUIDE='<p><b>La séance</b> avance dans la série que tu as choisie, un é
 function recale(){if(lotV<37||get('recale37',0))return;if(sync['the-good-wife-s1e6']){delete sync['the-good-wife-s1e6'];put('cale',sync)}put('recale37',1)}
 // Restes des calages (27 et 30 décembre) : volumes sonores et résultats devenus inutiles
 function menage(){try{for(const b of['oreille-son','oreille-son2','oreille-son3'])indexedDB.deleteDatabase(b);for(const k of['sondage','analyse','affinage','cal-bb','cal-bb2','cal-suits','cal-suits3','cal-succ','cal-gw','cal-gw2','cal-six'])localStorage.removeItem('or_'+k)}catch{}}
+// Une scène retirée par Claude n'a plus à figurer dans les signalements
+function propre(){if(!W.length||lotV!==LOT)return;const n=SG.filter(x=>trouve(x.id));if(n.length<SG.length){SG=n;put('signal',SG)}}
 // Lot 40 : Mots renommés dans VocabEN le 29 décembre ; les réponses déjà données suivent le nouveau nom
 function renomme(){if(lotV<40||get('renomme40',0))return;const N={'to resent':'to resent sb (for sth)','to make up':'to make up (with)'},o=get('oublis',{});
 for(const a in N){const b=N[a];if(P[a]){P[b]??=P[a];delete P[a]}if(o[a]){o[b]=1;delete o[a]}SG.forEach(x=>{if(x.m===a)x.m=b})}
 put('mots',P);put('oublis',o);put('signal',SG);put('renomme40',1)}
-async function home(){recale();renomme();menage();show('home');delete $('toile').dataset.i;$('toile').classList.remove('ok');const H=$('h'),aff=t=>$('aff').innerHTML=t,seen=W.filter(m=>P[m.m]).length;
+async function home(){recale();renomme();menage();propre();show('home');delete $('toile').dataset.i;$('toile').classList.remove('ok');const H=$('h'),aff=t=>$('aff').innerHTML=t,seen=W.filter(m=>P[m.m]).length;
 aff('<p>Tes mots, dans la bouche de tes personnages.</p>');remet();
 if(!W.length){H.innerHTML='<h3>1. Saisir la clé des scènes</h3><p>Une seule fois sur ce téléphone. Les scènes arrivent ensuite toutes seules.</p>'+CLE;return}
 if(!Object.keys(vids).length){H.innerHTML='<h3>2. Indiquer le dossier des vidéos</h3><p>Ouvre le dossier qui contient toutes tes séries, touche « Utiliser ce dossier », puis autorise l\'accès. Les vidéos restent où elles sont.</p><button class="go full" data-a="dir">Choisir le dossier</button>'+FB;return}
