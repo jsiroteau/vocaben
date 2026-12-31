@@ -111,7 +111,7 @@ catch(e){back();fail(`La lecture du dossier a échoué (${e.name}). Envoie ce me
 $('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id&&!vids[id])vids[id]={h:f,d:-1}}e.target.value='';fail('');home()};
 /* Scènes : déposées chiffrées dans le dépôt (scenes-LOT.bin : 12 octets d'IV puis AES-GCM), lues avec la clé gardée sur l'appareil.
    Un nouveau lot = nouveau fichier et LOT augmenté ici : il s'installe seul à l'ouverture suivante. */
-const LOT=61;let lotV=0;
+const LOT=62;let lotV=0;
 const net=c=>c.toLowerCase().replace(/[^a-z0-9]/g,'');
 async function dechiffre(cle,b){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oreille:'+net(cle))),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
 let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))}catch{throw Error('cle')}return JSON.parse(new TextDecoder().decode(t))}
@@ -200,7 +200,7 @@ if(!Object.keys(vids).length){H.innerHTML='<h3>2. Indiquer le dossier des vidéo
 const q=plan(),d=today(),st=ve(),t=serie(),T=titres(),e=t&&prochain(t),film=x=>FILMS.includes(serieDe(x)),x=e&&etat(e,st);
 aff(e?`<h2>${esc(nomS(t))}${film(e)?'':`<br>épisode ${numDe(e)%1000}`}</h2><div class="bar" role="img" aria-label="${x.ok} mots entendus sur ${x.tot}"><i style="width:${100*x.ok/x.tot}%"></i></div><p>${x.ok} sur ${pl(x.tot,'mot')} avant le trophée${x.att?`, ${x.att} en attente dans VocabEN`:''}</p>`:t?`<h2>${esc(nomS(t))}</h2><p>${film(eps(t)[0])?'Trophée gagné.':'Tous les trophées sont gagnés.'} Choisis une autre série.</p>`:'<p>Toutes tes séries mêlées.</p>');
 H.innerHTML=(fete.length?`<button class="go full gros" data-a="fete">Recevoir ${fete.length>1?`tes ${fete.length} trophées`:'ton trophée'}</button>`:'')
-+(q.next?`<button class="${fete.length?'':'go gros '}full" data-a="start"${fete.length?' style="margin-top:8px"':''}>${d.n?'Continuer la séance':'Commencer la séance'}</button><p class="dim ctr">${d.n?pl(d.n,'scène écoutée','scènes écoutées')+' aujourd\'hui':q.ret.length?pl(q.ret.length,'mot')+' à réentendre':'Que des mots à découvrir'}</p>`:`<p>Aucune scène disponible${appris&&st?' parmi tes mots appris. Choisis « Tous les mots » dans « Réglages ».':'. Ajoute tes vidéos dans « Réglages ».'}</p>`)
++(q.next?`<button class="${fete.length?'':'go gros '}full" data-a="start"${fete.length?' style="margin-top:8px"':''}>${d.n?'Écouter la suite':'Écouter une première scène'}</button><p class="ctr">Chaque scène contient un mot de ta liste. Écoute-la sans texte, puis vérifie si tu l'avais reconnu.</p><p class="dim ctr">${d.n?pl(d.n,'scène écoutée','scènes écoutées')+' aujourd\'hui':q.ret.length?pl(q.ret.length,'mot')+' à réentendre':'Que des mots à découvrir'}</p>`:`<p>Aucune scène disponible${appris&&st?' parmi tes mots appris. Choisis « Tous les mots » dans « Réglages ».':'. Ajoute tes vidéos dans « Réglages ».'}</p>`)
 +(appris&&st&&e&&x.reste&&!parEp()[e].some(y=>!P[y.m.m]?.ok&&known(y.m,st))?`<p>Il reste ${pl(x.reste,'mot')} de cet épisode, pas encore appris dans VocabEN. Pour finir l'épisode, choisis « Tous les mots » dans « Réglages ».</p>`:'')
 +`<div class="choix"><label for="se">Série en cours</label><select id="se">${T.map(n=>{const E=eps(n),g=E.filter(z=>tro[z]).length;return`<option value="${n}"${n===t?' selected':''}>${esc(nomS(n))}${g?` (${pl(g,'trophée')} sur ${E.length})`:''}</option>`}).join('')}<option value=""${t?'':' selected'}>Toutes, mêlées</option></select></div>`;
 $('se').onchange=z=>{put('serie',z.target.value);home()}}
@@ -260,7 +260,9 @@ if(ep!==cur.s.ep){const s=cur.s;if(!await allowed(s.ep,true)){fail("Chrome n'a p
 v.playbackRate=rate;a+=off();z+=off();
 await new Promise(r=>{const t=setTimeout(r,8000);v.addEventListener('seeked',()=>{clearTimeout(t);r()},{once:true});v.currentTime=Math.max(0,a)});if(n!==run)return;end=z;
 try{await v.play()}catch(e){if(n===run&&e.name!=='AbortError')fail("La lecture n'a pas démarré. Touche « Toute la scène ».")}}
-const watch=()=>{if(end!=null&&v.currentTime>=end){end=null;v.pause()}requestAnimationFrame(watch)};requestAnimationFrame(watch);
+// s.x = [début, fin] d'un long silence à sauter
+const saut=()=>{const x=cur?.s.x;if(x&&end!=null&&!film){const t=v.currentTime-off();if(t>=x[0]&&t<x[1]-.1)v.currentTime=x[1]+off()}};
+const watch=()=>{saut();if(end!=null&&v.currentTime>=end){end=null;v.pause()}requestAnimationFrame(watch)};requestAnimationFrame(watch);
 v.addEventListener('timeupdate',()=>{if(end!=null&&v.currentTime>=end){end=null;v.pause()}});
 v.addEventListener('error',()=>{if(v.getAttribute('src'))fail(`Ton téléphone n'a pas pu lire « ${title(ep)} » (erreur ${v.error?.code??'inconnue'}). Envoie ce message à Claude.`)});
 v.onclick=()=>film?0:v.paused?scene():(end=null,v.pause());
@@ -268,7 +270,7 @@ const hl=(t,w)=>{const L=t.toLowerCase(),x=w.toLowerCase();let o='',i=0,p;while(
 const cx=L=>(L||[]).map(([e,f])=>`<p class="en cx" lang="en">${esc(e)}</p><p class="fr cx">${esc(f)}</p>`).join('');
 const sound=()=>`<div class="row trois"><button data-a="all">Toute la scène</button><button data-a="line">La réplique</button><button data-a="slow" aria-pressed="${rate<1}">${rate<1?'Vitesse normale':'Plus lentement'}</button></div>`;
 function draw(){portee=0;const{m,s,mine}=cur,head=`<button class="lnk" data-a="${libre?'quit':'stop'}" style="margin-top:0">‹ ${libre?'Revenir à la liste':'Arrêter la séance'}</button><p class="dim" style="margin-top:0">${esc(title(s.ep))}, à ${clock(s.s+(sync[s.ep]||0))}</p>`;
-if(!open){$('scene').innerHTML=head+`<h2>Écoute, puis répète la réplique à voix haute</h2>`+sound()+`<details><summary class="lnk">Écrire la réplique plutôt</summary><textarea id="mine" rows="3" lang="en" aria-label="La réplique, comme tu l'entends" placeholder="Ce que tu entends" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></details>`;barre('<button class="go full" data-a="open">Afficher la phrase</button>');return}
+if(!open){$('scene').innerHTML=head+`<h2>Quel mot de ta liste entends-tu ?</h2><p>Réécoute la réplique, répète-la à voix haute, puis affiche la phrase pour vérifier.</p>`+sound()+`<details><summary class="lnk">Écrire la réplique plutôt</summary><textarea id="mine" rows="3" lang="en" aria-label="La réplique, comme tu l'entends" placeholder="Ce que tu entends" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></details>`;barre('<button class="go full" data-a="open">Afficher la phrase</button>');return}
 $('scene').innerHTML=head+sound()+cx(s.av)+s.li.map(([e,f])=>`<p class="en" lang="en">${hl(e,s.w)}</p><p class="fr">${esc(f)}</p>`).join('')+cx(s.ap)+(mine?`<p><b>Tu as écrit :</b> <span lang="en">${esc(mine)}</span></p>`:'')+
 `<h2 lang="en" style="margin-top:24px">${esc(m.m)}</h2><p>${esc(m.l)}${m.x?`<br><span class="dim">${esc(m.x)}</span>`:''}</p>${s.ex?`<h3>Le clin d'œil</h3><p>${esc(s.ex)}</p>`:''}${s.son?`<h3>À l'oreille</h3><p>${esc(s.son)}</p>`:''}<button class="lnk" data-a="fiche">Voir la fiche dans VocabEN ›</button>
 <details class="pb"><summary class="lnk">Un problème avec cette scène ?</summary>

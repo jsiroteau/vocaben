@@ -81,7 +81,8 @@ def unites(cues):
 FIN={'landman':-.2,'the-split':-.2,'the-diplomat':-.2,'pride-and-prejudice':-.1,'the-big-short':-.35,'the-good-wife':0,'big-little-lies':-.35}
 DEBUT={'landman':.4,'the-split':.35,'the-diplomat':.1,'big-little-lies':.1}
 def fins(D,s):
-    """Pose fz et fe (secondes à jouer après z, réplique, et après e, scène) et avance ou retarde a : la page joue à partir de a-0,2 et de s-0,3.
+    """x (facultatif) : [début, fin] d'un silence que la page saute. Éviter plus de 4 s de silence entre deux répliques : couper le contexte, ou poser x.
+    Pose fz et fe (secondes à jouer après z, réplique, et après e, scène) et avance ou retarde a : la page joue à partir de a-0,2 et de s-0,3.
     À appeler une seule fois, sur des temps de sous-titres bruts. Une scène jugée par Jennifer porte j=1 : ne pas la recalculer."""
     if s.get('j'):return s
     c=D.get(s['ep']+'-perso') or D[s['ep']];c=c['cues'] if isinstance(c,dict) else c;g=re.sub(r'-s\d+e\d+$','',s['ep']);n=len(c)
