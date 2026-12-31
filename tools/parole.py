@@ -99,7 +99,19 @@ def scene(P,s,marge=5):
     r=aligne(L,A+W+B)
     if not r:return None
     R=[(p+b,q+b,c) for p,q,c in r[0]];g=L.argmax(1);em=[b+i*PAS for i in range(len(g)) if g[i]!=BLK] # instants où une syllabe est reconnue
-    li=R[len(A):len(A)+len(W)]
+    # mot étiré (une syllabe placée loin des autres) : ramené du côté de ses voisins
+    for i,(p,q,c) in enumerate(R):
+        if q-p>1.3:R[i]=(q-.5,q,c) if i<len(R)-1 and R[i+1][0]-q<.6 else (p,p+.5,c)
+    # mots mal reconnus au bord : jamais plus loin que ne le permet un débit lent
+    def bord(R):
+        R=list(R);n=len(R);b=[i for i in range(n) if R[i][2]>-3.5]
+        if not b:return R
+        k=b[0]
+        if k:R[0]=(max(R[0][0],R[k][0]-.35*k-.5),)+R[0][1:]
+        k=n-1-b[-1]
+        if k:R[-1]=(R[-1][0],min(R[-1][1],R[b[-1]][1]+.35*k+.5),R[-1][2])
+        return R
+    li=bord(R[len(A):len(A)+len(W)]);R=bord(R)
     def deb(a):
         v=[t for t in em if t<a-.03];return max(a-.3,min(a-.08,(v[-1] if v else -9)+.16))
     def fin(z):

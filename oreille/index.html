@@ -127,7 +127,7 @@ catch(e){back();fail(`La lecture du dossier a échoué (${e.name}). Envoie ce me
 $('fv').onchange=e=>{for(const f of e.target.files){const id=ident(f.name);if(id&&!vids[id])vids[id]={h:f,d:-1}}e.target.value='';fail('');home()};
 /* Scènes : déposées chiffrées dans le dépôt (scenes-LOT.bin : 12 octets d'IV puis AES-GCM), lues avec la clé gardée sur l'appareil.
    Un nouveau lot = nouveau fichier et LOT augmenté ici : il s'installe seul à l'ouverture suivante. */
-const LOT=64;let lotV=0;
+const LOT=65;let lotV=0;
 const net=c=>c.toLowerCase().replace(/[^a-z0-9]/g,'');
 async function dechiffre(cle,b){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oreille:'+net(cle))),k=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
 let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))}catch{throw Error('cle')}return JSON.parse(new TextDecoder().decode(t))}
@@ -356,7 +356,7 @@ async function invite(){const z=$(tab)?.querySelector('.inv');if(!z)return;const
 const INV='<div class="inv" hidden><button class="full" data-a="charger">Afficher les images de tes vidéos</button></div>';
 /* VOIX, temporaire : relevé des voix (son.js), chargé à la demande */
 let VX=null;async function voix(){fail('');const e=Object.keys(vids)[0];if(!e||!W.length){fail("Installe d'abord les scènes et le dossier des vidéos.");return}if(!await allowed(e,true)){fail("Chrome n'a pas encore l'accès aux vidéos. Réessaie et touche « Autoriser ».");return}
-if(!VX){try{await new Promise((ok,no)=>{const x=document.createElement('script');x.src='son.js?v=1';x.onload=ok;x.onerror=no;document.head.append(x)})}catch{fail("Le module n'a pas pu être chargé. Vérifie ta connexion et réessaie.");return}
+if(!VX){try{await new Promise((ok,no)=>{const x=document.createElement('script');x.src='son.js?v=2';x.onload=ok;x.onerror=no;document.head.append(x)})}catch{fail("Le module n'a pas pu être chargé. Vérifie ta connexion et réessaie.");return}
 VX=window.VOIX({$,esc,pl,W:()=>W,lot:()=>lotV,titre:title,a:e=>!!vids[e],fichierDe:async ep=>await allowed(ep,true)?fileOf(ep):null})}show('son');VX.ouvre()}
 const A={dir:choose,voix,terminer:()=>enCours()?go('bilan'):go('home'),bilan:()=>go('bilan'),bob:()=>go('bob'),rejouer:()=>lecture(bobine(),'Ma bobine',()=>go('bob')),
 passer:()=>{end=null;v.pause();fini=null;lec?.suite?.()},encore:()=>lecture(lec.L,lec.titre,lec.retour),finir:()=>{const f=lec?.retour;lec=null;f?f():go('home')},annonce:()=>{const e=prixEp;lecture(annonce(e),'Bande-annonce',()=>prix(e))},

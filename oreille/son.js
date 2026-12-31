@@ -3,7 +3,7 @@
    Fichier : zip sans compression ; un <épisode>.opus par épisode (paquets Opus de 20 ms à la suite) et infos.json
    ({ép: {nom, taille, duree, pistes, w: [[début en s, [taille de chaque paquet]]…]}}). Relevés gardés dans la base IndexedDB « oreille-voix ».
    Pour le retirer : supprimer son.js et ce qui porte le mot VOIX dans index.html. */
-window.VOIX=O=>{const{$,esc,pl}=O,box=$('son'),MARGE=5,DEBIT=12000,LOT=20e6;let arret=false,enRoute=false,etape='',verrou=null,FAITS={},choixS='essai',motif={};
+window.VOIX=O=>{const{$,esc,pl}=O,box=$('son'),MARGE=5,DEBIT=12000,LOT=20e6;let arret=false,enRoute=false,etape='',verrou=null,FAITS={},choixS='the-split',motif={};
 /* Lecture d'un .mkv, morceau par morceau */
 const MERES=new Set([0x18538067,0x1F43B675,0xA0,0x1654AE6B,0xAE,0xE1,0x6D80,0x6240,0x5034,0x1549A966]);
 async function mkv(f,surPistes,surBloc,avance){
@@ -91,10 +91,10 @@ const nom=`oreille-voix-${choixS||'tout'}${paquets().length>1?'-'+(k+1):''}.zip`
 function page(){if(box.hidden)return;const E=liste(),f=E.filter(e=>FAITS[e]).length,r=E.filter(e=>motif[e]),T=[...new Set(tous().map(serieDe))],P=paquets();
 box.innerHTML=`<button class="lnk" data-a="regl" style="margin-top:0">‹ Réglages</button><h1>Caler d'après les voix</h1><p>Ton téléphone copie le son des répliques dans un fichier. Tu le joins à la conversation, et Claude situe chaque phrase mot par mot. Rien à écouter.</p>`+
 (enRoute?`<p><b id="voe" role="status">${esc(etape)}</b></p><p class="dim">${f} sur ${E.length} faits. Laisse cette page ouverte et l'écran allumé.</p><button class="full" data-q="stop">Mettre en pause</button>`
-:`<label for="vsel">Quels épisodes ?</label><select id="vsel"><option value="essai">Essai : The Good Wife, 3 premiers épisodes</option>${T.map(t=>`<option value="${t}"${t===choixS?' selected':''}>${esc(O.titre(t+'-s1e1').split(',')[0])}</option>`).join('')}<option value=""${choixS?'':' selected'}>Tout</option></select>`+
+:`<label for="vsel">Quels épisodes ?</label><select id="vsel">${T.map(t=>`<option value="${t}"${t===choixS?' selected':''}>${esc(O.titre(t+'-s1e1').split(',')[0])}</option>`).join('')}<option value=""${choixS?'':' selected'}>Tout</option></select>`+
 (f<E.length?`<button class="go full" data-q="lance" style="margin-top:10px">${f?'Continuer':'Copier les voix'}</button><p class="dim">${pl(E.length-f,'épisode')}, une minute environ par épisode.</p>`:E.length?'':'<p>Aucune vidéo de cette série sur ce téléphone.</p>')+
 (f?`<h2 style="margin-top:22px">Fichier${P.length>1?'s':''} à joindre</h2>${P.map((L,k)=>`<button class="${f<E.length?'':'go '}full" data-q="f${k}" style="margin-top:8px">Enregistrer${P.length>1?` le fichier ${k+1} sur ${P.length}`:' le fichier'} (${(L.reduce((a,e)=>a+FAITS[e],0)/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1})} Mo)</button>`).join('')}<div id="vos" role="status"></div>`:''))+
 (r.length?`<h2 style="margin-top:22px">Épisodes non copiés</h2><p>${r.map(e=>esc(O.titre(e)+' : '+motif[e])).join('<br>')}</p>`:'');
 if($('vsel'))$('vsel').onchange=e=>{choixS=e.target.value;page()}}
 box.addEventListener('click',e=>{const q=e.target.closest('[data-q]')?.dataset.q;if(!q)return;if(q==='lance')lance();else if(q==='stop'){arret=true}else if(q[0]==='f')enregistre(+q.slice(1))});
-return{async ouvre(){page();try{const d=await base(),t=d.transaction('v').objectStore('v'),K=await new Promise((o,n)=>{const q=t.getAllKeys();q.onsuccess=()=>o(q.result);q.onerror=()=>n(q.error)});d.close();for(const k of K){const r=await tx('readonly',s=>s.get(k));if(r.info.lot===O.lot())FAITS[k]=r.U.length}}catch(e){console.warn(e)}page()},quitte(){arret=true}}};
+return{async ouvre(){page();try{const d=await base(),t=d.transaction('v').objectStore('v'),K=await new Promise((o,n)=>{const q=t.getAllKeys();q.onsuccess=()=>o(q.result);q.onerror=()=>n(q.error)});d.close();for(const k of K){const r=await tx('readonly',s=>s.get(k));FAITS[k]=r.U.length}}catch(e){console.warn(e)}page()},quitte(){arret=true}}};
