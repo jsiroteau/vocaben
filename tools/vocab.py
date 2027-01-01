@@ -361,6 +361,8 @@ LINT_OK = {
     ('nature', 'not to have a clue', 'verb'), ('nature', 'the tide turns / to turn the tide', 'verb'),
     # 18 novembre 2026 : to be anxious to (désir teinté d'inquiétude) cas particulier de to be eager to
     ('symétrie', 'to be anxious to do sth', 'to be eager to do sth'),
+    # 1er janvier 2027 : to fall over, mot général, cité à sens unique par to topple (over) et to tip over
+    ('symétrie', 'to topple (over)', 'to fall over'), ('symétrie', 'to tip over', 'to fall over'),
     # 17 novembre 2026 : to topple (régime) cas particulier de to collapse
     ('symétrie', 'to topple', 'to collapse'),
     # revus le 6 novembre 2026 : synonyme partiel admis à sens unique
