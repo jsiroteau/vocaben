@@ -1142,6 +1142,28 @@ function exampleHTML(ex,e,context){
   const h=markTarget(ex), q=context==='detail'&&searchHL.id===e.id?searchHL.q:'';
   return q&&ex.ex.toLowerCase().includes(q)&&!h.toLowerCase().split(/<\/?b>/).some(x=>x.includes(q))?ex.ex:h;
 }
+// Graphies britannique et américaine d'un même mot : « gb=us », ou « gb>us » quand la forme américaine existe aussi, dans un
+// autre sens, en anglais britannique (draft) ; elle n'est alors ramenée à la britannique que si le Mot de la ligne porte celle-ci.
+// Liste écrite par tools/passe_graphies.py --apply
+const SPELL_PAIRS='agonising=agonizing behaviour=behavior burglarise=burglarize burglarised=burglarized cancelled=canceled candour=candor capitalised=capitalized channelled=channeled channelling=channeling cheque>check computerised=computerized counselled=counseled criticise=criticize criticised=criticized demeanour=demeanor draught>draft draughtsman=draftsman economise=economize economised=economized economising=economizing emphasise=emphasize emphasised=emphasized emphasises=emphasizes endeavour=endeavor endeavouring=endeavoring endeavours=endeavors energised=energized enrol=enroll enrolment=enrollment epitomise=epitomize epitomised=epitomized epitomises=epitomizes euthanised=euthanized favouritism=favoritism favours=favors fervour=fervor fuelled=fueled fuelling=fueling fulfil=fulfill fulfilment=fulfillment funnelled=funneled funnelling=funneling galvanised=galvanized galvanises=galvanizes grey=gray gruelling=grueling honour=honor honoured=honored humour=humor idolise=idolize imperilled=imperiled industrialise=industrialize industrialised=industrialized industrialises=industrializes instil=instill instils=instills itemise=itemize itemised=itemized itemises=itemizes jeopardise=jeopardize jeopardised=jeopardized jeopardises=jeopardizes labelled=labeled labour=labor lacklustre=lackluster levelled=leveled licence>license marginalised=marginalized marginalising=marginalizing meagre=meager misdemeanour=misdemeanor misdemeanours=misdemeanors mobilise=mobilize mobilised=mobilized mobilises=mobilizes monopolise=monopolize monopolised=monopolized mould=mold moulded=molded moulding=molding moulds=molds mouldy=moldy neighbour=neighbor neighbourhood=neighborhood neighbouring=neighboring neutralise=neutralize neutralises=neutralizes offence=offense offences=offenses organised=organized patronise=patronize patronised=patronized patronising=patronizing phoney=phony practised=practiced practising=practicing pretence=pretense pretences=pretenses programme>program quarrelled=quarreled quarrelling=quarreling rationalise=rationalize reorganised=reorganized revelled=reveled satirised=satirized satirising=satirizing scrutinise=scrutinize scrutinised=scrutinized scrutinises=scrutinizes sensitise=sensitize sensitised=sensitized sensitises=sensitizes signalled=signaled skilful=skillful smoulder=smolder smouldered=smoldered smouldering=smoldering socialise=socialize socialised=socialized socialising=socializing stabilise=stabilize stabilised=stabilized subsidise=subsidize subsidised=subsidized subsidises=subsidizes summarise=summarize summarised=summarized summarises=summarizes tantalised=tantalized tantalises=tantalizes tantalising=tantalizing totalled=totaled unravelled=unraveled wilful=willful wilfully=willfully';
+const SPELL_GB={}, SPELL_US={};
+SPELL_PAIRS.split(' ').filter(Boolean).forEach(p=>{ const [g,u]=p.split(/[=>]/); SPELL_GB[g]=u; SPELL_US[u]={g,strict:p.includes('>')}; });
+// {gb, us} : l'expression dans les deux graphies ; null si elle n'en a qu'une
+function spellBoth(t,mot){
+  const cap=(x,w)=>/^[A-Z]/.test(w)?x[0].toUpperCase()+x.slice(1):x; let hit=false;
+  const conv=gb=>String(t||'').replace(/[A-Za-z]+/g,w=>{
+    const l=w.toLowerCase(), r=SPELL_US[l];
+    const g=SPELL_GB[l]?l:r&&(!r.strict||new RegExp('\\b'+r.g+'\\b','i').test(mot||''))?r.g:null;
+    if(!g) return w;
+    hit=true; return cap(gb?g:SPELL_GB[g],w);
+  });
+  const gb=conv(true), us=conv(false);
+  return hit?{gb,us}:null;
+}
+const spellForms=(t,mot)=>{ const b=spellBoth(t,mot); return b?[b.gb,b.us]:[t]; };
+const spellShow=(t,mot)=>{ const b=spellBoth(t,mot); return b?`${b.gb} (GB) / ${b.us} (US)`:t; };
+// Formes admises à afficher : chaque synonyme une fois, dans ses deux graphies
+const admShow=(adm,mot)=>[...new Set(admForms(adm).map(f=>spellShow(f,mot)))].join(', ');
 // Autres tournures (colonnes Tournure) : synonyme de même sens qui demande une autre construction, entre astérisques
 const trnList=s=>String(s||'').split('/').map(t=>t.trim()).filter(Boolean);
 const trnHTML=t=>esc(t).replace(/\*([^*]+)\*/g,'<b>$1</b>');
@@ -1176,7 +1198,7 @@ function buildMotViewBlock(e,m,mi,context,expanded){
   exemples.forEach((ex,i)=>{
     html+=`<div class="exemple-block${i>=nEss?' ex-extra':''}"><div class="ex-en${spk(ex.ex,ex)}>${exampleHTML(ex,e,context)}</div>`;
     if(ex.tr) html+=`<div class="ex-fr">${ex.tr}</div>`;
-    if(ex.adm) html+=`<div class="ex-adm">Also works: ${esc(ex.adm.split('/').map(f=>f.trim()).filter(Boolean).join(', '))}</div>`;
+    if(ex.adm) html+=`<div class="ex-adm">Also works: ${esc(admShow(ex.adm,m.mot))}</div>`;
     if(ex.trn) html+=trnList(ex.trn).map(t=>`<div class="ex-adm">With another construction: ${trnHTML(t)}</div>`).join('');
     html+=`</div>`;
   });
@@ -2468,9 +2490,12 @@ function checkFill(){
   const correct=inp.dataset.correct;
   // Autre temps (présent pour prétérit ou l'inverse) que rien dans la phrase n'exclut : compté juste.
   // Pas en dictée, où le temps s'entend. Comparaison exacte, sans tolérance de frappe (binds / bind).
-  const ok=checkFillAnswer(ans,correct)||admForms(inp.dataset.tps).some(f=>fillNorm(ans)===fillNorm(f));
+  // Les deux graphies, britannique et américaine, sont justes ; la paire est rappelée à la correction.
+  const mot=((keyLine(qCtx.keys[0])||{}).m||{}).mot, both=spellBoth(correct,mot);
+  const ok=spellForms(correct,mot).some(f=>checkFillAnswer(ans,f))
+    ||admForms(inp.dataset.tps).some(f=>spellForms(f,mot).some(x=>fillNorm(ans)===fillNorm(x)));
   // Tournure admise (synonyme qui convient dans cette phrase) : comptée fausse, pour réviser le mot attendu
-  const admitted=!ok&&admForms(inp.dataset.adm).some(f=>checkFillAnswer(ans,f));
+  const admitted=!ok&&admForms(inp.dataset.adm).some(f=>spellForms(f,mot).some(x=>checkFillAnswer(ans,x)));
   testAnswered=true; inp.disabled=true;
   const blank=document.getElementById('blank');
   if(blank){blank.textContent=correct;blank.className='blank-spot '+(ok?'blank-ok':'blank-ko');}
@@ -2482,8 +2507,10 @@ function checkFill(){
                    :`“${esc(ans)}” also works here, but this card is about <strong>${esc(correct)}</strong>.`;
   // Synonyme de même sens, mais qui demande une autre construction
   const trn=!ok&&!admitted&&ans?trnMatch(ans,inp.dataset.trn):null;
-  showFB(ok, correct, ans, admitted?`<div class="fb-admitted">${msg}</div>`
-    :trn?`<div class="fb-admitted">“${esc(ans)}” has the right meaning, but the sentence would need another construction: ${trnHTML(trn)}</div>`:nearNote(lastRecord));
+  const spell=both?`<div class="fb-admitted">Both spellings are correct: <strong>${esc(both.gb)}</strong> (GB) / <strong>${esc(both.us)}</strong> (US)</div>`:'';
+  const same=ok&&both&&[both.gb,both.us].some(f=>fillNorm(f)===fillNorm(ans));
+  showFB(ok, correct, same?correct:ans, ok?spell:spell+(admitted?`<div class="fb-admitted">${msg}</div>`
+    :trn?`<div class="fb-admitted">“${esc(ans)}” has the right meaning, but the sentence would need another construction: ${trnHTML(trn)}</div>`:nearNote(lastRecord)));
 }
 // Vrai si l'une des deux réponses s'obtient en retirant des mots de l'autre (même expression)
 function fillIsVariant(a,b){
@@ -2496,7 +2523,7 @@ function fillIsVariant(a,b){
 // ── DICTÉE ──
 // La synthèse vocale lit un exemple entier ; la phrase reste cachée et l'on tape le mot à trouver tel qu'il est
 // prononcé (forme fléchie). Repère affiché : initiale et nombre de lettres de chaque mot ; sens sur demande.
-// Voix GB ou US selon la marque de la ligne (celle de l'exemple pour les variantes d'orthographe), sinon
+// Voix GB ou US selon la marque de la ligne (selon la graphie de l'exemple pour les variantes d'orthographe), sinon
 // l'accent par défaut des réglages. Débit réglable, mémorisé ; 🐢 relit une fois plus lentement.
 // Correction et formes admises : celles du texte à trous (checkFill).
 let dictCur=null;
@@ -2656,8 +2683,8 @@ function showFB(ok, correct, userAns, note){
   const exactMatch = normalizeAnswer(userAns||'') === normalizeAnswer(correct||'');
   document.getElementById('tfb').innerHTML = ok
     ? (exactMatch
-        ? `<div class="feedback ok">✓ Correct!</div>`
-        : `<div class="feedback ok">✓ Correct! <span style="font-size:0.85em;opacity:0.85">— Exact answer: <strong>${correct}</strong></span></div>`)
+        ? `<div class="feedback ok">✓ Correct!${note||''}</div>`
+        : `<div class="feedback ok">✓ Correct! <span style="font-size:0.85em;opacity:0.85">— Exact answer: <strong>${correct}</strong></span>${note||''}</div>`)
     : `<div class="feedback ko">✗ Expected answer: <strong>${correct}</strong>${note||''}</div>
        <button class="btn btn-secondary btn-sm" style="margin-top:10px;width:100%" onclick="overrideToCorrect(this)">💡 I actually knew it!</button>`;
   document.getElementById('tfb').insertAdjacentHTML('beforeend',afterAnswerHTML(ok));
@@ -2824,7 +2851,7 @@ function isNear(r){
   const m=(keyLine(r.keys[0])||{}).m; if(!m) return false;
   const a=r.userAnswer, exs=m.exemples||[];
   if(r.type==='fill'||r.type==='dict')
-    return lineEx(r,m).some(x=>admForms(x.adm).some(f=>checkFillAnswer(a,f)));
+    return lineEx(r,m).some(x=>admForms(x.adm).some(f=>spellForms(f,m.mot).some(y=>checkFillAnswer(a,y))));
   if(r.type!=='open'&&r.type!=='qcm') return false;
   if(r.dir==='fr2en'){
     if(r.question===m.traduction) return splitList(m.synonymes).some(x=>checkAnswer(a,x));
@@ -2876,7 +2903,7 @@ function formSlip(r){
   let main, alts=[];
   if(r.type==='fill'||r.type==='dict'){
     const xs=lineEx(r,m); if(!xs.length) return null;
-    main=[fillNorm(r.correct)]; alts=xs.flatMap(x=>admForms(x.adm)).map(fillNorm);
+    main=spellForms(r.correct,m.mot).map(fillNorm); alts=xs.flatMap(x=>admForms(x.adm)).flatMap(f=>spellForms(f,m.mot)).map(fillNorm);
   } else if(r.type==='open'&&r.dir==='fr2en'&&r.question===m.traduction) main=answerForms(m.mot);
   else return null;
   const nat=m.natures||[], verb=nat.includes('verb'), adj=nat.includes('adjective')||/^to be /.test(m.mot);
@@ -3463,7 +3490,10 @@ function speak(text,o){
 // Marque de variété d'une ligne : celle de l'exemple (variantes d'orthographe), sinon celle de la Traduction
 function lineAccent(m,ex){
   const mk=s=>{ const r=/\((GB|US)\)\s*\.?\s*$/.exec(s||''); return r?r[1]:null; };
-  return (ex&&mk(ex.tr))||mk(m&&m.traduction)||null;
+  const own=(ex&&mk(ex.tr))||mk(m&&m.traduction); if(own) return own;
+  // Ligne à variantes d'orthographe « x (GB) / y (US) » : voix de la graphie employée dans l'exemple
+  const b=ex&&ex.mat&&/\(GB\).*\(US\)|\(US\).*\(GB\)/.test((m&&m.mot)||'')?spellBoth(ex.mat,m.mot):null;
+  return b?(b.gb===ex.mat?'GB':'US'):null;
 }
 function testVoice(){
   const acc=document.getElementById('set-accent').value;

@@ -15,6 +15,7 @@ Usage en Python :
     B.save()                         # contrôle puis enregistre (refuse si erreur)
 """
 import re
+from pathlib import Path
 import sys
 
 import openpyxl
@@ -570,7 +571,11 @@ def lint(B):
             if re.search(r'o\(u\)r|[a-z]\(l\)(?:ing|ment|ed)?\b|enrol\(l\)|fulfil\(l\)', r[col] or ''):
                 w('GB/US', r, '', f'variante d\'orthographe entre parenthèses : {r[col]}')
         # 4 quater. ligne marquée (GB)/(US) : la marque termine la traduction de chaque exemple
-        mks = set(re.findall(r'\((GB|US)\)', f'{r[M]} {r[T]}'))
+        # (pas une ligne à variantes d'orthographe, ni une forme irrégulière marquée « (got, got/gotten (US)) » : les deux sont justes)
+        mot0 = re.sub(r'\([^()]*(?:\([^()]*\)[^()]*)+\)', '', r[M] or '')
+        mks = set(re.findall(r'\((GB|US)\)', f'{mot0} {r[T]}'))
+        if len(mks) != 1 and not re.search(r'\b(GB|US)\b', r[T] or '') and any(re.search(r'\((GB|US)\)\s*$', fr or '') for _, _, fr in getex(r)):
+            w('GB/US', r, '', 'marque de variété dans une traduction d\'exemple : inutile, les deux graphies sont justes')
         if len(mks) == 1:
             mk = mks.pop()
             if any(not (fr or '').rstrip().endswith(f'({mk})') for _, _, fr in getex(r)):
@@ -647,6 +652,12 @@ def lint(B):
         regular = {v + 'ed', v + 'd', v[:-1] + 'ied', v + v[-1] + 'ed', v + 'ked'}
         if forms - regular and zipf(v) < BASIC_ZIPF:
             w('formes', r, '', f"verbe irrégulier sans formes ({', '.join(sorted(forms - regular))})")
+    # graphies GB/US : liste de l'appli à jour (les deux graphies d'un mot à trouver sont comptées justes)
+    html = Path(__file__).resolve().parent.parent / 'index.html'
+    if html.exists():
+        import passe_graphies
+        if passe_graphies.current(html.read_text(encoding='utf-8')) != passe_graphies.pairs(B):
+            warn.append(('graphies', 'paires GB/US de index.html à mettre à jour : python3 tools/passe_graphies.py --apply'))
     return warn
 
 
