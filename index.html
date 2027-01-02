@@ -248,7 +248,12 @@
   .note-slot .note-box{margin:8px 0 10px}
   .note-link{background:none;border:none;color:var(--muted);font-size:0.82rem;padding:10px 0 0;cursor:pointer;text-decoration:underline}
   .note-box{margin-top:12px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px}
-  .note-box textarea{width:100%;box-sizing:border-box;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font:inherit;font-size:0.88rem;resize:vertical;margin-bottom:8px}
+  .note-box textarea{width:100%;box-sizing:border-box;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font:inherit;font-size:0.88rem;resize:none}
+  /* La zone de saisie prend la hauteur de son texte : un double invisible (::after), dans la même case de grille, l'étire */
+  .note-grow{display:grid;grid-template-columns:minmax(0,1fr);margin-bottom:8px;font-size:0.88rem}
+  .note-grow>textarea,.note-grow::after{grid-area:1/1}
+  .note-grow::after{content:attr(data-v) ' ';visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid transparent;padding:8px 14px 8px 8px}
+  .next-up{margin:10px 0 14px}
   .note-leech{font-size:0.82rem;color:var(--accent);margin-bottom:8px}
   .srs-note{font-size:0.82rem;color:var(--muted);margin:8px 2px}
 </style>
@@ -1901,7 +1906,7 @@ function noteBoxHTML(r,leech,inSlot){
   const k=noteRefs[r];
   return `<div class="note-box">
     ${leech?'<div class="note-leech">⚠ This word keeps slipping. A personal note can help: a mnemonic, the etymology, a sentence of your own.</div>':''}
-    <textarea rows="2" placeholder="Mnemonic, etymology, your own sentence…">${esc(us.notes[k]||'')}</textarea>
+    <div class="note-grow" data-v="${esc(us.notes[k]||'')}"><textarea rows="2" placeholder="Mnemonic, etymology, your own sentence…" oninput="this.parentNode.dataset.v=this.value">${esc(us.notes[k]||'')}</textarea></div>
     <button class="btn btn-secondary btn-sm" onclick="saveNote(this,${r})">Save note</button>
     ${inSlot?`<button class="btn btn-secondary btn-sm" onclick="closeNoteBox(this,${r})">Cancel</button>`:''}
   </div>`;
@@ -2069,7 +2074,7 @@ function renderQCM(e,dir,forcedMot){
     <div id="tfb"></div>
     <div id="tnav" style="display:none">
       <button class="see-fiche-btn" onclick="openDetailFromSession('${e.id}')">📖 See entry</button>
-      <button class="btn btn-primary btn-full" onclick="nextTest()">Next →</button>
+      <button class="btn btn-primary btn-full" id="tnext" onclick="nextTest()">Next →</button>
     </div>`;
 }
 
@@ -2174,7 +2179,7 @@ function renderDisc(e,forcedMot){
     <div id="tfb"></div>
     <div id="tnav" style="display:none">
       <button class="see-fiche-btn" onclick="openDetailFromSession('${e.id}')">📖 See entry</button>
-      <button class="btn btn-primary btn-full" onclick="nextTest()">Next →</button>
+      <button class="btn btn-primary btn-full" id="tnext" onclick="nextTest()">Next →</button>
     </div>`;
   discOpts=opts;
 }
@@ -2286,7 +2291,7 @@ function renderOpen(e,dir,forcedMot,exOk){
       <div id="tfb" style="margin-top:14px"></div>
       <div id="tnav" style="display:none">
         <button class="see-fiche-btn" onclick="openDetailFromSession('${e.id}')">&#128366; See entry</button>
-        <button class="btn btn-primary btn-full" onclick="nextTest()">Next →</button>
+        <button class="btn btn-primary btn-full" id="tnext" onclick="nextTest()">Next →</button>
       </div>`;
     document.getElementById('open-inp-0').focus();
   } else {
@@ -2307,7 +2312,7 @@ function renderOpen(e,dir,forcedMot,exOk){
       <div id="tfb" style="margin-top:14px"></div>
       <div id="tnav" style="display:none">
         <button class="see-fiche-btn" onclick="openDetailFromSession('${e.id}')">&#128366; See entry</button>
-        <button class="btn btn-primary btn-full" onclick="nextTest()">Next →</button>
+        <button class="btn btn-primary btn-full" id="tnext" onclick="nextTest()">Next →</button>
       </div>`;
     document.getElementById('open-inp').focus();
   }
@@ -2352,7 +2357,7 @@ function checkOpenMulti(){
   document.getElementById('tfb').innerHTML=(allOk
     ?'<div class="feedback ok">✓ All translations are correct!</div>'
     :'<div class="feedback ko">✗ Some translations are incorrect'+fbHtml+'</div>')+afterAnswerHTML(allOk);
-  document.getElementById('tnav').style.display='block';
+  showNext(allOk);
 }
 
 // Normalisation commune : apostrophes typographiques, "to" initial, déterminants, marqueurs sb/sth, ponctuation, espaces
@@ -2470,7 +2475,7 @@ function renderFill(e,forcedMot){
     <div id="tfb" style="margin-top:14px"></div>
     <div id="tnav" style="display:none">
       <button class="see-fiche-btn" onclick="openDetailFromSession('${e.id}')">📖 See entry</button>
-      <button class="btn btn-primary btn-full" onclick="nextTest()">Next →</button>
+      <button class="btn btn-primary btn-full" id="tnext" onclick="nextTest()">Next →</button>
     </div>`;
   document.getElementById('fill-inp').focus();
 }
@@ -2562,7 +2567,7 @@ function renderDict(e,forcedMot){
     <div id="tfb" style="margin-top:14px"></div>
     <div id="tnav" style="display:none">
       <button class="see-fiche-btn" onclick="openDetailFromSession('${e.id}')">📖 See entry</button>
-      <button class="btn btn-primary btn-full" onclick="nextTest()">Next →</button>
+      <button class="btn btn-primary btn-full" id="tnext" onclick="nextTest()">Next →</button>
     </div>`;
   // Lecture immédiate : on arrive ici par un toucher (carte d'accueil ou « Next »), ce qui autorise la synthèse sur iOS
   dictPlay();
@@ -2603,7 +2608,7 @@ function renderRel(e,type,forcedMot){
     <div id="tfb" style="margin-top:14px"></div>
     <div id="tnav" style="display:none">
       <button class="see-fiche-btn" onclick="openDetailFromSession('${e.id}')">&#128366; See entry</button>
-      <button class="btn btn-primary btn-full" onclick="nextTest()">Next →</button>
+      <button class="btn btn-primary btn-full" id="tnext" onclick="nextTest()">Next →</button>
     </div>`;
   document.getElementById('rel-inp-0').focus();
 }
@@ -2638,7 +2643,7 @@ function checkRel(count){
     :'<div class="feedback ko">✗ Some '+R.label.toLowerCase()+' are missing or incorrect'+fbHtml+'</div>'
      +'<button class="btn btn-secondary btn-sm" style="margin-top:10px;width:100%" onclick="overrideToCorrect(this)">💡 I actually knew it!</button>';
   document.getElementById('tfb').insertAdjacentHTML('beforeend',afterAnswerHTML(allOk));
-  document.getElementById('tnav').style.display='block';
+  showNext(allOk);
 }
 
 // ── SHARED ──
@@ -2679,6 +2684,13 @@ function recordResult(ok,userAnswerDisplay){
   saveState();
 }
 
+// Réponse juste : « Next » juste après « Check » (ou les options), avant le corrigé ; fausse : en bas de page, après la ligne à revoir
+function showNext(ok){
+  const next=document.getElementById('tnext');
+  if(ok){ next.classList.add('next-up'); document.getElementById('tfb').before(next); }
+  document.getElementById('tnav').style.display='block';
+}
+
 function showFB(ok, correct, userAns, note){
   const exactMatch = normalizeAnswer(userAns||'') === normalizeAnswer(correct||'');
   document.getElementById('tfb').innerHTML = ok
@@ -2688,7 +2700,7 @@ function showFB(ok, correct, userAns, note){
     : `<div class="feedback ko">✗ Expected answer: <strong>${correct}</strong>${note||''}</div>
        <button class="btn btn-secondary btn-sm" style="margin-top:10px;width:100%" onclick="overrideToCorrect(this)">💡 I actually knew it!</button>`;
   document.getElementById('tfb').insertAdjacentHTML('beforeend',afterAnswerHTML(ok));
-  document.getElementById('tnav').style.display='block';
+  showNext(ok);
 }
 
 function overrideToCorrect(btn){
@@ -2718,6 +2730,7 @@ function overrideToCorrect(btn){
   saveState();
   // Update feedback display
   document.getElementById('tfb').innerHTML=`<div class="feedback ok">✓ Overridden as correct!</div>`+afterAnswerHTML(true);
+  showNext(true);
   saveState();
 }
 
